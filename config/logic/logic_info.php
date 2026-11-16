@@ -1,74 +1,53 @@
 <?php
 
 require '../../config/conn.php';
-$cari  = $_GET['cari']  ?? '';
-$bulan = date('Y-m');
+require_once __DIR__ . '/../access_control.php';
+require_once __DIR__ . '/../search.php';
+app_require_permission($conn, 'inventory', 'view');
 
-$first_day = $bulan . '-01';
-$next_month_first = date('Y-m-d', strtotime($first_day . ' +1 month'));
+$cari = app_search_text($_GET['cari'] ?? '');
+$requestedId = app_search_text($_GET['id_barang'] ?? '', 50);
+$currentPage = app_search_page_number($_GET['page'] ?? 1);
+$monthRange = app_search_month_range(date('Y-m'));
+$stockQuery = app_inventory_stock_query($monthRange);
+$baseSql = $stockQuery['sql'];
+$queryTypes = $stockQuery['types'];
+$queryValues = $stockQuery['values'];
 
-// Handling Logic Pencarian Barang
-$conditions = [];
-if (!empty($cari)) {
-    $cari = $conn->real_escape_string($cari);
-    $conditions[] = "(b.id_barang LIKE '%$cari%' 
-                      OR b.nama_barang LIKE '%$cari%' 
-                      OR b.kategori LIKE '%$cari%')";
+if ($requestedId !== '') {
+    $baseSql .= ' AND b.id_barang = ?';
+    $queryTypes .= 's';
+    $queryValues[] = $requestedId;
 }
 
-$whereClause = !empty($conditions) ? "WHERE " . implode(' AND ', $conditions) : "";
+if ($cari !== '') {
+    $baseSql .= ' AND (LOWER(b.id_barang) LIKE LOWER(?) OR LOWER(b.nama_barang) LIKE LOWER(?) OR LOWER(b.kategori) LIKE LOWER(?))';
+    $searchPattern = '%' . $cari . '%';
+    $queryTypes .= 'sss';
+    array_push($queryValues, $searchPattern, $searchPattern, $searchPattern);
+}
 
-// Query Utama diintegrasikan dengan $whereClause
-$query = "
-SELECT 
-  b.id_barang, b.nama_barang, b.kategori, b.satuan, b.foto,
+$stockStatus = app_search_text($_GET['status'] ?? '', 20);
+if (!in_array($stockStatus, ['available', 'low', 'out'], true)) {
+    $stockStatus = '';
+}
 
-  (
-    (COALESCE(prev_m.masuk_prev,0) - COALESCE(prev_k.keluar_prev,0) + COALESCE(prev_g.mig_prev,0) - COALESCE(prev_e.err_prev,0))
-    + COALESCE(cur_m.masuk,0)
-    - COALESCE(cur_k.keluar,0)
-    + COALESCE(cur_g.mig,0)
-    - COALESCE(cur_e.err,0)
-  ) AS stok_akhir
+$baseSql = 'SELECT stock_rows.* FROM (' . $baseSql . ') AS stock_rows';
+if ($stockStatus === 'available') {
+    $baseSql .= ' WHERE stock_rows.stok_akhir > ?';
+    $queryTypes .= 'i';
+    $queryValues[] = APP_LOW_STOCK_THRESHOLD;
+} elseif ($stockStatus === 'low') {
+    $baseSql .= ' WHERE stock_rows.stok_akhir > 0 AND stock_rows.stok_akhir <= ?';
+    $queryTypes .= 'i';
+    $queryValues[] = APP_LOW_STOCK_THRESHOLD;
+} elseif ($stockStatus === 'out') {
+    $baseSql .= ' WHERE stock_rows.stok_akhir <= 0';
+}
 
-FROM barang b
-
--- AGGREGATE SEBELUM FIRST_DAY
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS masuk_prev FROM barang_masuk WHERE tanggal_masuk < '$first_day' GROUP BY id_barang
-) prev_m ON prev_m.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS keluar_prev FROM barang_keluar WHERE tanggal_keluar < '$first_day' GROUP BY id_barang
-) prev_k ON prev_k.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS mig_prev FROM barang_migrasi WHERE tanggal < '$first_day' GROUP BY id_barang
-) prev_g ON prev_g.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS err_prev FROM barang_eror WHERE tanggal < '$first_day' GROUP BY id_barang
-) prev_e ON prev_e.id_barang = b.id_barang
-
--- AGGREGATE BULAN INI
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS masuk FROM barang_masuk WHERE tanggal_masuk >= '$first_day' AND tanggal_masuk < '$next_month_first' GROUP BY id_barang
-) cur_m ON cur_m.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS keluar FROM barang_keluar WHERE tanggal_keluar >= '$first_day' AND tanggal_keluar < '$next_month_first' GROUP BY id_barang
-) cur_k ON cur_k.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS mig FROM barang_migrasi WHERE tanggal >= '$first_day' AND tanggal < '$next_month_first' GROUP BY id_barang
-) cur_g ON cur_g.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS err FROM barang_eror WHERE tanggal >= '$first_day' AND tanggal < '$next_month_first' GROUP BY id_barang
-) cur_e ON cur_e.id_barang = b.id_barang
-
-$whereClause
-ORDER BY b.id_barang ASC
-";
-
-$result = mysqli_query($conn, $query);
+$searchPage = app_search_paginate($conn, $baseSql, 'ORDER BY stock_rows.id_barang ASC', $queryTypes, $queryValues, $currentPage);
+$result = $searchPage['result'];
+$searchStatusMessage = app_search_result_message(
+    $searchPage['total'],
+    $cari !== '' || $stockStatus !== '' || $requestedId !== ''
+);

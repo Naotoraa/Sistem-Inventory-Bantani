@@ -35,8 +35,3 @@ function generateIDBarang() {
   //   showConfirmButton: false,
   // });
 }
-
-
-document.getElementById("generateBtn").addEventListener("click", () => {
-  generateIDBarang();
-});

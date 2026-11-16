@@ -208,3 +208,108 @@
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.4) !important;
 }
+
+.modal-estetik .modal-dialog {
+  max-width: min(620px, calc(100vw - 24px));
+}
+
+.modal-estetik .modal-content {
+  overflow: hidden;
+  border: 1px solid #e3eadf;
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(21, 41, 24, 0.2);
+}
+
+.modal-estetik .modal-header {
+  min-height: 104px;
+  padding: 22px 24px;
+  background: linear-gradient(125deg, #3f741f, #76a942);
+}
+
+.modal-estetik .modal-body {
+  padding: 22px;
+}
+
+.modal-estetik .input-wrapper.input-dark {
+  border: 1px solid #e2e8df;
+  background: #f7faf5;
+}
+
+.modal-estetik .input-wrapper .form-control {
+  min-height: 56px;
+  padding-right: 42px !important;
+}
+
+.modal-estetik .btn-edit {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #e8f2e2;
+}
+
+.modal-estetik .stok-wrapper {
+  border-color: #e1e9dd !important;
+  background: #fbfcfa;
+}
+
+.modal-estetik .card-stok {
+  min-height: 72px;
+  border: 1px solid rgba(97, 133, 80, 0.12);
+}
+
+.modal-estetik .danger-dark {
+  border: 1px solid #f3d9dc;
+  background: #fff8f8;
+}
+
+.dark-mode .modal-estetik .input-wrapper.input-dark,
+.dark-mode .modal-estetik .stok-wrapper {
+  border-color: #39453a !important;
+  background: #202820;
+}
+
+.dark-mode .modal-estetik .btn-edit {
+  background: #263b27;
+}
+
+.dark-mode .modal-estetik .danger-dark {
+  border-color: #5b3135;
+  background: rgba(120, 35, 44, 0.16);
+}
+
+.link-barang-id,
+.item-id-link,
+.stock-id-link {
+  color: #437826;
+  font-weight: 700;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.link-barang-id:hover,
+.item-id-link:hover,
+.stock-id-link:hover {
+  color: #2e5b18;
+  text-decoration: underline;
+}
+
+@media (max-width: 575.98px) {
+  .modal-estetik .modal-body {
+    padding: 16px;
+  }
+
+  .modal-estetik .danger-dark {
+    align-items: flex-start !important;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal.fade .modal-dialog,
+  .modal-content,
+  .modal-body p,
+  .btn-close {
+    animation: none !important;
+    transition: none !important;
+  }
+}

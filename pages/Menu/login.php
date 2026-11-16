@@ -1,9 +1,11 @@
 <?php
+// Mencegah halaman login tersimpan di cache setelah sesi berubah.
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
 header("Expires: 0");
 
 session_start();
+// Menjalankan pemeriksaan login yang sudah digunakan aplikasi.
 require_once '../../config/conn.php';
 include '../../config/logic/logic_login.php';
 ?>
@@ -15,7 +17,7 @@ include '../../config/logic/logic_login.php';
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
@@ -28,12 +30,14 @@ include '../../config/logic/logic_login.php';
 </head>
 
 <body>
+    <!-- Formulir ini tetap mengirim kredensial ke pemroses login yang ada. -->
     <div class="Login_form_container">
         <div class="Login_form">
             <img src="../../assets/img/Bantani 1.png" class="Logo" alt="">
             <h2>Log In</h2>
             <h4>Harap login untuk melanjutkan</h4>
 
+            <!-- Menampilkan hasil login tanpa mengubah proses autentikasi backend. -->
             <?php if (isset($error)): ?>
             <div class="floating-alert error-alert">
                 <i class="fa fa-exclamation-circle"></i> <?= htmlspecialchars($error) ?>
@@ -51,12 +55,14 @@ include '../../config/logic/logic_login.php';
                 <i class="fa fa-check-circle"></i> Login berhasil, mengalihkan...
             </div>
             <script>
+            // Mengalihkan pengguna ke dashboard setelah login berhasil.
             setTimeout(function() {
                 window.location.href = "dashboard.php";
             }, 2000);
             </script>
             <?php endif; ?>
 
+            <!-- Nama field dan metode POST dipertahankan untuk kompatibilitas backend. -->
             <form class="form" method="POST">
                 <div class="Input_grup">
                     <i class="fa fa-user"></i>
@@ -86,6 +92,7 @@ include '../../config/logic/logic_login.php';
     </div>
 
     <?php if (isset($_GET['expired'])): ?>
+    <!-- Memberi tahu pengguna ketika sesi sebelumnya telah berakhir. -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
     Swal.fire({

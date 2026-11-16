@@ -11,17 +11,18 @@ require '../../config/update_modal.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Stok - Stock</title>
+    <title>Inventory Bantani - Manage Stok</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
-    <link rel="stylesheet" href="../../assets/css/style.css">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=5">
     <link rel="stylesheet" href="../../assets/css/Menu/manage_stok.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/footer.css">
+    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/Partials/footer.css?v=4">
     <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css">
-    <link rel="stylesheet" href="../../assets/css/Opsional/modal.css">
+    <link rel="stylesheet" href="../../assets/css/Opsional/modal.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/Operations/live-search.css?v=1">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
@@ -30,9 +31,10 @@ require '../../config/update_modal.php';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/operations-ui.css?v=4">
 </head>
 
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen operations-page">
 
     <script src="../../assets/js/init_theme.js"></script>
 
@@ -47,8 +49,10 @@ require '../../config/update_modal.php';
     <div class="content">
         <h2 class="table-title">Manage Stok</h2>
         <h4 class="sub-title">Menu Untuk Manage Stok Gudang</h4>
-        <section class="table-section">
-            <form method="get" class="search" action="manage_stok.php">
+        <section class="table-section card operation-card">
+            <form method="get" class="search" action="manage_stok.php" data-live-search
+                data-search-results="#tabel-data" data-search-pagination="#pagination-barang"
+                data-search-status-selector="#search-status" data-search-modals=".modal-estetik">
                 <div class="search-container">
                     <i class="fas fa-search"></i>
                     <input type="text" class="search-bar" name="cari"
@@ -58,12 +62,25 @@ require '../../config/update_modal.php';
                 </div>
 
                 <div class="month-input-wrapper" onclick="document.getElementById('bulan').showPicker()">
+                    <span class="month-filter-placeholder" <?= !empty($_GET['bulan']) ? 'hidden' : '' ?>>Periode Bulan</span>
                     <input type="month" id="bulan" name="bulan" value="<?= htmlspecialchars($_GET['bulan'] ?? '') ?>"
-                        onchange="this.form.submit()" class="tanggal-bar">
+                        placeholder="Periode Bulan" aria-label="Periode Bulan" title="Periode Bulan"
+                        onchange="this.form.requestSubmit()" class="tanggal-bar">
                 </div>
+                <select class="category-filter" name="status" aria-label="Filter status stok"
+                    onchange="this.form.requestSubmit()">
+                    <option value="">Semua Stok</option>
+                    <option value="available" <?= $stockStatus === 'available' ? 'selected' : '' ?>>Tersedia</option>
+                    <option value="low" <?= $stockStatus === 'low' ? 'selected' : '' ?>>Stok Menipis</option>
+                    <option value="out" <?= $stockStatus === 'out' ? 'selected' : '' ?>>Habis</option>
+                </select>
             </form>
 
-            <table>
+            <p id="search-status" data-search-status role="status" aria-live="polite">
+                <?= htmlspecialchars($searchStatusMessage, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+
+            <table class="operation-table-wide">
                 <thead id="tabel-barang">
                     <tr>
                         <th style="text-align: center;">No</th>
@@ -81,7 +98,7 @@ require '../../config/update_modal.php';
                 </thead>
                 <tbody id="tabel-data">
                     <?php
-                    $no = 1;
+                    $no = (($searchPage['page'] - 1) * $searchPage['page_size']) + 1;
                     if (mysqli_num_rows($result) === 0): ?>
                         <tr>
                             <td colspan="11" style="text-align:center;">
@@ -90,28 +107,30 @@ require '../../config/update_modal.php';
                         </tr>
                     <?php else: ?>
                         <?php while ($row = mysqli_fetch_assoc($result)): ?>
+                            <?php $modalId = 'modal-' . substr(hash('sha256', (string) $row['id_barang']), 0, 16); ?>
                             <tr>
                                 <td><?= $no++ ?></td>
-                                <td><?= $row['id_barang'] ?></td>
-
                                 <td>
-                                    <a href="#" class="link-nama" data-bs-toggle="modal"
-                                        data-bs-target="#modal<?= $row['id_barang'] ?>">
-                                        <?= $row['nama_barang'] ?>
-                                    </a>
+                                    <button type="button" class="link-nama link-barang-id" data-bs-toggle="modal"
+                                        data-bs-target="#<?= $modalId ?>"
+                                        aria-label="Lihat detail stok <?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?>
+                                    </button>
                                 </td>
 
-                                <td><?= $row['kategori'] ?></td>
-                                <td><?= $row['stok_awal'] ?></td>
-                                <td><?= $row['barang_masuk'] ?></td>
-                                <td><?= $row['barang_keluar'] ?></td>
-                                <td><?= $row['barang_migrasi'] ?></td>
-                                <td><?= $row['barang_eror'] ?></td>
-                                <td><?= $row['stok_akhir'] ?></td>
-                                <td><?= $row['satuan'] ?></td>
+                                <td><?= htmlspecialchars($row['nama_barang'], ENT_QUOTES, 'UTF-8') ?></td>
+
+                                <td><?= htmlspecialchars($row['kategori'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= (int) $row['stok_awal'] ?></td>
+                                <td><?= (int) $row['barang_masuk'] ?></td>
+                                <td><?= (int) $row['barang_keluar'] ?></td>
+                                <td><?= (int) $row['barang_migrasi'] ?></td>
+                                <td><?= (int) $row['barang_eror'] ?></td>
+                                <td><?= (int) $row['stok_akhir'] ?></td>
+                                <td><?= htmlspecialchars($row['satuan'], ENT_QUOTES, 'UTF-8') ?></td>
                             </tr>
 
-                            <div class="modal fade modal-estetik" id="modal<?= $row['id_barang'] ?>">
+                            <div class="modal fade modal-estetik" id="<?= $modalId ?>" tabindex="-1" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content">
 
@@ -234,6 +253,7 @@ require '../../config/update_modal.php';
                                                 </div>
                                             </div>
 
+                                            <?php if (app_user_can($conn, 'inventory', 'delete')): ?>
                                             <div
                                                 class="mt-4 d-flex justify-content-between align-items-center p-3 rounded-4 danger-dark">
                                                 <div class="me-3">
@@ -242,12 +262,12 @@ require '../../config/update_modal.php';
                                                     </span>
                                                     <span class="desc-danger"
                                                         style="font-size: 11px; line-height: 1.2; display: block; margin-top: 2px;">
-                                                        Hapus barang ini beserta seluruh riwayat stoknya.
+                                                        Pindahkan barang dan seluruh riwayat stoknya ke Trash.
                                                     </span>
                                                 </div>
-
                                                 <form action="manage_stok.php" method="POST"
                                                     id="form-hapus-<?= $row['id_barang'] ?>">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                                     <input type="hidden" name="action_delete" value="1">
                                                     <input type="hidden" name="id_barang_hapus"
                                                         value="<?= $row['id_barang'] ?>">
@@ -259,6 +279,7 @@ require '../../config/update_modal.php';
                                                     </button>
                                                 </form>
                                             </div>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
                                 </div>
@@ -274,15 +295,18 @@ require '../../config/update_modal.php';
                         <i class="fas fa-file-pdf"></i> Export to PDF
                     </button>
                 </div>
-                <div class="pagination" id="pagination-barang"></div>
+                <div class="pagination" id="pagination-barang">
+                    <?= app_search_pagination_html($searchPage['page'], $searchPage['total_pages']) ?>
+                </div>
             </div>
         </section>
 
         <section class="barang">
-            <div class="tambah-stok">
+            <div class="tambah-stok card operation-form-card">
                 <h2 class="input-title">Input Stok Baru</h2>
                 <h4 class="sub-input-title">Ini Adalah Menu Untuk Tambah Stok Baru</h4>
                 <form class="form-tambah-stok" method="POST" action="manage_stok.php" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                     <div class="form-row">
                         <div class="form-group">
                             <label for="id_barang">ID Barang</label>
@@ -396,10 +420,12 @@ require '../../config/update_modal.php';
                                 <input type="file" id="foto" name="foto" accept="image/*" required hidden>
                             </div>
                         </div>
-                        <button type="button" id="btn-form" class="cancel-btn"
-                            data-redirect="manage_stok.php">Batal</button>
-                        <button type="button" id="btn-form" class="save-btn"
-                            data-redirect="manage_stok.php">Simpan</button>
+                        <div class="form-actions">
+                            <button type="button" id="btn-form" class="cancel-btn"
+                                data-action="reset">Batal</button>
+                            <button type="submit" id="btn-form" class="save-btn"
+                                data-redirect="manage_stok.php">Simpan</button>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -407,6 +433,7 @@ require '../../config/update_modal.php';
     </div>
 
     <form id="form-update" action="manage_stok.php" method="POST" style="display:none;">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="action_update" value="1">
         <input type="hidden" name="update_id" id="update_id">
         <input type="hidden" name="update_field" id="update_field">
@@ -419,12 +446,12 @@ require '../../config/update_modal.php';
         </div>
     </footer>
 
-    <script src="../../assets/js/Button/button_cancel.js"></script>
-    <script src="../../assets/js/Button/button_save.js"></script>
+    <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
+    <script src="../../assets/js/Button/button_save.js?v=2"></script>
     <script src="../../assets/js/Opsional/foto_option.js"></script>
-    <script src="../../assets/js/Opsional/pagination.js"></script>
+    <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
     <script src="../../assets/js/Opsional/modal.js"></script>
-    <script src="../../assets/js/Generate/generate_IDbarang.js"></script>
+    <script src="../../assets/js/Generate/generate_IDbarang.js?v=2"></script>
     <script src="../../assets/js/Eksport/eksport_manage.js"></script>
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Setting/change_theme.js"></script>
@@ -436,18 +463,6 @@ require '../../config/update_modal.php';
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            setupTablePagination("tabel-barang", "pagination-barang", 10);
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const select = new TomSelect("#kategori", {});
-            const wrapper = document.querySelector('.ts-wrapper');
-            const icon = document.createElement('i');
-            icon.className = 'fas fa-tags icon';
-            wrapper.insertAdjacentElement('afterbegin', icon);
-        });
-
         new TomSelect("#kategori", {
             create: false,
             sortField: {
@@ -486,7 +501,7 @@ require '../../config/update_modal.php';
         function konfirmasiHapus(id, nama) {
             Swal.fire({
                 title: 'Yakin mau hapus?',
-                html: `Data <b>${nama}</b> beserta riwayat stoknya akan terhapus permanen!`,
+                html: `Data <b>${nama}</b> beserta riwayat stoknya akan dipindahkan ke Trash dan dapat dipulihkan.`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#e11d48',
@@ -584,43 +599,6 @@ require '../../config/update_modal.php';
             });
         }
 
-        // GLOBAL NOTIFIKASI SUKSES / GAGAL DARI URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const statusAction = urlParams.get('status');
-
-        if (statusAction === 'deleted') {
-            Swal.fire({
-                icon: 'success',
-                title: 'Terhapus!',
-                text: 'Data barang berhasil dihapus.',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        } else if (statusAction === 'error_delete') {
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal!',
-                text: 'Terjadi kesalahan saat menghapus data.',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        } else if (statusAction === 'updated') {
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: 'Data sukses diperbarui.',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        } else if (statusAction === 'error_update') {
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal!',
-                text: 'Terjadi kesalahan saat memperbarui data.',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        }
         // ================= HACK BIAR SWEETALERT BISA DIKETIK DI DALAM MODAL =================
         document.addEventListener('focusin', function(e) {
             if (e.target.closest('.swal2-container')) {
@@ -628,8 +606,6 @@ require '../../config/update_modal.php';
             }
         });
     </script>
-
-    <audio id="saveSound" src="assets/sound/save.mp3" preload="auto"></audio>
 
 </body>
 

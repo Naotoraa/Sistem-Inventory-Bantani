@@ -7,16 +7,17 @@ if (!isset($_SESSION['username'])) {
 }
 
 require '../../config/conn.php';
+require_once __DIR__ . '/../access_control.php';
+app_require_permission($conn, 'inventory', 'view');
 
 $barangList = [];
 $satuanSet = [];
 $satuanList = [];
 
-$result = $conn->query("SELECT * FROM barang");
+$result = $conn->query("SELECT * FROM barang WHERE deleted_at IS NULL");
 while ($row = $result->fetch_assoc()) {
     $barangList[] = $row;
 
-    // Ambil satuan unik
     $satuan = trim($row['satuan']);
     if ($satuan !== '' && !isset($satuanSet[$satuan])) {
         $satuanSet[$satuan] = true;
@@ -29,6 +30,8 @@ $cari = $_GET['cari'] ?? '';
 $bulan = $_GET['bulan'] ?? '';
 $minggu = $_GET['minggu'] ?? '';
 $conditions = [];
+$conditions[] = "bk.deleted_at IS NULL";
+$conditions[] = "b.deleted_at IS NULL";
 
 // Filter pencarian
 if (!empty($cari)) {
@@ -76,32 +79,34 @@ if (!empty($conditions)) {
     $whereClause = 'WHERE ' . implode(' AND ', $conditions);
 }
 
+// Mengambil satu kategori per barang dan tanggal agar agregasi sesuai ONLY_FULL_GROUP_BY.
 $sql = "
     SELECT 
         bk.id_barang,
         b.nama_barang,
-        bk.kategori,
+        ANY_VALUE(bk.kategori) AS kategori,
         SUM(bk.qty) as total_qty,
         b.satuan,
         bk.tanggal_keluar
     FROM barang_keluar bk
     JOIN barang b ON bk.id_barang = b.id_barang
     $whereClause
-    GROUP BY bk.id_barang, bk.tanggal_keluar
+    GROUP BY bk.id_barang, b.nama_barang, b.satuan, bk.tanggal_keluar
     ORDER BY bk.tanggal_keluar DESC
 ";
 $result = $conn->query($sql);
 
 // ========== SAVE ACTION ==========
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
+    app_require_permission($conn, 'inventory', $_POST['action'] === 'update' ? 'update' : 'create');
 
     // 🔍 FUNCTION HITUNG STOK (cukup 1x, ga usah diulang)
     function getStokSaatIni($conn, $id_barang)
     {
-        $masuk = (int) mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_masuk WHERE id_barang = '$id_barang'"))['total'] ?? 0;
-        $keluar = (int) mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_keluar WHERE id_barang = '$id_barang'"))['total'] ?? 0;
-        $migrasi = (int) mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_migrasi WHERE id_barang = '$id_barang'"))['total'] ?? 0;
-        $eror = (int) mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_eror WHERE id_barang = '$id_barang'"))['total'] ?? 0;
+        $masuk = (int) mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_masuk WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0;
+        $keluar = (int) mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_keluar WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0;
+        $migrasi = (int) mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_migrasi WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0;
+        $eror = (int) mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_eror WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0;
 
         return $masuk - $keluar + $migrasi - $eror;
     }
@@ -109,46 +114,76 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
     // ✏️ UPDATE (EDIT DATA)
     if ($_POST['action'] == 'update') {
 
-        $id_barang_old = $conn->real_escape_string($_POST['id_barang_old'] ?? '');
+        $id_barang_old = $conn->real_escape_string(trim($_POST['id_barang_old'] ?? ''));
         $tanggal_old = $conn->real_escape_string($_POST['tanggal_old'] ?? '');
-
-        $id_barang = $conn->real_escape_string($_POST['id_barang'] ?? '');
-        $kategori = $conn->real_escape_string($_POST['category'] ?? '');
         $qty = (int) ($_POST['qty'] ?? 0);
         $tanggal_keluar = $conn->real_escape_string($_POST['date'] ?? '');
 
-        if (empty($id_barang) || empty($tanggal_keluar) || $qty <= 0) {
+        if (empty($id_barang_old) || empty($tanggal_old) || empty($tanggal_keluar) || $qty <= 0) {
             echo "<script>alert('Gagal: Data tidak boleh kosong dan QTY harus lebih dari 0!'); window.history.back();</script>";
             exit;
         }
 
-        $stok = getStokSaatIni($conn, $id_barang);
+        $existing = $conn->prepare("
+            SELECT MAX(kategori), SUM(qty)
+            FROM barang_keluar
+            WHERE id_barang = ? AND tanggal_keluar = ? AND deleted_at IS NULL
+        ");
+        $existing->bind_param("ss", $id_barang_old, $tanggal_old);
+        $existing->execute();
+        $existing->bind_result($kategori_lama, $qty_lama);
+        $recordFound = $existing->fetch() && $qty_lama !== null;
+        $existing->close();
 
-        if ($qty > $stok) {
-
-            header("Location: barang_keluar.php?error=overstock&stok=$stok");
+        if (!$recordFound) {
+            header("Location: ../../pages/Inventory/barang_keluar.php?status=error");
             exit;
         }
-        $del = $conn->prepare("
-            DELETE FROM barang_keluar 
-            WHERE id_barang = ? AND tanggal_keluar = ?
-        ");
-        $del->bind_param("ss", $id_barang_old, $tanggal_old);
-        $del->execute();
-        $del->close();
 
-        $insert = $conn->prepare("
-            INSERT INTO barang_keluar (id_barang, kategori, qty, tanggal_keluar)
-            VALUES (?, ?, ?, ?)
-        ");
-        $insert->bind_param("ssis", $id_barang, $kategori, $qty, $tanggal_keluar);
+        $stok = getStokSaatIni($conn, $id_barang_old) + (int) $qty_lama;
 
-        if ($insert->execute()) {
-            echo "<script>window.location.href='../../pages/Inventory/barang_keluar.php?status=updated';</script>";
-        } else {
-            echo "<script>alert('Gagal Update: " . addslashes($insert->error) . "'); window.history.back();</script>";
+        if ($qty > $stok) {
+            header("Location: ../../pages/Inventory/barang_keluar.php?error=overstock&stok=$stok");
+            exit;
         }
-        $insert->close();
+
+        try {
+            $conn->begin_transaction();
+            $del = $conn->prepare("
+                UPDATE barang_keluar SET deleted_at = CURRENT_TIMESTAMP(6)
+                WHERE id_barang = ? AND tanggal_keluar = ? AND deleted_at IS NULL
+            ");
+            $del->bind_param("ss", $id_barang_old, $tanggal_old);
+            $deleted = $del->execute() && $del->affected_rows > 0;
+            $del->close();
+
+            if (!$deleted) {
+                $conn->rollback();
+                header("Location: ../../pages/Inventory/barang_keluar.php?status=error");
+                exit;
+            }
+
+            $insert = $conn->prepare("
+                INSERT INTO barang_keluar (id_barang, kategori, qty, tanggal_keluar)
+                VALUES (?, ?, ?, ?)
+            ");
+            $insert->bind_param("ssis", $id_barang_old, $kategori_lama, $qty, $tanggal_keluar);
+            $saved = $insert->execute();
+            $insert->close();
+
+            if (!$saved) {
+                $conn->rollback();
+                header("Location: ../../pages/Inventory/barang_keluar.php?status=error");
+                exit;
+            }
+
+            $conn->commit();
+            header("Location: ../../pages/Inventory/barang_keluar.php?status=updated");
+        } catch (mysqli_sql_exception $exception) {
+            $conn->rollback();
+            error_log("Failed to update outgoing stock record: " . $exception->getMessage());
+            header("Location: ../../pages/Inventory/barang_keluar.php?status=error");
+        }
         exit;
     } elseif ($_POST['action'] == 'insert') {
 
@@ -192,7 +227,8 @@ if (isset($_GET['hapus_data']) && isset($_GET['tgl'])) {
     $id_barang = $conn->real_escape_string($_GET['hapus_data']);
     $tanggal = $conn->real_escape_string($_GET['tgl']);
 
-    $sql = "DELETE FROM barang_keluar WHERE id_barang = ? AND tanggal_keluar = ?";
+    app_require_permission($conn, 'inventory', 'delete');
+    $sql = "UPDATE barang_keluar SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id_barang = ? AND tanggal_keluar = ? AND deleted_at IS NULL";
     $stmt = $conn->prepare($sql);
 
     if (!$stmt) {
@@ -201,18 +237,20 @@ if (isset($_GET['hapus_data']) && isset($_GET['tgl'])) {
 
     $stmt->bind_param("ss", $id_barang, $tanggal);
 
-    if ($stmt->execute()) {
+    if ($stmt->execute() && $stmt->affected_rows > 0) {
         echo "<script>window.location.href='barang_keluar.php?status=deleted';</script>";
     } else {
         echo "<script>window.location.href='barang_keluar.php?status=error';</script>";
     }
     $stmt->close();
+    $conn->close();
     exit();
 }
 
 // ========== GET DATA UNTUK UPDATE (versi grouping) ==========
 $data_update = null;
 if (isset($_GET['update_row']) && isset($_GET['tgl'])) {
+    app_require_permission($conn, 'inventory', 'update');
 
     $id_barang = $conn->real_escape_string($_GET['update_row']);
     $tanggal = $conn->real_escape_string($_GET['tgl']);
@@ -226,7 +264,7 @@ if (isset($_GET['update_row']) && isset($_GET['tgl'])) {
             bk.tanggal_keluar
         FROM barang_keluar bk
         JOIN barang b ON bk.id_barang = b.id_barang
-        WHERE bk.id_barang = ? AND bk.tanggal_keluar = ?
+        WHERE bk.id_barang = ? AND bk.tanggal_keluar = ? AND bk.deleted_at IS NULL AND b.deleted_at IS NULL
         GROUP BY bk.id_barang, b.nama_barang, bk.kategori, b.satuan, bk.tanggal_keluar
         LIMIT 1
     ");

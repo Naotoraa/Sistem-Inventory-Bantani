@@ -1,5 +1,8 @@
 <?php
 session_start();
+if (empty($_SESSION['csrf_token'])) {
+  $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 if (!isset($_SESSION['username'])) {
   header("Location: ../Menu/login.php?expired=1");
@@ -7,100 +10,69 @@ if (!isset($_SESSION['username'])) {
 }
 
 require '../../config/conn.php';
-$cari  = $_GET['cari']  ?? '';
-$bulan = $_GET['bulan'] ?? date('Y-m');
+require_once __DIR__ . '/../access_control.php';
+require_once __DIR__ . '/../search.php';
+app_require_permission($conn, 'inventory', 'view');
+$cari = app_search_text($_GET['cari'] ?? '');
+$bulan = app_search_text($_GET['bulan'] ?? date('Y-m'), 7);
+$monthRange = app_search_month_range($bulan);
+if ($monthRange === null) {
+  $bulan = date('Y-m');
+  $monthRange = app_search_month_range($bulan);
+}
+$stockStatus = app_search_text($_GET['status'] ?? '', 20);
+if (!in_array($stockStatus, ['available', 'low', 'out'], true)) {
+  $stockStatus = '';
+}
+$currentPage = app_search_page_number($_GET['page'] ?? 1);
 
-$first_day = $bulan . '-01';
-$next_month_first = date('Y-m-d', strtotime($first_day . ' +1 month'));
-
-$conditions = [];
-if (!empty($cari)) {
-  $cari = $conn->real_escape_string($cari);
-  $conditions[] = "(b.id_barang LIKE '%$cari%' 
-                      OR b.nama_barang LIKE '%$cari%' 
-                      OR b.kategori LIKE '%$cari%')";
+$stockQuery = app_inventory_stock_query($monthRange);
+$baseSql = $stockQuery['sql'];
+$queryTypes = $stockQuery['types'];
+$queryValues = $stockQuery['values'];
+if ($cari !== '') {
+  $baseSql .= ' AND (LOWER(b.id_barang) LIKE LOWER(?) OR LOWER(b.nama_barang) LIKE LOWER(?) OR LOWER(b.kategori) LIKE LOWER(?))';
+  $searchPattern = '%' . $cari . '%';
+  $queryTypes .= 'sss';
+  array_push($queryValues, $searchPattern, $searchPattern, $searchPattern);
 }
 
-$whereClause = !empty($conditions) ? "WHERE " . implode(' AND ', $conditions) : "";
+$baseSql = 'SELECT stock_rows.* FROM (' . $baseSql . ') AS stock_rows';
+if ($stockStatus === 'available') {
+  $baseSql .= ' WHERE stock_rows.stok_akhir > ?';
+  $queryTypes .= 'i';
+  $queryValues[] = APP_LOW_STOCK_THRESHOLD;
+} elseif ($stockStatus === 'low') {
+  $baseSql .= ' WHERE stock_rows.stok_akhir > 0 AND stock_rows.stok_akhir <= ?';
+  $queryTypes .= 'i';
+  $queryValues[] = APP_LOW_STOCK_THRESHOLD;
+} elseif ($stockStatus === 'out') {
+  $baseSql .= ' WHERE stock_rows.stok_akhir <= 0';
+}
 
-// ====================================================================
-// QUERY ASLI PUNYAMU 100% UTUH
-// ====================================================================
-$query = "
-SELECT 
-  b.id_barang, b.nama_barang, b.kategori, b.satuan,
-
-  -- stok awal = (masuk_prev - keluar_prev + mig_prev - eror_prev)
-  (COALESCE(prev_m.masuk_prev,0) - COALESCE(prev_k.keluar_prev,0) + COALESCE(prev_g.mig_prev,0) - COALESCE(prev_e.err_prev,0)) AS stok_awal,
-
-  COALESCE(cur_m.masuk,0) AS barang_masuk,
-  COALESCE(cur_k.keluar,0) AS barang_keluar,
-  COALESCE(cur_g.mig,0) AS barang_migrasi,
-  COALESCE(cur_e.err,0) AS barang_eror,
-
-  (
-    (COALESCE(prev_m.masuk_prev,0) - COALESCE(prev_k.keluar_prev,0) + COALESCE(prev_g.mig_prev,0) - COALESCE(prev_e.err_prev,0))
-    + COALESCE(cur_m.masuk,0)
-    - COALESCE(cur_k.keluar,0)
-    + COALESCE(cur_g.mig,0)
-    - COALESCE(cur_e.err,0)
-  ) AS stok_akhir
-
-FROM barang b
-
--- AGGREGATE SEBELUM FIRST_DAY (stok sampai akhir bulan sebelumnya)
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS masuk_prev FROM barang_masuk WHERE tanggal_masuk < '$first_day' GROUP BY id_barang
-) prev_m ON prev_m.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS keluar_prev FROM barang_keluar WHERE tanggal_keluar < '$first_day' GROUP BY id_barang
-) prev_k ON prev_k.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS mig_prev FROM barang_migrasi WHERE tanggal < '$first_day' GROUP BY id_barang
-) prev_g ON prev_g.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS err_prev FROM barang_eror WHERE tanggal < '$first_day' GROUP BY id_barang
-) prev_e ON prev_e.id_barang = b.id_barang
-
--- AGGREGATE BULAN INI
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS masuk FROM barang_masuk WHERE tanggal_masuk >= '$first_day' AND tanggal_masuk < '$next_month_first' GROUP BY id_barang
-) cur_m ON cur_m.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS keluar FROM barang_keluar WHERE tanggal_keluar >= '$first_day' AND tanggal_keluar < '$next_month_first' GROUP BY id_barang
-) cur_k ON cur_k.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS mig FROM barang_migrasi WHERE tanggal >= '$first_day' AND tanggal < '$next_month_first' GROUP BY id_barang
-) cur_g ON cur_g.id_barang = b.id_barang
-
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS err FROM barang_eror WHERE tanggal >= '$first_day' AND tanggal < '$next_month_first' GROUP BY id_barang
-) cur_e ON cur_e.id_barang = b.id_barang
-
-$whereClause
-ORDER BY b.id_barang ASC
-";
-
-$result = mysqli_query($conn, $query);
+$searchPage = app_search_paginate($conn, $baseSql, 'ORDER BY stock_rows.id_barang ASC', $queryTypes, $queryValues, $currentPage);
+$result = $searchPage['result'];
+$searchStatusMessage = app_search_result_message($searchPage['total'], $cari !== '' || $stockStatus !== '');
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+  $submittedToken = $_POST['csrf_token'] ?? null;
+  if (!is_string($submittedToken) || !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+    http_response_code(400);
+    exit('Token keamanan tidak valid.');
+  }
 
   // ====================================================================
   // 1. TANGKAP REQUEST EDIT DARI SWEETALERT (Logic Baru)
   // ====================================================================
   if (isset($_POST['action_update']) && $_POST['action_update'] == '1') {
+    app_require_permission($conn, 'inventory', 'update');
     $id = trim($_POST['update_id']);
     $field = trim($_POST['update_field']);
     $value = trim($_POST['update_value']);
 
     // Validasi biar aman, cuma field nama dan satuan yang bisa diubah
     if (in_array($field, ['nama_barang', 'satuan']) && !empty($id) && !empty($value)) {
-      $stmt = $conn->prepare("UPDATE barang SET $field = ? WHERE id_barang = ?");
+      $stmt = $conn->prepare("UPDATE barang SET $field = ? WHERE id_barang = ? AND deleted_at IS NULL");
       $stmt->bind_param("ss", $value, $id);
       if ($stmt->execute()) {
         header("Location: manage_stok.php?status=updated");
@@ -116,36 +88,36 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   // 2. TANGKAP REQUEST HAPUS DARI ZONA BAHAYA (Logic Baru)
   // ====================================================================
   elseif (isset($_POST['action_delete']) && $_POST['action_delete'] == '1') {
+    app_require_permission($conn, 'inventory', 'delete');
     $id_barang_hapus = trim($_POST['id_barang_hapus']);
 
     if (!empty($id_barang_hapus)) {
       $conn->begin_transaction();
       try {
-        $del_m = $conn->prepare("DELETE FROM barang_masuk WHERE id_barang = ?");
-        $del_m->bind_param("s", $id_barang_hapus);
-        $del_m->execute();
+        $deletedAtResult = $conn->query("SELECT CURRENT_TIMESTAMP(6) AS deleted_at");
+        $deletedAt = $deletedAtResult->fetch_assoc()['deleted_at'];
 
-        $del_k = $conn->prepare("DELETE FROM barang_keluar WHERE id_barang = ?");
-        $del_k->bind_param("s", $id_barang_hapus);
-        $del_k->execute();
+        foreach (['barang_masuk', 'barang_keluar', 'barang_migrasi', 'barang_eror'] as $table) {
+          $archive = $conn->prepare("UPDATE `$table` SET deleted_at = ? WHERE id_barang = ? AND deleted_at IS NULL");
+          $archive->bind_param("ss", $deletedAt, $id_barang_hapus);
+          $archive->execute();
+          $archive->close();
+        }
 
-        $del_mig = $conn->prepare("DELETE FROM barang_migrasi WHERE id_barang = ?");
-        $del_mig->bind_param("s", $id_barang_hapus);
-        $del_mig->execute();
-
-        $del_e = $conn->prepare("DELETE FROM barang_eror WHERE id_barang = ?");
-        $del_e->bind_param("s", $id_barang_hapus);
-        $del_e->execute();
-
-        $del_b = $conn->prepare("DELETE FROM barang WHERE id_barang = ?");
-        $del_b->bind_param("s", $id_barang_hapus);
+        $del_b = $conn->prepare("UPDATE barang SET deleted_at = ? WHERE id_barang = ? AND deleted_at IS NULL");
+        $del_b->bind_param("ss", $deletedAt, $id_barang_hapus);
         $del_b->execute();
+
+        if ($del_b->affected_rows < 1) {
+          throw new RuntimeException("Stock item was not found.");
+        }
 
         $conn->commit();
         header("Location: manage_stok.php?status=deleted");
         exit;
       } catch (Exception $e) {
         $conn->rollback();
+        error_log("Failed to delete stock item: " . $e->getMessage());
         header("Location: manage_stok.php?status=error_delete");
         exit;
       }
@@ -156,6 +128,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   // 3. LOGIC TAMBAH BARANG (ASLI PUNYAMU 100% UTUH TANPA DIUBAH)
   // ====================================================================
   elseif (isset($_POST['id_barang'])) {
+    app_require_permission($conn, 'inventory', 'create');
     $id_barang = trim($_POST['id_barang']);
     $nama_barang = trim($_POST['nama_barang']);
     $kategori = trim($_POST['kategori']);
@@ -166,6 +139,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       header("Location: manage_stok.php?status=field_required");
       exit;
     }
+
+    $existingItem = $conn->prepare("SELECT id_barang FROM barang WHERE id_barang = ?");
+    $existingItem->bind_param("s", $id_barang);
+    $existingItem->execute();
+    $existingItem->store_result();
+    if ($existingItem->num_rows > 0) {
+      $existingItem->close();
+      header("Location: manage_stok.php?status=error");
+      exit;
+    }
+    $existingItem->close();
 
     if ($_FILES['foto']['error'] === 0) {
       $filename = time() . "_" . basename($_FILES["foto"]["name"]);

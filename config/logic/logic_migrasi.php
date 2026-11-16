@@ -7,12 +7,14 @@ if (!isset($_SESSION['username'])) {
 }
 
 require '../../config/conn.php';
+require_once __DIR__ . '/../access_control.php';
+app_require_permission($conn, 'inventory', 'view');
 
 $barangList = [];
 $satuanSet = [];
 $satuanList = [];
 
-$result = $conn->query("SELECT * FROM barang");
+$result = $conn->query("SELECT * FROM barang WHERE deleted_at IS NULL");
 while ($row = $result->fetch_assoc()) {
     $barangList[] = $row;
 
@@ -27,6 +29,8 @@ while ($row = $result->fetch_assoc()) {
 $cari = $_GET['cari'] ?? '';
 $bulan = $_GET['bulan'] ?? '';
 $conditions = [];
+$conditions[] = "mg.deleted_at IS NULL";
+$conditions[] = "b.deleted_at IS NULL";
 if (!empty($cari)) {
     $cari = $conn->real_escape_string($cari);
     $conditions[] = "(mg.id_barang LIKE '%$cari%' 
@@ -55,6 +59,7 @@ $result = $conn->query($sql);
 
 // ========== SAVE ACTION ==========
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
+    app_require_permission($conn, 'inventory', $_POST['action'] === 'update' ? 'update' : 'create');
     include '../../config/conn.php';
 
     $id_barang  = $conn->real_escape_string($_POST['id_barang'] ?? '');
@@ -64,16 +69,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
     $keterangan = $conn->real_escape_string($_POST['keterangan'] ?? '');
 
     if ($_POST['action'] == 'update') {
-        $id = $conn->real_escape_string($_POST['id'] ?? '');
+        $id = (int) ($_POST['id'] ?? 0);
 
-        // UPDATE
-        $sql = "UPDATE barang_migrasi 
-                SET id_barang = ?, kategori = ?, qty = ?, tanggal = ?, keterangan = ? 
-                WHERE id = ?";
+        $sql = "UPDATE barang_migrasi SET qty = ?, tanggal = ? WHERE id = ? AND deleted_at IS NULL";
         $stmt = $conn->prepare($sql);
 
         if ($stmt) {
-            $stmt->bind_param("ssissi", $id_barang, $kategori, $qty, $tanggal, $keterangan, $id);
+            $stmt->bind_param("isi", $qty, $tanggal, $id);
             if ($stmt->execute()) {
                 echo "<script>window.location.href='../../pages/Inventory/barang_migrasi.php?status=updated';</script>";
             } else {
@@ -110,11 +112,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
 if (isset($_GET['hapus_data'])) {
     $id = $_GET['hapus_data'];
 
-    $sql = "DELETE FROM barang_migrasi WHERE id = ?";
+    app_require_permission($conn, 'inventory', 'delete');
+    $sql = "UPDATE barang_migrasi SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND deleted_at IS NULL";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $id);
 
-    if ($stmt->execute()) {
+    if ($stmt->execute() && $stmt->affected_rows > 0) {
         echo "<script>window.location.href='barang_migrasi.php?status=deleted';</script>";
     } else {
         echo "<script>window.location.href='barang_migrasi.php?status=error';</script>";
@@ -127,13 +130,14 @@ if (isset($_GET['hapus_data'])) {
 
 // ========== LOAD DATA UNTUK UPDATE ==========
 if (isset($_GET['update_row'])) {
+    app_require_permission($conn, 'inventory', 'update');
     $id = $_GET['update_row'];
 
     $data_update = $conn->query("
     SELECT bm.id, bm.id_barang, b.nama_barang, bm.kategori, bm.qty, b.satuan, bm.tanggal, bm.keterangan
     FROM barang_migrasi bm
     JOIN barang b ON bm.id_barang = b.id_barang
-    WHERE bm.id = '$id'
+    WHERE bm.id = '$id' AND bm.deleted_at IS NULL AND b.deleted_at IS NULL
     LIMIT 1
 ");
 

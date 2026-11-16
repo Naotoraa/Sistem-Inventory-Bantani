@@ -1,8 +1,11 @@
-<?php require_once '../../settings.php'; ?>
 <?php
-// Semua logika dan query database sekarang ada di file ini
+// Memuat konfigurasi aplikasi dan data dashboard dari pengolah backend yang ada.
+require_once '../../settings.php';
+?>
+<?php
 include '../../config/logic/logic_dashboard.php';
 
+// Menetapkan nilai awal agar tampilan dan grafik tetap memiliki data yang aman.
 $log             = $log ?? [];
 $total_stok      = $total_stok ?? 0;
 $qty_masuk       = $qty_masuk ?? 0;
@@ -21,15 +24,15 @@ $exp_utilitas    = $exp_utilitas ?? 0;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bantani Inventory</title>
+    <title>Inventory Bantani - Dashboard</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
-    <link rel="stylesheet" href="../../assets/css/style.css">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css">
-    <link rel="stylesheet" href="../../assets/css/Menu/dashboard.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/footer.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=3">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=5">
+    <link rel="stylesheet" href="../../assets/css/Menu/dashboard.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/Partials/footer.css?v=4">
     <link rel="stylesheet" href="../../assets/css/Opsional/diagram.css">
     <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css">
 
@@ -45,18 +48,22 @@ $exp_utilitas    = $exp_utilitas ?? 0;
 
     <script src="../../assets/js/init_theme.js"></script>
 
+    <!-- Memuat bilah navigasi bersama tanpa mengubah rute atau sesi pengguna. -->
     <div id="navbar-container">
-        <?php include __DIR__ . '../../../partials/navbar.php'; ?>
+        <?php include __DIR__ . '/../../partials/navbar.php'; ?>
     </div>
 
+    <!-- Memuat menu samping bersama untuk akses ke seluruh modul. -->
     <div id="sidebar-placeholder">
-        <?php include __DIR__ . '../../../partials/sidebar.php'; ?>
+        <?php include __DIR__ . '/../../partials/sidebar.php'; ?>
     </div>
 
-    <h2 class="table-title">Dashboard</h2>
-    <h4 class="sub-title">Halaman utama di Bantani Inventory</h4>
+    <main class="dashboard-main">
+        <h2 class="table-title">Dashboard</h2>
+        <h4 class="sub-title">Halaman utama di Bantani Inventory</h4>
 
-    <section class="content">
+        <section class="content">
+        <!-- Kartu ringkasan memakai nilai stok yang sudah disediakan backend. -->
         <div class="card-container mb-2">
             <a href="../../pages/Inventory/manage_stok.php" style="text-decoration: none; color: inherit;">
                 <div class="card">
@@ -113,43 +120,33 @@ $exp_utilitas    = $exp_utilitas ?? 0;
                 </div>
             </a>
         </div>
-        <div class="grafik-container container-fluid p-0 mb-4">
-            <div class="row g-4 m-0">
-                <div class="col-lg-7 pl-0">
-                    <div class="grafik-card">
-                        <h5 class="judul-grafik">PENGELOLAAN BARANG</h5>
-                        <div id="bar-chart"></div>
-                    </div>
-                </div>
-
-                <div class="col-lg-5 pr-0">
-                    <div class="grafik-card" style="display: flex; flex-direction: column;">
-                        <h5 class="judul-grafik">PENGELUARAN[EXPENSES]</h5>
-                        <div id="donut-chart"
-                            style="flex-grow: 1; display: flex; align-items: center; justify-content: center;"></div>
-                    </div>
-                </div>
+        <!-- Grafik membaca nilai PHP yang diteruskan pada bagian skrip halaman. -->
+        <div class="grafik-container">
+            <div class="grafik-card">
+                <h5 class="judul-grafik">PENGELOLAAN BARANG</h5>
+                <div id="bar-chart"></div>
             </div>
         </div>
     </section>
 
-    <section class="table_aktifitas" style="margin-top: 25px;">
-        <h2 class="judul"
-            style="padding-top: 0; margin-left: 107px; color: #1e293b; font-weight: 700; font-size: 20px;">Aktivitas
-            Terkini</h2>
+        <!-- Tabel aktivitas tetap memakai log dan tautan modul yang sudah ada. -->
+        <section class="table_aktifitas">
+            <h2 class="judul">Aktivitas Terkini</h2>
 
-        <table>
-            <thead>
-                <tr>
-                    <th style="text-align: center; width: 5%;">No</th>
-                    <th style="text-align: center; width: 20%;">Tanggal & Waktu</th>
-                    <th style="text-align: center; width: 15%;">Kode Ref</th>
-                    <th style="text-align: center; width: 20%;">Nama Aktivitas</th>
-                    <th style="text-align: left; width: 40%; padding-left: 20px;">Deskripsi / Detail Aktivitas</th>
-                </tr>
-            </thead>
-            <tbody id="tabel-data">
+            <div class="activity-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal &amp; Waktu</th>
+                            <th>Kode Ref</th>
+                            <th>Nama Aktivitas</th>
+                            <th>Deskripsi / Detail Aktivitas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-data">
                 <?php
+                // Memetakan setiap jenis aktivitas ke halaman modul terkait.
                 $no = 1;
                 foreach ($log as $row) {
                     $aktivitas = $row['aktivitas'];
@@ -192,25 +189,44 @@ $exp_utilitas    = $exp_utilitas ?? 0;
                             break;
                     }
 
+                    $isStockActivity = in_array($aktivitas, ['Barang Masuk', 'Barang Keluar', 'Barang Migrasi', 'Barang Error'], true);
+                    $safeKodeRef = htmlspecialchars((string) $kode_ref, ENT_QUOTES, 'UTF-8');
+                    $referenceMarkup = $safeKodeRef;
+                    if ($isStockActivity) {
+                        $referenceMarkup = '<button type="button" class="item-id-link" data-bs-toggle="modal"'
+                            . ' data-bs-target="#tableStockInfoModal"'
+                            . ' data-stock-id="' . $safeKodeRef . '"'
+                            . ' data-stock-name="' . htmlspecialchars($row['stock_name'] ?? '', ENT_QUOTES, 'UTF-8') . '"'
+                            . ' data-stock-category="' . htmlspecialchars($row['stock_category'] ?? '', ENT_QUOTES, 'UTF-8') . '"'
+                            . ' data-stock-unit="' . htmlspecialchars($row['stock_unit'] ?? '', ENT_QUOTES, 'UTF-8') . '"'
+                            . ' data-stock-summary="' . htmlspecialchars((string) ($row['detail'] ?? ''), ENT_QUOTES, 'UTF-8') . '"'
+                            . ' aria-label="Lihat informasi stok ' . $safeKodeRef . '">'
+                            . $safeKodeRef . '</button>';
+                    }
+
                     echo "<tr>
-                            <td style='font-weight: 600;'>$no</td>
-                            <td style='color: #64748b; font-size: 13px;'>" . date("d M Y, H:i", strtotime($row['waktu'])) . "</td>
-                            <td>{$kode_ref}</td>
-                            <td><a href='$url_aktivitas' class='badge-aktivitas {$badge_class}'>{$aktivitas}</a></td>
-                            <td style='color: #475569; text-align: left; padding-left: 20px;'>{$row['detail']}</td>
+                            <td class='activity-number'>$no</td>
+                            <td class='activity-date'>" . date("d M Y, H:i", strtotime($row['waktu'])) . "</td>
+                            <td class='activity-reference'>{$referenceMarkup}</td>
+                            <td><a href='" . htmlspecialchars($url_aktivitas, ENT_QUOTES, 'UTF-8') . "' class='badge-aktivitas " . htmlspecialchars($badge_class, ENT_QUOTES, 'UTF-8') . "'>" . htmlspecialchars($aktivitas, ENT_QUOTES, 'UTF-8') . "</a></td>
+                            <td class='activity-detail'>" . htmlspecialchars((string) ($row['detail'] ?? ''), ENT_QUOTES, 'UTF-8') . "</td>
                           </tr>";
                     $no++;
                 }
                 ?>
-            </tbody>
-        </table>
-        <div class="pagination" id="pagination-barang" style="margin-left: 107px; margin-bottom: 30px;"></div>
-    </section>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination-barang"></div>
+        </section>
+    </main>
 
+
+    <?php include __DIR__ . '/../../partials/stock_info_modal.php'; ?>
 
     <footer class="footer-container py-20 px-4 text-white">
         <div id="footer-placeholder">
-            <?php include __DIR__ . '../../../partials/footer.html'; ?>
+            <?php include __DIR__ . '/../../partials/footer.html'; ?>
         </div>
     </footer>
 
@@ -219,24 +235,25 @@ $exp_utilitas    = $exp_utilitas ?? 0;
     <script src="https://code.highcharts.com/modules/cylinder.js"></script>
 
     <script>
-        const dataMasuk = <?= $qty_masuk ?? 0 ?>;
-        const dataKeluar = <?= $qty_keluar ?? 0 ?>;
-        const dataMigrasi = <?= $qty_migrasi ?? 0 ?>;
-        const dataError = <?= $qty_eror ?? 0 ?>;
-        const dataTotalStok = <?= $total_stok ?? 0 ?>;
+        // Meneruskan hasil perhitungan dashboard PHP ke grafik tanpa mengubah rumus stok.
+        const dataMasuk = <?= (float)($qty_masuk ?: 0) ?>;
+        const dataKeluar = <?= (float)($qty_keluar ?: 0) ?>;
+        const dataMigrasi = <?= (float)($qty_migrasi ?: 0) ?>;
+        const dataError = <?= (float)($qty_eror ?: 0) ?>;
+        const dataTotalStok = <?= (float)($total_stok ?: 0) ?>;
 
-        const expOps = <?= $exp_operasional ?? 0 ?>;
-        const expSvc = <?= $exp_service ?? 0 ?>;
-        const expCic = <?= $exp_cicilan ?? 0 ?>;
-        const expUtl = <?= $exp_utilitas ?? 0 ?>;
+        const expOps = <?= (float)($exp_operasional ?: 0) ?>;
+        const expSvc = <?= (float)($exp_service ?: 0) ?>;
+        const expCic = <?= (float)($exp_cicilan ?: 0) ?>;
+        const expUtl = <?= (float)($exp_utilitas ?: 0) ?>;
     </script>
 
-    <script src="../../assets/js/Menu/grafik_dashboard.js"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/Inventory/table_stock_info_modal.js?v=1"></script>
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Menu/dashboard.js"></script>
     <script src="../../assets/js/Opsional/pagination.js"></script>
-    <script src="../../assets/js/Opsional/grafik.js"></script>
+    <script src="../../assets/js/Opsional/grafik.js?v=3"></script>
     <script src="../../assets/js/Setting/change_theme.js"></script>
 </body>
 

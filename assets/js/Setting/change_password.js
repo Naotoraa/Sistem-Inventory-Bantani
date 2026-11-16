@@ -19,8 +19,26 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         // reset form
-        const form = document.querySelector("form");
-        if (form) form.reset();
+        const formBox = document.getElementById("passwordForm");
+        const form = formBox ? formBox.closest("form") : null;
+        if (form) {
+          form.reset();
+          form.querySelectorAll(".toggle-password").forEach((toggle) => {
+            const input = document.getElementById(toggle.getAttribute("data-target"));
+            const icon = toggle.querySelector("i");
+            if (input) {
+              input.type = "password";
+            }
+            if (icon) {
+              icon.classList.replace("fa-eye-slash", "fa-eye");
+            }
+            toggle.setAttribute("aria-pressed", "false");
+            toggle.setAttribute(
+              "aria-label",
+              toggle.getAttribute("data-show-label") || "Tampilkan kata sandi",
+            );
+          });
+        }
 
         // reset message
         const message = document.getElementById("passwordMessage");
@@ -31,8 +49,9 @@ document.addEventListener("DOMContentLoaded", function () {
         if (saveBtn) saveBtn.disabled = true;
 
         // hide form
-        const formBox = document.getElementById("passwordForm");
-        if (formBox) formBox.style.display = "none";
+        if (formBox) formBox.hidden = true;
+        const passwordToggle = document.querySelector(".password-toggle");
+        if (passwordToggle) passwordToggle.setAttribute("aria-expanded", "false");
       }
     });
   }
@@ -51,12 +70,26 @@ document.addEventListener("DOMContentLoaded", function () {
       let input = document.getElementById(targetId);
       let icon = this.querySelector("i");
 
+      if (!input || !icon) {
+        return;
+      }
+
       if (input.type === "password") {
         input.type = "text";
         icon.classList.replace("fa-eye", "fa-eye-slash");
+        this.setAttribute("aria-pressed", "true");
+        this.setAttribute(
+          "aria-label",
+          this.getAttribute("data-hide-label") || "Sembunyikan kata sandi",
+        );
       } else {
         input.type = "password";
         icon.classList.replace("fa-eye-slash", "fa-eye");
+        this.setAttribute("aria-pressed", "false");
+        this.setAttribute(
+          "aria-label",
+          this.getAttribute("data-show-label") || "Tampilkan kata sandi",
+        );
       }
     });
   });
@@ -116,6 +149,10 @@ document.addEventListener("DOMContentLoaded", function () {
 function togglePasswordForm() {
   const form = document.getElementById("passwordForm");
   if (form) {
-    form.style.display = form.style.display === "none" ? "block" : "none";
+    form.hidden = !form.hidden;
+    const toggle = document.querySelector(".password-toggle");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", String(!form.hidden));
+    }
   }
 }

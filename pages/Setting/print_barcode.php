@@ -1,5 +1,8 @@
 <?php
 require '../../config/conn.php';
+session_start();
+require_once '../../config/access_control.php';
+app_require_permission($conn, 'inventory', 'view');
 ?>
 
 <!DOCTYPE html>
@@ -24,7 +27,7 @@ require '../../config/conn.php';
 
         $id_target = mysqli_real_escape_string($conn, $_GET['id']);
 
-        $query = mysqli_query($conn, "SELECT * FROM barang WHERE id_barang = '$id_target'");
+        $query = mysqli_query($conn, "SELECT * FROM barang WHERE id_barang = '$id_target' AND deleted_at IS NULL");
         $data = mysqli_fetch_array($query);
 
         if ($data) {

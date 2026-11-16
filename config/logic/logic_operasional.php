@@ -7,11 +7,14 @@ if (!isset($_SESSION['username'])) {
 }
 
 require '../../config/conn.php';
+require_once __DIR__ . '/../access_control.php';
+app_require_permission($conn, 'expenses', 'view');
 
 $status = 'error';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
+    app_require_permission($conn, 'expenses', $action === 'update' ? 'update' : 'create');
     $sku = $_POST['sku'] ?? '';
 
     if (empty($sku)) {
@@ -43,13 +46,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $stmt_check->close();
     } elseif ($action === 'update') {
-        $stmt_check = $conn->prepare("SELECT sku FROM operasional WHERE sku = ?");
+        $stmt_check = $conn->prepare("SELECT sku FROM operasional WHERE sku = ? AND deleted_at IS NULL");
         $stmt_check->bind_param("s", $sku);
         $stmt_check->execute();
         $stmt_check->store_result();
 
         if ($stmt_check->num_rows > 0) {
-            $stmt = $conn->prepare("UPDATE operasional SET tanggal=?, nama=?, qty=?, satuan=?, harga=?, jumlah=?, keterangan=? WHERE sku=?");
+            $stmt = $conn->prepare("UPDATE operasional SET tanggal=?, nama=?, qty=?, satuan=?, harga=?, jumlah=?, keterangan=? WHERE sku=? AND deleted_at IS NULL");
             $stmt->bind_param("ssississ", $tanggal, $nama, $qty, $satuan, $harga, $jumlah, $keterangan, $sku);
             if ($stmt->execute()) {
                 $status = 'updated';
@@ -65,20 +68,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // === DELETE ===
 if (isset($_GET['hapus_data'])) {
+    app_require_permission($conn, 'expenses', 'delete');
     $sku = $_GET['hapus_data'];
-    $stmt = $conn->prepare("DELETE FROM operasional WHERE sku = ?");
+    $stmt = $conn->prepare("UPDATE operasional SET deleted_at = CURRENT_TIMESTAMP(6) WHERE sku = ? AND deleted_at IS NULL");
     $stmt->bind_param("s", $sku);
-    $stmt->execute();
+    $deleted = $stmt->execute() && $stmt->affected_rows > 0;
     $stmt->close();
-    header("Location: ../../pages/Expenses/operasional.php?status=deleted");
+    header("Location: ../../pages/Expenses/operasional.php?status=" . ($deleted ? "deleted" : "error"));
     exit();
 }
 
 // === PREVIEW UPDATE ===
 $data_update = null;
 if (isset($_GET['update_row'])) {
+    app_require_permission($conn, 'expenses', 'update');
     $sku = $_GET['update_row'];
-    $stmt = $conn->prepare("SELECT * FROM operasional WHERE sku = ?");
+    $stmt = $conn->prepare("SELECT * FROM operasional WHERE sku = ? AND deleted_at IS NULL");
     $stmt->bind_param("s", $sku);
     $stmt->execute();
     $result = $stmt->get_result();

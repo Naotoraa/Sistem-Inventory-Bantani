@@ -1,34 +1,57 @@
-document.getElementById("generateIDBtn").addEventListener("click", function () {
-  const nama = document.getElementById("nama_barang").value.trim();
-  const tanggal = document.getElementById("tanggal_service").value;
+const generateButton = document.getElementById("generateIDBtn");
+const nameInput = document.getElementById("nama_barang");
+const dateInput = document.getElementById("tanggal_service");
+const serviceIdInput = document.getElementById("id_service");
+let lastGeneratedFrom = "";
+
+function generateServiceId(showNotice, force = false) {
+  const nama = nameInput.value.trim();
+  const tanggal = dateInput.value;
 
   if (!nama || !tanggal) {
-    Swal.fire({
-      icon: "warning",
-      title: "Oops!",
-      text: "Isi tanggal & nama terlebih dahulu.",
-    });
+    serviceIdInput.value = "";
+    lastGeneratedFrom = "";
+    if (showNotice) {
+      Swal.fire({
+        icon: "warning",
+        title: "Oops!",
+        text: "Isi tanggal & nama terlebih dahulu.",
+      });
+    }
     return;
   }
 
-  const namaSingkat = nama.replace(/\s+/g, "").substring(0, 2).toUpperCase(); // LA
-  const tanggalObj = new Date(tanggal);
-  const day = String(tanggalObj.getDate()).padStart(2, "0"); // 08
-  const angkaAcak = Math.floor(10 + Math.random() * 90); // 27
-  const hurufAcak = String.fromCharCode(65 + Math.floor(Math.random() * 26)); // X
+  const signature = `${nama}|${tanggal}`;
+  if (!force && signature === lastGeneratedFrom && serviceIdInput.value) {
+    return;
+  }
 
+  const [, , day] = tanggal.split("-");
+  const namaSingkat = nama.replace(/\s+/g, "").substring(0, 2).toUpperCase();
+  const angkaAcak = Math.floor(10 + Math.random() * 90);
+  const hurufAcak = String.fromCharCode(65 + Math.floor(Math.random() * 26));
   const id = `SV-${namaSingkat}${day}${angkaAcak}${hurufAcak}`;
+  serviceIdInput.value = id;
+  lastGeneratedFrom = signature;
 
-  document.getElementById("id_service").value = id;
+  if (showNotice) {
+    Swal.fire({
+      icon: "success",
+      title: "ID berhasil dibuat!",
+      text: id,
+      showConfirmButton: false,
+      timer: 2000,
+    });
+  }
+}
 
-  Swal.fire({
-    icon: "success",
-    title: "ID berhasil dibuat!",
-    text: id,
-    showConfirmButton: false,
-    timer: 2000,
-  });
-});
+if (generateButton && nameInput && dateInput && serviceIdInput && !generateButton.disabled) {
+  nameInput.addEventListener("input", () => generateServiceId(false));
+  dateInput.addEventListener("input", () => generateServiceId(false));
+  dateInput.addEventListener("change", () => generateServiceId(false));
+  generateButton.addEventListener("click", () => generateServiceId(true, true));
+  generateServiceId(false);
+}
 function formatRupiah(input) {
   let angka = input.value.replace(/[^,\d]/g, "").toString();
   let split = angka.split(",");

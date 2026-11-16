@@ -1,33 +1,29 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TEST SCANNER</title>
+    <link rel="stylesheet" href="../../assets/css/Opsional/scan.css">
     <script src="https://unpkg.com/html5-qrcode"></script>
-    <style>
-        body {
-            text-align: center;
-            font-family: Arial;
-        }
-
-        #reader {
-            width: 300px;
-            margin: auto;
-        }
-    </style>
 </head>
 
 <body>
 
-    <h2>TEST SCAN</h2>
-    <div id="reader"></div>
+    <!-- Wadah kamera dipakai pustaka pemindai yang sudah digunakan aplikasi. -->
+    <main class="scan-container">
+        <h1 class="scan-title">TEST SCAN</h1>
+        <div id="reader" aria-label="Barcode and QR code camera scanner"></div>
+    </main>
 
     <script>
+        // Menampilkan teks hasil pemindaian pada halaman uji ini.
         function onScanSuccess(decodedText) {
             alert("KEBACA: " + decodedText);
         }
 
+        // Memulai pemindai QR dengan jumlah bingkai dan ukuran kotak yang ditentukan.
         let scanner = new Html5QrcodeScanner("reader", {
             fps: 10,
             qrbox: 250

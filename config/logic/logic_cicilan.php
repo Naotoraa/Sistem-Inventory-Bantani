@@ -6,6 +6,8 @@ if (!isset($_SESSION['username'])) {
     exit();
 }
 require '../../config/conn.php';
+require_once __DIR__ . '/../access_control.php';
+app_require_permission($conn, 'expenses', 'view');
 
 
 $status = 'error';
@@ -13,6 +15,7 @@ $status = 'error';
 // ========== HANDLE INSERT / UPDATE ==========
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action      = $_POST['action'] ?? '';
+    app_require_permission($conn, 'expenses', $action === 'update' ? 'update' : 'create');
     $id_cicilan  = $_POST['id_cicilan'] ?? '';
 
     // Ambil data dari form
@@ -25,20 +28,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $keterangan      = $_POST['keterangan'] ?? '';
 
     if ($action === 'insert') {
-        $stmt = $conn->prepare("
-            INSERT INTO cicilan 
-            (no_cicilan, nama_barang, tanggal_cicilan, pokok_cicilan, bunga_cicilan, total_cicilan, keterangan) 
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        ");
-        $stmt->bind_param("sssiiis", $no_cicilan, $nama_barang, $tanggal_cicilan, $pokok_cicilan, $bunga_cicilan, $total_cicilan, $keterangan);
+        $stmt_check = $conn->prepare("SELECT id_cicilan FROM cicilan WHERE no_cicilan = ?");
+        $stmt_check->bind_param("s", $no_cicilan);
+        $stmt_check->execute();
+        $stmt_check->store_result();
 
-        if ($stmt->execute()) {
-            $status = 'inserted';
+        if ($stmt_check->num_rows === 0) {
+            $stmt = $conn->prepare("
+                INSERT INTO cicilan 
+                (no_cicilan, nama_barang, tanggal_cicilan, pokok_cicilan, bunga_cicilan, total_cicilan, keterangan) 
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ");
+            $stmt->bind_param("sssiiis", $no_cicilan, $nama_barang, $tanggal_cicilan, $pokok_cicilan, $bunga_cicilan, $total_cicilan, $keterangan);
+
+            if ($stmt->execute()) {
+                $status = 'inserted';
+            }
+            $stmt->close();
         }
-        $stmt->close();
+        $stmt_check->close();
     } elseif ($action === 'update') {
         // Pastikan id_cicilan ada
-        $stmt_check = $conn->prepare("SELECT id_cicilan FROM cicilan WHERE id_cicilan = ?");
+        $stmt_check = $conn->prepare("SELECT id_cicilan FROM cicilan WHERE id_cicilan = ? AND deleted_at IS NULL");
         $stmt_check->bind_param("i", $id_cicilan);
         $stmt_check->execute();
         $stmt_check->store_result();
@@ -47,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $conn->prepare("
                 UPDATE cicilan 
                 SET no_cicilan=?, nama_barang=?, tanggal_cicilan=?, pokok_cicilan=?, bunga_cicilan=?, total_cicilan=?, keterangan=? 
-                WHERE id_cicilan=?
+                WHERE id_cicilan=? AND deleted_at IS NULL
             ");
             $stmt->bind_param("sssiiisi", $no_cicilan, $nama_barang, $tanggal_cicilan, $pokok_cicilan, $bunga_cicilan, $total_cicilan, $keterangan, $id_cicilan);
 
@@ -67,20 +78,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // ========== HANDLE DELETE ==========
 if (isset($_GET['hapus_data'])) {
+    app_require_permission($conn, 'expenses', 'delete');
     $id_cicilan = $_GET['hapus_data'];
-    $stmt = $conn->prepare("DELETE FROM cicilan WHERE id_cicilan = ?");
+    $stmt = $conn->prepare("UPDATE cicilan SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id_cicilan = ? AND deleted_at IS NULL");
     $stmt->bind_param("i", $id_cicilan);
-    $stmt->execute();
+    $deleted = $stmt->execute() && $stmt->affected_rows > 0;
     $stmt->close();
-    header("Location: ../../pages/Expenses/cicilan.php?status=deleted");
+    header("Location: ../../pages/Expenses/cicilan.php?status=" . ($deleted ? "deleted" : "error"));
     exit();
 }
 
 // ========== HANDLE PREVIEW UPDATE ==========
 $data_update = null;
 if (isset($_GET['update_row'])) {
+    app_require_permission($conn, 'expenses', 'update');
     $id_cicilan = $_GET['update_row'];
-    $stmt = $conn->prepare("SELECT * FROM cicilan WHERE id_cicilan = ?");
+    $stmt = $conn->prepare("SELECT * FROM cicilan WHERE id_cicilan = ? AND deleted_at IS NULL");
     $stmt->bind_param("i", $id_cicilan);
     $stmt->execute();
     $result = $stmt->get_result();

@@ -179,59 +179,6 @@ td {
 tbody tr:last-child td {
   border-bottom: none;
 }
-/* Efek Pill/Badge untuk Nama Barang */
-.badge-nama {
-  display: inline-block;
-  background-color: #fdf5d3;
-  color: #b8860b;
-  padding: 3px 12px;
-  border-radius: 50px;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: 0.4px;
-  text-rendering: optimizeLegibility;
-  box-shadow: 0 1px 3px rgba(184, 134, 11, 0.08);
-  border: 1px solid rgba(184, 134, 11, 0.2);
-}
-
-.badge-dinamis {
-  display: inline-block;
-  padding: 3px 12px;
-  border-radius: 50px;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: 0.4px;
-  text-rendering: optimizeLegibility;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-/* --- Dark Mode Badge yang Jelas & Tajam --- */
-
-.dark-mode .badge-nama,
-.dark-mode .badge-dinamis {
-  /* 1. Pakai background yang lebih gelap/transparan biar nggak silau */
-  background-color: rgba(255, 255, 255, 0.1) !important;
-
-  /* 2. Teksturnya dibikin lebih tegas */
-  font-weight: 600 !important;
-
-  /* 3. Kasih border biar bentuknya "keluar" dari background gelap */
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-
-  /* 4. Kasih sedikit bayangan luar biar ada efek 3D */
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important;
-}
-
-/* Biar teksnya tidak terpengaruh filter warna */
-.dark-mode .badge-nama,
-.dark-mode .badge-dinamis {
-  color: #ffffff !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); /* Efek bayangan teks biar lebih tegas */
-}
-
 button {
   background-color: #007bff;
   color: white;

@@ -1,15 +1,18 @@
 <?php
 require '../../config/conn.php';
+session_start();
+require_once '../../config/access_control.php';
+app_require_permission($conn, 'inventory', 'create');
 
 header('Content-Type: application/json');
 
 // 🔍 FUNCTION HITUNG STOK REAL
 function getStokSaatIni($conn, $id_barang)
 {
-    $masuk   = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_masuk WHERE id_barang = '$id_barang'"))['total'] ?? 0);
-    $keluar  = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_keluar WHERE id_barang = '$id_barang'"))['total'] ?? 0);
-    $migrasi = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_migrasi WHERE id_barang = '$id_barang'"))['total'] ?? 0);
-    $eror    = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_eror WHERE id_barang = '$id_barang'"))['total'] ?? 0);
+    $masuk   = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_masuk WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0);
+    $keluar  = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_keluar WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0);
+    $migrasi = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_migrasi WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0);
+    $eror    = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_eror WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0);
 
     return $masuk - $keluar + $migrasi - $eror;
 }
@@ -33,7 +36,7 @@ $barcode = str_replace("BRG-", "", $barcode);
 $barcode = mysqli_real_escape_string($conn, $barcode);
 
 // 🔍 AMBIL DATA BARANG
-$q = mysqli_query($conn, "SELECT * FROM barang WHERE id_barang='$barcode'");
+$q = mysqli_query($conn, "SELECT * FROM barang WHERE id_barang='$barcode' AND deleted_at IS NULL");
 $data = mysqli_fetch_assoc($q);
 
 if ($data) {

@@ -1,4 +1,4 @@
-// 1. GRAFIK STOK
+// Menyiapkan warna tooltip agar mengikuti tema terang atau gelap.
 let isChartDark =
   localStorage.getItem("theme") === "dark" ||
   document.body.classList.contains("dark-mode");
@@ -7,11 +7,13 @@ let bgTooltip = isChartDark
   : "rgba(255, 255, 255, 0.95)";
 let textTooltip = isChartDark ? "#f8fafc" : "#1e293b";
 
-// 1. GRAFIK STOK (AESTHETIC MATCHING CARDS THEME)
+// Menampilkan pergerakan stok dengan gaya yang selaras dengan kartu ringkasan.
+// Nilai data berasal dari variabel yang disediakan oleh halaman dashboard PHP.
 Highcharts.chart("bar-chart", {
   chart: {
     type: "column",
     backgroundColor: "transparent",
+    spacing: [32, 18, 30, 18],
     style: { fontFamily: "Montserrat, sans-serif" },
   },
   title: { text: null },
@@ -19,8 +21,11 @@ Highcharts.chart("bar-chart", {
   xAxis: {
     categories: ["Masuk", "Keluar", "Migrasi", "Error", "Stok Akhir"],
     labels: {
+      autoRotation: false,
+      rotation: 0,
+      reserveSpace: true,
       style: {
-        fontSize: "13px",
+        fontSize: "12px",
         fontWeight: "700",
         color:
           typeof isChartDark !== "undefined" && isChartDark
@@ -33,8 +38,11 @@ Highcharts.chart("bar-chart", {
   },
   yAxis: {
     title: { text: null },
+    minPadding: 0.06,
+    maxPadding: 0.16,
     labels: {
       style: { color: "#94a3b8", fontWeight: "600", fontSize: "12px" },
+      // Menampilkan angka sumbu tanpa pecahan dan memakai pemisah ribuan.
       formatter: function () {
         return Highcharts.numberFormat(this.value, 0, ",", ".");
       },
@@ -58,6 +66,7 @@ Highcharts.chart("bar-chart", {
     borderWidth: 0,
     shadow: { color: "rgba(0,0,0,0.08)", offsetX: 0, offsetY: 8, width: 16 },
     useHTML: false,
+    // Menampilkan nama kategori dan jumlah stok pada tooltip.
     formatter: function () {
       let listKategori = ["Masuk", "Keluar", "Migrasi", "Error", "Stok Akhir"];
       let jumlah = Highcharts.numberFormat(this.y, 0, ",", ".");
@@ -72,20 +81,23 @@ Highcharts.chart("bar-chart", {
   },
   plotOptions: {
     column: {
-      borderRadius: 6, // Sudut membulat yang aesthetic
+      borderRadius: 6, // Membulatkan sudut batang agar selaras dengan kartu.
       colorByPoint: true,
-      pointWidth: 46, // Lebar batang proporsional
+      pointWidth: 46, // Menjaga lebar batang tetap seimbang.
       borderWidth: 0,
       dataLabels: {
         enabled: true,
+        allowOverlap: false,
         crop: false,
-        overflow: "none",
-        y: -15,
+        overflow: "justify",
+        padding: 2,
+        y: -10,
+        // Menampilkan nilai di atas setiap batang tanpa pecahan.
         formatter: function () {
           return Highcharts.numberFormat(this.y, 0, ",", ".");
         },
         style: {
-          fontSize: "14px",
+          fontSize: "12px",
           fontWeight: "800",
           color:
             typeof isChartDark !== "undefined" && isChartDark
@@ -99,44 +111,7 @@ Highcharts.chart("bar-chart", {
       lineWidth: 3,
     },
   },
-  // URUTAN WARNA DISESUAIKAN DENGAN CARD UI KAMU (Gradient)
-  colors: [
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-      stops: [
-        [0, "#34d399"],
-        [1, "#10b981"],
-      ],
-    }, // 1. Masuk (Hijau Card)
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-      stops: [
-        [0, "#fb7185"],
-        [1, "#f43f5e"],
-      ],
-    }, // 2. Keluar (Merah Card)
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-      stops: [
-        [0, "#60a5fa"],
-        [1, "#3b82f6"],
-      ],
-    }, // 3. Migrasi (Biru Card)
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-      stops: [
-        [0, "#a78bfa"],
-        [1, "#8b5cf6"],
-      ],
-    }, // 4. Error (Ungu Card)
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-      stops: [
-        [0, "#fbbf24"],
-        [1, "#f59e0b"],
-      ],
-    }, // 5. Stok Akhir (Kuning Card)
-  ],
+  colors: ["#689f38", "#bd5b55", "#4b78a5", "#8062a3", "#6faa3f"],
   series: [
     {
       name: "Total",
@@ -144,7 +119,7 @@ Highcharts.chart("bar-chart", {
       data: [dataMasuk, dataKeluar, dataMigrasi, dataError, dataTotalStok],
       showInLegend: false,
       shadow: {
-        color: "rgba(0,0,0,0.1)", // Shadow tipis ngasih efek melayang
+        color: "rgba(0,0,0,0.1)", // Memberi bayangan tipis pada batang grafik.
         width: 8,
         offsetX: 0,
         offsetY: 4,
@@ -159,17 +134,39 @@ Highcharts.chart("bar-chart", {
         radius: 6,
         fillColor: "#ffffff",
         lineWidth: 2,
-        // Warna titik garis tren ngikutin warna Total Stok (Kuning)
-        lineColor: "#f59e0b",
+        // Menyamakan warna titik tren dengan warna hijau Bantani pada grafik.
+        lineColor: "#689f38",
       },
       showInLegend: false,
       enableMouseTracking: false,
     },
   ],
+  responsive: {
+    rules: [
+      {
+        condition: { maxWidth: 480 },
+        chartOptions: {
+          chart: { spacing: [28, 8, 24, 8] },
+          xAxis: {
+            labels: {
+              autoRotation: false,
+              rotation: 0,
+              style: { fontSize: "10px" },
+            },
+          },
+          yAxis: { labels: { style: { fontSize: "10px" } } },
+          plotOptions: {
+            column: { dataLabels: { style: { fontSize: "11px" } } },
+          },
+        },
+      },
+    ],
+  },
 });
 
-// 2. GRAFIK PENGELUARAN
-Highcharts.chart("donut-chart", {
+// Grafik ini hanya dibuat jika halaman menyediakan wadahnya.
+if (document.getElementById("donut-chart")) {
+  Highcharts.chart("donut-chart", {
   chart: {
     type: "pie",
     backgroundColor: "transparent",
@@ -191,6 +188,7 @@ Highcharts.chart("donut-chart", {
     borderWidth: 0,
     shadow: true,
     useHTML: false,
+    // Mengubah nilai pengeluaran menjadi rupiah pada tooltip.
     formatter: function () {
       let rupiah = Highcharts.numberFormat(this.y, 0, ",", ".");
       return (
@@ -239,10 +237,10 @@ Highcharts.chart("donut-chart", {
         connectorPadding: 5,
       },
       colors: [
-        "#0d9488", // Teal
-        "#d97706", // Gold/Amber
-        "#ea580c", // Orange
-        "#7c2d12", // Deep Brown
+        "#0d9488", // Hijau kebiruan untuk pengeluaran operasional.
+        "#d97706", // Kuning keemasan untuk biaya layanan.
+        "#ea580c", // Jingga untuk biaya cicilan.
+        "#7c2d12", // Cokelat tua untuk biaya utilitas.
       ],
     },
   },
@@ -258,4 +256,5 @@ Highcharts.chart("donut-chart", {
       ],
     },
   ],
-});
+  });
+}

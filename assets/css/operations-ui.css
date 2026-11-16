@@ -1,0 +1,785 @@
+/* Menyatukan tampilan halaman inventaris dan biaya tanpa mengubah komponen modul lain. */
+body.operations-page {
+  --operation-green: #047857;
+  --operation-green-dark: #065f46;
+  --operation-green-soft: #ecfdf5;
+  --operation-amber: #f5b942;
+  --operation-amber-soft: #fff7df;
+  --operation-border: #e3ebe5;
+  --operation-text: #26332b;
+  --operation-muted: #718078;
+  --operation-shadow: 0 14px 36px rgba(27, 55, 37, 0.07);
+  overflow-x: hidden;
+}
+
+/* Menjaga jarak konten tetap nyaman pada desktop maupun layar kecil. */
+body.operations-page .content {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 26px clamp(14px, 2.2vw, 36px) 38px;
+  color: var(--operation-text);
+}
+
+body.operations-page .content > .table-title {
+  margin: 0 0 6px;
+  color: #1d2b22;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+body.operations-page .content > .sub-title {
+  margin: 0 0 22px;
+  color: var(--operation-muted);
+  font-size: 0.96rem;
+  font-weight: 450;
+}
+
+/* Kartu membingkai tabel, filter, serta formulir secara konsisten. */
+body.operations-page .operation-card {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0 0 22px;
+  box-sizing: border-box;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid var(--operation-border);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--operation-shadow);
+}
+
+body.operations-page .operation-form-card {
+  margin-top: 22px;
+}
+
+body.operations-page .operation-card .table-title {
+  margin: 0 0 6px;
+  color: #1d2b22;
+  font-size: 1.25rem;
+  font-weight: 720;
+}
+
+body.operations-page .operation-card .sub-title {
+  margin: 0 0 18px;
+  color: var(--operation-muted);
+}
+
+/* Merapikan pencarian dan filter tanggal agar mudah digunakan dengan sentuhan. */
+body.operations-page .operation-card > form,
+body.operations-page .operation-card form.search,
+body.operations-page .operation-card #filterForm {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+body.operations-page .operation-card .search-wrapper {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+body.operations-page .operation-card .search-container {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+body.operations-page .operation-card .search-container > i,
+body.operations-page .operation-card .search-container > img {
+  top: 50%;
+}
+
+body.operations-page .operation-card .month-input-wrapper {
+  flex: 0 1 220px;
+}
+
+body.operations-page .operation-card .search-bar,
+body.operations-page .operation-card .tanggal-bar,
+body.operations-page .operation-card #filterForm input,
+body.operations-page .operation-card #filterForm select {
+  min-height: 44px;
+  border: 1px solid var(--operation-border);
+  border-radius: 11px;
+  background-color: #fff;
+  color: var(--operation-text);
+}
+
+body.operations-page .operation-card .month-input-wrapper {
+  position: relative;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--operation-border);
+  border-radius: 11px;
+  background: #fff;
+}
+
+body.operations-page .operation-card .month-filter-placeholder {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  padding-right: 4px;
+  background: #fff;
+  color: #718078;
+  font-size: 0.9rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+body.operations-page .operation-card .tanggal-bar {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  border: 0;
+  box-shadow: none;
+}
+
+body.operations-page .operation-card .category-filter {
+  min-width: 0;
+  min-height: 44px;
+  flex: 0 1 220px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--operation-border);
+  border-radius: 11px;
+  background-color: #fff;
+  color: var(--operation-text);
+}
+
+body.operations-page .operation-card .filter-bar {
+  min-width: 0;
+  flex-wrap: wrap;
+  margin-right: 0;
+}
+
+body.operations-page .operation-card .filter-bar .month-input-wrapper,
+body.operations-page .operation-card .filter-bar .category-filter {
+  flex-basis: 180px;
+}
+
+body.operations-page .operation-card .search-bar:focus,
+body.operations-page .operation-card .tanggal-bar:focus,
+body.operations-page .operation-card .category-filter:focus,
+body.operations-page .operation-card #filterForm input:focus,
+body.operations-page .operation-card #filterForm select:focus {
+  border-color: var(--operation-green);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+}
+
+/* Memberi tabel ruang gulir sendiri tanpa memperlebar halaman di ponsel. */
+body.operations-page .operation-card table {
+  display: table;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+body:not(.dark-mode).operations-page .operation-card table {
+  box-shadow: none !important;
+}
+
+@media (max-width: 1199.98px) {
+  body.operations-page .operation-card table {
+    display: block;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-color: #b6d5bf #f5f8f5;
+  }
+}
+
+@media (max-width: 1599.98px) {
+  body.operations-page .operation-card table.operation-table-wide {
+    display: block;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-color: #b6d5bf #f5f8f5;
+  }
+}
+
+body.operations-page .operation-card table thead th {
+  padding: 13px 14px;
+  border-bottom: 1px solid #dce8df;
+  background: var(--operation-green-soft);
+  color: var(--operation-green-dark);
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+body.operations-page .operation-card table tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #edf1ed;
+  color: #39473e;
+  vertical-align: middle;
+}
+
+body.operations-page .operation-card table tbody tr:hover td {
+  background: #fffaf0;
+}
+
+body.operations-page .operation-card table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Menata input dalam formulir dua kolom dan memberi fokus hijau yang jelas. */
+body.operations-page .content .form-container,
+body.operations-page .content .operation-form-card {
+  width: 100%;
+  max-width: none;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid var(--operation-border);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--operation-shadow);
+}
+
+body.operations-page .content .form-container > form {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  margin: 0;
+}
+
+body.operations-page .content .form-container > form > * {
+  min-width: 0;
+}
+
+body.operations-page .content .form-group-card,
+body.operations-page .content .form-group {
+  min-width: 0;
+  margin: 0;
+  padding: 15px;
+  border: 1px solid #e8eee9;
+  border-radius: 14px;
+  background: #fbfdfb;
+  box-shadow: none;
+  cursor: default;
+}
+
+body.operations-page .content .form-group-card > label,
+body.operations-page .content .form-group > label {
+  display: block;
+  margin: 0 0 8px;
+  color: #435248;
+  font-size: 0.84rem;
+  font-weight: 680;
+}
+
+body.operations-page .content .form-group-card > i {
+  top: 75px;
+  color: var(--operation-green);
+}
+
+body.operations-page .content .form-group-card > div > i {
+  position: static;
+  flex: 0 0 18px;
+  color: var(--operation-green);
+  text-align: center;
+  transform: none;
+}
+
+body.operations-page .content .form-group-card.form-group-wide {
+  grid-column: 1 / -1;
+}
+
+body.operations-page .content .form-group-card input,
+body.operations-page .content .form-group-card select,
+body.operations-page .content .form-group-card textarea,
+body.operations-page .content .form-group input,
+body.operations-page .content .form-group select,
+body.operations-page .content .form-group textarea,
+body.operations-page .content .input-wrapper input,
+body.operations-page .content .input-wrapper select,
+body.operations-page .content .input-wrapper textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #dbe5dd;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--operation-text);
+  box-shadow: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+body.operations-page .content .form-group-card > input,
+body.operations-page .content .form-group-card > select {
+  padding-left: 42px;
+}
+
+body.operations-page .content .form-group-card > i + textarea {
+  padding-left: 42px;
+}
+
+body.operations-page .content .form-group-card > div input,
+body.operations-page .content .form-group-card > div select,
+body.operations-page .content .form-group-card > div textarea {
+  padding-left: 12px;
+}
+
+body.operations-page .content .input-wrapper > .icon + input,
+body.operations-page .content .input-wrapper > .icon + select,
+body.operations-page .content .input-wrapper > .icon + textarea {
+  padding-left: 42px;
+}
+
+/* Tom Select renders a separate control whose text needs the same icon clearance. */
+body.operations-page .content .input-wrapper > .icon + select ~ .ts-wrapper .ts-control,
+body.operations-page .content .form-group-card > i + select ~ .ts-wrapper .ts-control {
+  padding-left: 42px !important;
+}
+
+body.operations-page .content .form-group-card.form-group-wide > i {
+  top: 76px;
+}
+
+body.operations-page .content .form-group-card textarea,
+body.operations-page .content .form-group textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+body.operations-page .content .form-group-card input:focus,
+body.operations-page .content .form-group-card select:focus,
+body.operations-page .content .form-group-card textarea:focus,
+body.operations-page .content .form-group input:focus,
+body.operations-page .content .form-group select:focus,
+body.operations-page .content .input-wrapper input:focus,
+body.operations-page .content .input-wrapper select:focus {
+  border-color: var(--operation-green);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+}
+
+body.operations-page .content .form-group-card input[readonly],
+body.operations-page .content .form-group-card input:disabled,
+body.operations-page .content .form-group-card textarea[readonly],
+body.operations-page .content .form-group-card select:disabled ~ .ts-wrapper .ts-control {
+  background: #f2f6f2;
+  color: #657369;
+}
+
+body.operations-page .content .form-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+/* Membedakan aksi utama, aksi sekunder, edit, hapus, dan ekspor. */
+body.operations-page .content .form-actions button,
+body.operations-page .content .table-bottom-container button,
+body.operations-page .content button.save-btn,
+body.operations-page .content button.cancel-btn,
+body.operations-page .content button.edit-btn,
+body.operations-page .content button.delete-btn,
+body.operations-page .content button.generateBtn {
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 680;
+  box-shadow: none;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+body.operations-page .content button.save-btn,
+body.operations-page .content .table-bottom-container .pdf,
+body.operations-page .content .table-bottom-container .xls,
+body.operations-page .content button.generateBtn {
+  border-color: var(--operation-green);
+  background: var(--operation-green);
+  color: #fff;
+}
+
+body.operations-page .content button.save-btn:hover,
+body.operations-page .content .table-bottom-container .pdf:hover,
+body.operations-page .content .table-bottom-container .xls:hover,
+body.operations-page .content button.generateBtn:hover {
+  border-color: var(--operation-green-dark);
+  background: var(--operation-green-dark);
+  color: #fff;
+}
+
+body.operations-page .content button.cancel-btn {
+  border-color: #dce4de;
+  background: #f5f7f5;
+  color: #4a584f;
+}
+
+body.operations-page .content button.edit-btn {
+  border-color: #f4d98c;
+  background: var(--operation-amber-soft);
+  color: #895b00;
+}
+
+body.operations-page .content button.delete-btn {
+  border-color: #f1c8c8;
+  background: #fff1f1;
+  color: #b42318;
+}
+
+body.operations-page .content button:hover {
+  transform: translateY(-1px);
+}
+
+body.operations-page .content button:focus-visible {
+  outline: 3px solid rgba(4, 120, 87, 0.28);
+  outline-offset: 2px;
+}
+
+body.operations-page .content .table-bottom-container {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+body.operations-page .content .pagination {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Menyusun formulir stok baru yang tidak memakai komponen form-container. */
+body.operations-page .content .tambah-stok.operation-form-card {
+  margin: 0;
+}
+
+body.operations-page .content .form-tambah-stok {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+body.operations-page .content .form-tambah-stok .form-row {
+  display: contents;
+}
+
+body.operations-page .content .form-tambah-stok > .form-row:last-of-type {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+
+body.operations-page .content .form-tambah-stok .form-group {
+  min-width: 0;
+}
+
+body.operations-page .content .form-tambah-stok .form-actions {
+  grid-column: auto;
+  width: 100%;
+  align-self: end;
+  justify-content: stretch;
+  gap: 10px;
+}
+
+body.operations-page .content .form-tambah-stok #btn-form {
+  width: auto;
+  min-width: 120px;
+  min-height: 44px;
+  margin: 0;
+  border-radius: 10px;
+}
+
+body.operations-page .content .form-tambah-stok .form-actions #btn-form {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+body.operations-page .content button.cancel-btn {
+  color: #435248;
+}
+
+body.operations-page .content #btn-form.cancel-btn {
+  border-color: #dce4de;
+  background: #f5f7f5;
+  color: #435248;
+}
+
+body.operations-page .content .custom-file-upload {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border: 1px dashed #a8c9b2;
+  border-radius: 10px;
+  background: var(--operation-green-soft);
+  color: var(--operation-green-dark);
+  box-shadow: none;
+}
+
+body.operations-page .content .custom-file-upload:hover {
+  border-color: var(--operation-green);
+  background: #dcfce7;
+}
+
+body.operations-page .content .ts-wrapper.ts-icon-left .ts-control {
+  position: relative;
+  padding-left: 42px !important;
+}
+
+body.operations-page .content .ts-wrapper.ts-icon-left .ts-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  z-index: 2;
+  color: var(--operation-muted);
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+body.operations-page .content .description-input-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+body.operations-page .content .description-input-row > i {
+  margin-top: 12px;
+}
+
+body.operations-page .content .description-input-row textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Menyesuaikan dialog dan pemindai agar tetap berada dalam lebar viewport. */
+body.operations-page .modal-content,
+body.operations-page .modal-estetik .modal-content {
+  border: 1px solid var(--operation-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(24, 39, 29, 0.18);
+}
+
+body.operations-page #reader {
+  max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  body.operations-page .content {
+    padding: 18px 14px 28px;
+  }
+
+  body.operations-page .content > .table-title {
+    font-size: 1.4rem;
+  }
+
+  body.operations-page .operation-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  body.operations-page .operation-card form.search,
+  body.operations-page .operation-card > form,
+  body.operations-page .operation-card #filterForm,
+  body.operations-page .operation-card .search-wrapper {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  body.operations-page .operation-card .search-container,
+  body.operations-page .operation-card .month-input-wrapper,
+  body.operations-page .operation-card .category-filter,
+  body.operations-page .operation-card .tanggal-bar {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.operations-page .operation-card .search-container,
+  body.operations-page .operation-card .month-input-wrapper {
+    flex: 0 0 auto;
+  }
+
+  body.operations-page .operation-card .filter-bar .month-input-wrapper,
+  body.operations-page .operation-card .filter-bar .category-filter {
+    flex-basis: 100%;
+  }
+
+  body.operations-page .content .form-container > form,
+  body.operations-page .content .form-tambah-stok {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.operations-page .content .form-tambah-stok > .form-row:last-of-type {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.operations-page .content .form-tambah-stok .form-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.operations-page .content .form-group-card[style*="grid-column"] {
+    grid-column: 1 / -1 !important;
+  }
+
+  body.operations-page .content .form-actions {
+    grid-column: 1;
+    justify-content: stretch;
+  }
+
+  body.operations-page .content .form-actions button {
+    flex: 1 1 130px;
+  }
+
+  body.operations-page .content .table-bottom-container {
+    align-items: stretch;
+  }
+
+  body.operations-page .content .under_table,
+  body.operations-page .content .under_table button {
+    width: 100%;
+  }
+
+  body.operations-page .content .pagination {
+    justify-content: center;
+  }
+}
+
+/* Mempertahankan kontras saat pengguna memilih tema gelap. */
+body.operations-page.dark-mode .content .operation-card,
+body.operations-page.dark-mode .content .form-container,
+body.operations-page.dark-mode .content .operation-form-card {
+  border-color: #303a31;
+  background: #1b211c;
+  color: #e6eee6;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+}
+
+body.operations-page.dark-mode .content .operation-card .table-title,
+body.operations-page.dark-mode .content > .table-title {
+  color: #f0f5f0;
+}
+
+body.operations-page.dark-mode .content > .sub-title,
+body.operations-page.dark-mode .content .operation-card .sub-title {
+  color: #aeb9af;
+}
+
+body.operations-page.dark-mode .content .form-group-card,
+body.operations-page.dark-mode .content .form-group {
+  border-color: #303a31;
+  background: #202820;
+  color: #e6eee6;
+}
+
+body.operations-page.dark-mode .content .form-group-card > label,
+body.operations-page.dark-mode .content .form-group > label {
+  color: #d2ddd3;
+}
+
+body.operations-page.dark-mode .content .form-group-card input,
+body.operations-page.dark-mode .content .form-group-card select,
+body.operations-page.dark-mode .content .form-group-card textarea,
+body.operations-page.dark-mode .content .form-group input,
+body.operations-page.dark-mode .content .form-group select,
+body.operations-page.dark-mode .content .form-group textarea,
+body.operations-page.dark-mode .content .input-wrapper input,
+body.operations-page.dark-mode .content .input-wrapper select,
+body.operations-page.dark-mode .content .input-wrapper textarea,
+body.operations-page.dark-mode .content .operation-card .search-bar,
+body.operations-page.dark-mode .content .operation-card .tanggal-bar,
+body.operations-page.dark-mode .content .operation-card #filterForm input,
+body.operations-page.dark-mode .content .operation-card #filterForm select {
+  border-color: #414d42;
+  background: #202820;
+  color: #edf3ed;
+}
+
+body.operations-page.dark-mode .content .form-group-card input[readonly],
+body.operations-page.dark-mode .content .form-group-card input:disabled {
+  background: #283229;
+  color: #b6c2b8;
+}
+
+body.operations-page.dark-mode .content .operation-card .month-input-wrapper {
+  border-color: #414d42;
+  background: #202820;
+}
+
+body.operations-page.dark-mode .content .operation-card .month-filter-placeholder {
+  background: #202820;
+  color: #b6c2b8;
+}
+
+body.operations-page.dark-mode .content .operation-card .category-filter {
+  border-color: #414d42;
+  background: #202820;
+  color: #edf3ed;
+}
+
+body.operations-page.dark-mode .content .operation-card table {
+  border-color: #303a31;
+  background: #1b211c;
+}
+
+body.operations-page.dark-mode .content .operation-card table thead th {
+  border-color: #303a31;
+  background: #202820;
+  color: #bce7c9;
+}
+
+body.operations-page.dark-mode .content .operation-card table tbody td {
+  border-color: #303a31;
+  color: #e1eae1;
+}
+
+body.operations-page.dark-mode .content .operation-card table tbody tr:hover td {
+  background: #293027;
+}
+
+body.operations-page.dark-mode .content button.cancel-btn {
+  border-color: #414d42;
+  background: #283229;
+  color: #e1eae1;
+}
+
+body.operations-page.dark-mode .content #btn-form.cancel-btn {
+  border-color: #414d42;
+  background: #283229;
+  color: #e1eae1;
+}
+
+body.operations-page.dark-mode .content .custom-file-upload {
+  border-color: #38684a;
+  background: #203326;
+  color: #bce7c9;
+}
