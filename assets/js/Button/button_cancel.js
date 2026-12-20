@@ -1,30 +1,56 @@
-function cancelAction(redirectUrl) {
-  Swal.fire({
-    title: "Yakin ingin membatalkan?",
-    text: "Data yang sudah diisi tidak akan disimpan.",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: "Ya, batalkan",
-    cancelButtonText: "Kembali",
-    confirmButtonColor: "#d33",
-    cancelButtonColor: "#3085d6",
-  }).then((result) => {
-    if (result.isConfirmed && redirectUrl) {
-      window.location.href = redirectUrl;
-    }
-  });
-}
-
 document.addEventListener("DOMContentLoaded", function () {
-  const cancelButtons = document.querySelectorAll(".cancel-btn");
+  document.addEventListener("click", function (event) {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
 
-  if (cancelButtons.length > 0) {
-    cancelButtons.forEach((btn) => {
-      btn.addEventListener("click", function () {
-        const redirectUrl =
-          btn.getAttribute("data-redirect") || "dashboard.html";
-        cancelAction(redirectUrl);
-      });
+    const button = event.target.closest(".cancel-btn");
+    if (!button) {
+      return;
+    }
+
+    event.preventDefault();
+    if (!window.Swal) {
+      if (window.confirm("Data yang sudah diisi tidak akan disimpan. Lanjutkan?")) {
+        finishCancel(button);
+      }
+      return;
+    }
+
+    Swal.fire({
+      title: "Yakin ingin membatalkan?",
+      text: "Data yang sudah diisi tidak akan disimpan.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Ya, batalkan",
+      cancelButtonText: "Kembali",
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        finishCancel(button);
+      }
     });
-  }
+  });
 });
+
+function finishCancel(button) {
+  if (button.dataset.action === "reset") {
+    const form = button.closest("form");
+    if (form) {
+      form.reset();
+      form.querySelectorAll("select").forEach((select) => {
+        if (select.tomselect) {
+          select.tomselect.clear(true);
+        }
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }
+    return;
+  }
+
+  const redirectUrl = button.getAttribute("data-redirect");
+  if (redirectUrl) {
+    window.location.href = redirectUrl;
+  }
+}

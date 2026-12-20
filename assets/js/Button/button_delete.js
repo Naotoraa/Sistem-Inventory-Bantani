@@ -1,34 +1,39 @@
 document.addEventListener("DOMContentLoaded", function () {
-  const deleteButtons = document.querySelectorAll(".delete-btn");
-  const deleteSound = document.getElementById("deleteSound");
+  document.addEventListener("click", function (event) {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
 
-  deleteButtons.forEach(function (btn) {
-    btn.addEventListener("click", function (e) {
-      e.preventDefault();
+    const button = event.target.closest(".delete-btn");
+    if (!button) {
+      return;
+    }
 
-      const targetUrl = btn.getAttribute("data-link");
+    event.preventDefault();
+    const targetUrl = button.getAttribute("data-link");
+    if (!targetUrl) {
+      return;
+    }
 
+    const proceed = function (confirmed) {
+      if (confirmed) {
+        window.location.href = targetUrl;
+      }
+    };
+
+    if (window.Swal) {
       Swal.fire({
-        title: "Yakin mau hapus?",
-        text: "Data tidak bisa dikembalikan!",
+        title: "Yakin ingin menghapus?",
+        text: "Data yang dihapus tidak bisa dikembalikan.",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#d33",
-        cancelButtonColor: "#3085d6",
-        confirmButtonText: "Ya, hapus!",
+        cancelButtonColor: "#647168",
+        confirmButtonText: "Ya, hapus",
         cancelButtonText: "Batal",
-      }).then((result) => {
-        if (result.isConfirmed) {
-          if (deleteSound) {
-            deleteSound.currentTime = 0;
-            deleteSound.play();
-          }
-
-          setTimeout(() => {
-            window.location.href = targetUrl;
-          }, 300);
-        }
-      });
-    });
+      }).then((result) => proceed(result.isConfirmed));
+    } else {
+      proceed(window.confirm("Data yang dihapus tidak bisa dikembalikan. Lanjutkan?"));
+    }
   });
 });

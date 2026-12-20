@@ -37,7 +37,7 @@
   padding-left: 40px;
   padding-right: 40px;
   font-size: 14px;
-  border: 2px solid #689f38;
+  border: 2px solid #065f46;
   border-radius: 20px;
   width: 100%;
   height: 36px;
@@ -78,7 +78,7 @@
   margin-right: 7px;
   padding: 5px 11px;
   border-radius: 10px;
-  border: 2px solid #689f38;
+  border: 2px solid #065f46;
   cursor: pointer;
 }
 /* Table Container */
@@ -88,63 +88,14 @@
   padding: 20px;
 }
 
-/* Base Table Style */
-table {
-  width: 96%;
-  margin: 0 auto 20px auto;
-  border-collapse: separate;
-  border-spacing: 0;
-  background-color: #ffffff;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); /* Efek shadow melayang */
-  border: 1px solid #eaeaea;
-}
 
-/* Table Header (Hijau Original) */
-thead th {
-  background-color: #689f38;
-  color: #ffffff;
-  font-weight: 600;
-  padding: 16px 14px;
-  text-transform: uppercase;
-  font-size: 13px;
-  letter-spacing: 0.5px;
-  border-bottom: 3px solid #558b2f;
-}
 
-/* Table Body Rows */
-tbody tr:nth-child(even) {
-  background-color: #fafafa;
-}
-
-tbody tr:nth-child(odd) {
-  background-color: #ffffff;
-}
-
-/* Hover Effect (Kuning Soft) */
-tbody tr:hover {
-  background-color: #fdf5d3;
-  transition: all 0.3s ease;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(241, 196, 15, 0.15);
-}
 
 /* Table Data Cells */
 td {
-  padding: 14px 10px;
   text-align: center;
-  color: #444;
-  font-size: 14px;
-  border-bottom: 1px solid #f0f0f0;
   transition: all 0.3s ease;
 }
-
-/* Menghilangkan border bottom di baris terakhir */
-tbody tr:last-child td {
-  border-bottom: none;
-}
-
 button {
   background-color: #007bff;
   color: white;
@@ -224,7 +175,7 @@ button:hover {
 
 .under_table .pdf,
 .under_table .xls {
-  background-color: #689f38;
+  background-color: #065f46;
   border: 2px solid #fff;
 }
 
@@ -337,7 +288,7 @@ form button:hover {
   top: 50%;
   transform: translateY(-50%);
   font-size: 14px;
-  color: #689f38;
+  color: #065f46;
   pointer-events: none;
 }
 
@@ -378,7 +329,7 @@ select:focus {
 #category:hover,
 select:hover,
 select:focus {
-  border-color: #689f38;
+  border-color: #065f46;
   outline: none;
   box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
 }
@@ -424,7 +375,7 @@ select:focus {
 
 .form-group-card textarea:focus {
   outline: none;
-  border-color: #689f38;
+  border-color: #065f46;
   box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
 }
 
@@ -508,7 +459,7 @@ input[type="date"] {
 
 input[type="date"]:hover,
 input[type="date"]:focus {
-  border-color: #689f38;
+  border-color: #065f46;
   outline: none;
   box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
   background-color: #f9f9f9;
@@ -533,7 +484,7 @@ input[type="date"]:focus {
   right: 15px;
   transform: translateY(-50%);
   font-size: 18px;
-  color: #689f38;
+  color: #065f46;
 }
 
 .cancel-btn {
@@ -546,12 +497,12 @@ input[type="date"]:focus {
 }
 
 .save-btn {
-  background-color: #689f38;
+  background-color: #065f46;
   color: white;
 }
 
 .save-btn:hover {
-  background-color: #558b2f;
+  background-color: #064e3b;
 }
 
 .readonly-input {

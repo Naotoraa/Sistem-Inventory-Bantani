@@ -6,6 +6,6 @@ if (status === "success") {
     icon: "success",
     title: "Berhasil!",
     text: "Data profil berhasil diperbarui",
-    confirmButtonColor: "#6faa3f",
+    confirmButtonColor: "#047857",
   });
 }

@@ -7,12 +7,15 @@ if (!isset($_SESSION['username'])) {
 }
 
 require '../../config/conn.php';
+require_once __DIR__ . '/../access_control.php';
+app_require_permission($conn, 'expenses', 'view');
 
 $status = 'error';
 
 // ========== HANDLE INSERT / UPDATE ==========
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
+    app_require_permission($conn, 'expenses', $action === 'update' ? 'update' : 'create');
     $id_service = $_POST['id_service'] ?? '';
 
     // Validasi khusus untuk update (id_service wajib ada)
@@ -41,8 +44,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_check->store_result();
 
         if ($stmt_check->num_rows === 0) {
-            $stmt = $conn->prepare("INSERT INTO service (id_service, tanggal_service, nama_barang, keterangan, biaya_service) VALUES (?, ?, ?, ?, ?)");
-            $stmt->bind_param("ssssi", $id_service, $tanggal_service, $nama_barang, $keterangan, $biaya_service);
+            $created_by = $_SESSION['username'] ?? null;
+            $stmt = $conn->prepare("INSERT INTO service (id_service, tanggal_service, nama_barang, keterangan, biaya_service, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
+            $stmt->bind_param("ssssis", $id_service, $tanggal_service, $nama_barang, $keterangan, $biaya_service, $created_by);
             if ($stmt->execute()) {
                 $status = 'inserted';
             }
@@ -51,13 +55,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_check->close();
     } elseif ($action === 'update') {
         // Cek apakah id_service ada di DB
-        $stmt_check = $conn->prepare("SELECT id_service FROM service WHERE id_service = ?");
+        $stmt_check = $conn->prepare("SELECT id_service FROM service WHERE id_service = ? AND deleted_at IS NULL");
         $stmt_check->bind_param("s", $id_service);
         $stmt_check->execute();
         $stmt_check->store_result();
 
         if ($stmt_check->num_rows > 0) {
-            $stmt = $conn->prepare("UPDATE service SET tanggal_service=?, nama_barang=?, keterangan=?, biaya_service=? WHERE id_service=?");
+            $stmt = $conn->prepare("UPDATE service SET tanggal_service=?, nama_barang=?, keterangan=?, biaya_service=? WHERE id_service=? AND deleted_at IS NULL");
             $stmt->bind_param("sssds", $tanggal_service, $nama_barang, $keterangan, $biaya_service, $id_service);
             if ($stmt->execute()) {
                 $status = 'updated';
@@ -73,20 +77,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // ========== HANDLE DELETE ==========
 if (isset($_GET['hapus_data'])) {
+    app_require_permission($conn, 'expenses', 'delete');
     $id_service = $_GET['hapus_data'];
-    $stmt = $conn->prepare("DELETE FROM service WHERE id_service = ?");
+    $stmt = $conn->prepare("UPDATE service SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id_service = ? AND deleted_at IS NULL");
     $stmt->bind_param("s", $id_service);
-    $stmt->execute();
+    $deleted = $stmt->execute() && $stmt->affected_rows > 0;
     $stmt->close();
-    header("Location: ../../pages/Expenses/services.php?status=deleted");
+    header("Location: ../../pages/Expenses/services.php?status=" . ($deleted ? "deleted" : "error"));
     exit();
 }
 
 // ========== HANDLE PREVIEW UPDATE ==========
 $data_update = null;
 if (isset($_GET['update_row'])) {
+    app_require_permission($conn, 'expenses', 'update');
     $id_service = $_GET['update_row'];
-    $stmt = $conn->prepare("SELECT * FROM service WHERE id_service = ?");
+    $stmt = $conn->prepare("SELECT * FROM service WHERE id_service = ? AND deleted_at IS NULL");
     $stmt->bind_param("s", $id_service);
     $stmt->execute();
     $result = $stmt->get_result();

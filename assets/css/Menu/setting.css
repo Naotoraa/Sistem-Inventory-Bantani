@@ -1,128 +1,1612 @@
-.setting-container {
-  margin-left: 90px;
-  padding: 40px 20px;
-  width: 93%;
-  color: #fff;
-}
-
-.card-setting {
-  background-color: #689f38; /* hijau baru */
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 24px;
-  color: #fff;
+/* Menata kartu profil dan informasi akun yang ditampilkan di pengaturan. */
+body main.setting-container {
+  color: #202a23;
 }
 
 .setting-header {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  color: #fff;
+  margin-bottom: 22px;
 }
 
 .profile-card {
-  background-color: #3a3a3a;
-  border-radius: 12px;
-  padding: 20px 30px;
   display: flex;
-  flex-direction: column;
+  width: min(100%, 340px);
+  min-height: 104px;
+  flex-direction: row;
   align-items: center;
-  gap: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s ease;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid #e4e9e2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(30, 48, 34, 0.06);
+  color: #202a23;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .profile-card:hover {
-  transform: scale(1.02);
+  border-color: #d3e2c8;
+  box-shadow: 0 10px 28px rgba(30, 48, 34, 0.09);
+  transform: none;
 }
 
-.profile-card img {
-  width: 80px;
-  height: 80px;
-  border-radius: 12px;
+.profile-card img,
+.profile-img {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border: 2px solid #e2ecd9;
+  border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #689f38; /* hijau baru */
 }
 
 .device-name {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: #fff;
+  overflow-wrap: anywhere;
+  color: #263229;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .rename-link {
-  font-size: 0.85rem;
-  color: #aed581; /* hijau muda turunan dari #689F38 */
+  color: #064e3b;
+  font-size: 0.86rem;
   text-decoration: none;
 }
 
 .rename-link:hover {
+  color: #426d27;
   text-decoration: underline;
-  color: #c5e1a5;
 }
 
-.cloud-storage-bar {
-  height: 6px;
-  border-radius: 4px;
-  background: #c5e1a5; /* hijau background progress */
+/* Menyamakan tampilan formulir, tombol, dan menu cadangan data. */
+.card-setting {
+  margin: 0 0 18px;
+  padding: 22px;
+  border: 1px solid #e4e9e2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(30, 48, 34, 0.05);
+  color: #202a23;
+}
+
+.card-setting h5,
+.card-setting h6 {
+  color: #263229;
+  font-weight: 700;
+}
+
+.card-setting p,
+.card-setting > .d-flex > div > p {
+  color: #647168;
+}
+
+.card-setting > .d-flex,
+.card-setting .row > div > .d-flex {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.card-setting .text-white {
+  color: #4a584c !important;
+}
+
+.card-setting > .d-flex .text-white,
+.card-setting .row h6.text-white,
+.card-setting .row small.text-white {
+  color: #4a584c !important;
+}
+
+.card-setting .form-label,
+.card-setting label {
+  color: #465349;
+}
+
+.card-setting .form-control,
+.card-setting .input-group-text {
+  border-color: #dfe6dc;
+  background-color: #fff;
+  color: #202a23;
+}
+
+.card-setting .input-group-text {
+  border-left: 0;
+  color: #647168;
+}
+
+.card-setting .form-control:focus {
+  border-color: #065f46;
+  box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.16);
+}
+
+.card-setting .form-check-input:checked {
+  border-color: #065f46;
+  background-color: #065f46;
+}
+
+.card-setting .form-switch .form-check-input {
+  width: 44px;
+  height: 24px;
+  margin-top: 0;
+  border: 1px solid #cbd4c8;
+  background-color: #e7ece5;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.card-setting .form-switch .form-check-input:checked {
+  border-color: #065f46;
+  background-color: #065f46;
+  box-shadow: none;
+}
+
+.card-setting .form-check-label {
+  color: #647168;
+  font-size: 0.82rem;
+}
+
+.card-setting .btn,
+.card-setting button {
+  min-height: 40px;
+  border-radius: 9px;
+  font-weight: 650;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.card-setting .btn-primary,
+.card-setting .btn-success {
+  border-color: #065f46;
+  background: #065f46;
+  color: #fff;
+}
+
+.card-setting .btn-primary:hover,
+.card-setting .btn-success:hover {
+  border-color: #064e3b;
+  background: #064e3b;
+  color: #fff;
+}
+
+.card-setting .btn-secondary {
+  border-color: #dfe6dc;
+  background: #f5f7f4;
+  color: #465349;
+}
+
+.card-setting .btn-secondary:hover {
+  border-color: #cbd4c8;
+  background: #ebefea;
+  color: #344037;
+}
+
+.card-setting .btn-warning {
+  border-color: #dce8d3;
+  background: #edf6f2;
+  color: #426d27;
+}
+
+.card-setting .btn-warning:hover {
+  border-color: #c8dbbb;
+  background: #e7f1df;
+  color: #355b20;
+  box-shadow: 0 3px 10px rgba(30, 48, 34, 0.08);
+  transform: none;
+}
+
+.card-setting #btnBackupCustom,
+.card-setting form[action="../Setting/restore.php"] button[type="submit"] {
+  min-height: 44px;
+  border: 1px solid #065f46 !important;
+  border-radius: 10px !important;
+  background: #065f46 !important;
+  color: #fff !important;
+}
+
+.card-setting #btnBackupCustom:hover,
+.card-setting form[action="../Setting/restore.php"] button[type="submit"]:hover {
+  border-color: #064e3b !important;
+  background: #064e3b !important;
+}
+
+.card-setting #menuBackupCustom {
   overflow: hidden;
-  margin-top: 10px;
+  border: 1px solid #e4e9e2 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: 0 12px 28px rgba(30, 48, 34, 0.14);
 }
 
-.cloud-storage-fill {
-  height: 100%;
-  width: 34%;
-  background-color: #689f38; /* hijau indikator */
+.card-setting #menuBackupCustom .dropdown-item {
+  min-height: 42px;
+  color: #3e4b40 !important;
 }
 
-.btn-light {
-  background-color: #f1f8e9;
-  color: #33691e;
-  border: none;
+.card-setting #menuBackupCustom .dropdown-item:hover {
+  background: #edf6f2 !important;
 }
 
-.btn-light:hover {
-  background-color: #dcedc8;
-  color: #2e7d32;
+.card-setting .row > div > .p-3 {
+  min-width: 0;
+  border: 1px solid #e4e9e2 !important;
+  border-radius: 12px !important;
+  background: #f8faf7 !important;
 }
 
-.btn-warning {
-  background-color: #c0ca33;
-  border: none;
-  color: #000;
-  transition: all 0.3s ease;
+.card-setting .row > div > .p-3 > .d-flex > div:first-child {
+  background: #eaf2e3 !important;
 }
 
-.btn-warning:hover {
-  background-color: #827717; /* jauh lebih gelap */
-  color: #fff; /* biar makin kontras */
-  box-shadow: 0 0 10px #827717;
-  transform: scale(1.03);
+.card-setting .row > div > .p-3 > .d-flex > div:first-child i {
+  color: #064e3b !important;
 }
 
-.form-check-input:checked {
-  background-color: #689f38;
-  border-color: #689f38;
+.card-setting form[action="../Setting/restore.php"] input[type="file"] {
+  min-height: 44px;
+  border: 1px solid #dfe6dc !important;
+  border-radius: 9px !important;
+  background: #fff !important;
+  color: #465349 !important;
 }
 
+/* Menyesuaikan warna kartu profil dan pengaturan pada tema gelap. */
+body.dark-mode .profile-card,
+body.dark-mode .card-setting {
+  border-color: #303a31;
+  background: #1b211c;
+  color: #e6eee6;
+}
+
+body.dark-mode .device-name,
+body.dark-mode .card-setting h5,
+body.dark-mode .card-setting h6 {
+  color: #e6eee6;
+}
+
+body.dark-mode .card-setting p,
+body.dark-mode .card-setting label,
+body.dark-mode .card-setting .form-check-label {
+  color: #b7c4b8;
+}
+
+body.dark-mode .card-setting .form-control,
+body.dark-mode .card-setting .input-group-text {
+  border-color: #414d42;
+  background-color: #202820;
+  color: #edf3ed;
+}
+
+body.dark-mode .card-setting #menuBackupCustom {
+  border-color: #303a31 !important;
+  background: #202820 !important;
+}
+
+body.dark-mode .card-setting #menuBackupCustom .dropdown-item {
+  color: #e6eee6 !important;
+}
+
+/* Menjaga kartu dan tombol pengaturan tetap mudah dipakai di layar kecil. */
+@media (max-width: 767.98px) {
+  .card-setting {
+    padding: 18px;
+  }
+
+  .card-setting > .d-flex,
+  .card-setting .row > div > .d-flex {
+    align-items: flex-start !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-card {
+    width: 100%;
+  }
+
+  .card-setting {
+    padding: 16px;
+  }
+
+  .card-setting > .d-flex > .btn,
+  .card-setting > .d-flex > button {
+    width: 100%;
+  }
+}
+
+body main.content.setting-container {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(18px, 2.4vw, 36px);
+}
+
+.setting-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
+  gap: clamp(20px, 4vw, 48px);
+  align-items: center;
+  margin: 0 0 24px;
+}
+
+.setting-intro,
+.profile-summary,
+.setting-section-copy,
+.database-action-heading > div {
+  min-width: 0;
+}
+
+.setting-eyebrow,
+.profile-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: #638152;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.setting-title {
+  margin: 0 0 6px;
+  color: #202a23;
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.setting-intro > p {
+  max-width: 620px;
+  margin: 0;
+  color: #647168;
+}
+
+.profile-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 108px;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.profile-card img,
 .profile-img {
-  width: 90px;
-  height: 90px;
+  width: 72px;
+  height: 72px;
+  flex-basis: 72px;
+}
+
+.profile-card .device-name {
+  font-size: 1.08rem;
+}
+
+.profile-kicker {
+  margin-bottom: 3px;
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+}
+
+.setting-grid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+.setting-grid > .card-setting {
+  height: 100%;
+}
+
+.setting-grid > * {
+  min-width: 0;
+}
+
+.card-setting {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(18px, 2vw, 26px);
+  border-color: #e2e9e1;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(30, 48, 34, 0.055);
+}
+
+.personal-setting,
+.database-card {
+  grid-column: 1 / -1;
+}
+
+.setting-section-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.setting-icon,
+.database-action-icon {
+  display: inline-flex;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dcebd4;
+  border-radius: 14px;
+  background: #f0f7eb;
+  color: #064e3b;
+  font-size: 1.05rem;
+}
+
+.setting-section-copy h2,
+.database-action-heading h3 {
+  margin: 0 0 4px;
+  color: #263229;
+  font-size: 1.02rem;
+  font-weight: 730;
+}
+
+.setting-section-copy p,
+.database-action-heading p {
+  margin: 0;
+  color: #647168;
+  font-size: 0.88rem;
+}
+
+.setting-section-heading > .btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.card-setting .btn,
+.card-setting button {
+  min-height: 42px;
+}
+
+.card-setting .btn-primary,
+.card-setting .btn-success,
+.backup-trigger,
+.restore-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #064e3b;
+  border-radius: 10px;
+  background: #064e3b;
+  color: #fff;
+  font-weight: 680;
+}
+
+.card-setting .btn-primary:hover,
+.card-setting .btn-success:hover,
+.backup-trigger:hover,
+.restore-submit:hover {
+  border-color: #426d27;
+  background: #426d27;
+  color: #fff;
+}
+
+.setting-grid .form-label,
+.setting-grid label {
+  display: block;
+  margin: 0 0 7px;
+  color: #465349;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.personal-data {
+  min-width: 0;
+}
+
+.personal-data:not([hidden]) {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid #e8eee8;
+}
+
+.profile-form {
+  display: grid;
+  gap: 22px;
+}
+
+.profile-edit {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.profile-edit-image {
+  width: 88px;
+  height: 88px;
+  border: 3px solid #e7f0e2;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #f1f1f1;
-}
-.form-switch .form-check-input {
-  width: 48px;
-  height: 24px;
-  cursor: pointer;
-  background-color: #dee2e6;
-  border: 1px solid #adb5bd;
-  transition: 0.3s;
 }
 
-.form-switch .form-check-input:checked {
-  background-color: #0d6efd; /* biru terang */
-  border-color: #0d6efd;
-  box-shadow: 0 0 6px rgba(13, 110, 253, 0.5);
+.profile-upload small {
+  display: block;
+  margin-top: 6px;
+  color: #718078;
+  font-size: 0.78rem;
+}
+
+.profile-fields,
+.password-fields {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.setting-field {
+  min-width: 0;
+}
+
+.setting-grid .form-control,
+.setting-grid .input-group-text {
+  min-width: 0;
+  min-height: 44px;
+  border-color: #dfe6dc;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #202a23;
+}
+
+.setting-grid .form-control {
+  padding: 10px 12px;
+}
+
+.setting-grid .input-group .form-control {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.setting-grid .input-group-text {
+  display: inline-flex;
+  min-width: 46px;
+  align-items: center;
+  justify-content: center;
+  border-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  color: #647168;
+  cursor: pointer;
+}
+
+.setting-grid .input-group-text:hover {
+  background: #f0f7eb;
+  color: #426d27;
+}
+
+.setting-grid .form-control:focus,
+.setting-grid .form-check-input:focus {
+  border-color: #065f46;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.18);
+}
+
+.setting-grid .form-check-input:checked {
+  border-color: #064e3b;
+  background-color: #064e3b;
+}
+
+.setting-grid input[readonly] {
+  background: #f4f7f3;
+  color: #718078;
+}
+
+.setting-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.theme-control {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e8eee8;
+}
+
+.theme-control > div:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.theme-control strong {
+  color: #344037;
+  font-size: 0.92rem;
+}
+
+.theme-control span {
+  color: #718078;
+  font-size: 0.82rem;
+}
+
+.theme-control .form-check {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.theme-control .form-switch .form-check-input {
+  width: 44px;
+  height: 24px;
+}
+
+.password-setting .setting-section-heading {
+  align-items: flex-start;
+}
+
+.password-form {
+  margin-top: 18px;
+}
+
+#passwordForm:not([hidden]) {
+  display: block;
+  padding-top: 20px;
+  border-top: 1px solid #e8eee8;
+}
+
+.password-fields {
+  margin-bottom: 18px;
+}
+
+.password-confirm-field {
+  grid-column: 1 / -1;
+}
+
+.password-message {
+  min-height: 24px;
+  margin-top: 7px;
+}
+
+.database-card .setting-section-heading {
+  margin-bottom: 20px;
+}
+
+.database-actions {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+
+.database-action {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid #e2e9e1;
+  border-radius: 14px;
+  background: #f8faf7;
+}
+
+.database-action-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+}
+
+.database-action-heading h3 {
+  font-size: 0.95rem;
+}
+
+.database-action-heading p {
+  font-size: 0.82rem;
+}
+
+.backup-action .database-action-icon {
+  border-color: #dcebd4;
+  background: #edf6e7;
+  color: #064e3b;
+}
+
+.restore-action .database-action-icon {
+  border-color: #dcebd4;
+  background: #edf6e7;
+  color: #064e3b;
+}
+
+.backup-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.backup-trigger {
+  width: 100%;
+  min-height: 46px;
+}
+
+.backup-trigger .fa-chevron-down {
+  margin-left: auto;
+  font-size: 0.76rem;
+}
+
+.backup-menu.dropdown-menu {
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #e0e8df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 32px rgba(30, 48, 34, 0.14);
+}
+
+.backup-menu.dropdown-menu[hidden] {
+  display: none;
+}
+
+.backup-menu.dropdown-menu:not([hidden]) {
+  display: block;
+}
+
+.backup-menu form {
+  margin: 0;
+}
+
+.backup-menu .dropdown-item {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  color: #3e4b40;
+  text-align: left;
+}
+
+.backup-menu .dropdown-item i {
+  width: 18px;
+  color: #064e3b;
+  text-align: center;
+}
+
+.backup-menu .dropdown-item:hover,
+.backup-menu .dropdown-item:focus-visible {
+  background: #f0f7eb;
+  color: #355b20;
+}
+
+.backup-menu .dropdown-divider {
+  margin: 5px 0;
+  border-color: #e8eee8;
+}
+
+.restore-form {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.restore-form .form-control {
+  min-height: 46px;
+  padding: 8px;
+}
+
+.restore-submit {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+}
+
+.setting-grid button:focus-visible,
+.setting-grid a:focus-visible {
+  outline: 3px solid rgba(85, 139, 47, 0.35);
+  outline-offset: 2px;
+}
+
+body.dark-mode main.content.setting-container {
+  color: #e6eee6;
+}
+
+body.dark-mode .setting-title,
+body.dark-mode .setting-section-copy h2,
+body.dark-mode .database-action-heading h3,
+body.dark-mode .theme-control strong {
+  color: #e6eee6;
+}
+
+body.dark-mode .setting-intro > p,
+body.dark-mode .setting-section-copy p,
+body.dark-mode .database-action-heading p,
+body.dark-mode .profile-upload small,
+body.dark-mode .theme-control span {
+  color: #b7c4b8;
+}
+
+body.dark-mode .profile-card,
+body.dark-mode .card-setting {
+  border-color: #303a31;
+  background: #1b211c;
+  color: #e6eee6;
+}
+
+body.dark-mode .profile-card .device-name {
+  color: #e6eee6;
+}
+
+body.dark-mode .setting-icon,
+body.dark-mode .database-action-icon {
+  border-color: #3a5238;
+  background: #263426;
+  color: #a7d18c;
+}
+
+body.dark-mode .personal-data:not([hidden]),
+body.dark-mode .theme-control,
+body.dark-mode #passwordForm:not([hidden]) {
+  border-color: #303a31;
+}
+
+body.dark-mode .setting-grid .form-label,
+body.dark-mode .setting-grid label {
+  color: #c7d2c8;
+}
+
+body.dark-mode .setting-grid .form-control,
+body.dark-mode .setting-grid .input-group-text {
+  border-color: #414d42;
+  background-color: #202820;
+  color: #edf3ed;
+}
+
+body.dark-mode .setting-grid input[readonly] {
+  background: #283229;
+  color: #b6c2b8;
+}
+
+body.dark-mode .setting-grid .input-group-text:hover {
+  background: #2a392a;
+  color: #c5e3b1;
+}
+
+body.dark-mode .database-action {
+  border-color: #303a31;
+  background: #202820;
+}
+
+body.dark-mode .backup-menu.dropdown-menu {
+  border-color: #303a31;
+  background: #202820;
+}
+
+body.dark-mode .backup-menu .dropdown-item {
+  color: #e6eee6;
+}
+
+body.dark-mode .backup-menu .dropdown-item:hover,
+body.dark-mode .backup-menu .dropdown-item:focus-visible {
+  background: #2a392a;
+  color: #d7edca;
+}
+
+body.dark-mode .backup-menu .dropdown-divider {
+  border-color: #3b473c;
+}
+
+@media (max-width: 767.98px) {
+  body main.content.setting-container {
+    padding: 20px 16px 28px;
+  }
+
+  .setting-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .profile-card {
+    max-width: none;
+  }
+
+  .setting-grid,
+  .database-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .personal-setting,
+  .database-card {
+    grid-column: auto;
+  }
+
+  .setting-section-heading {
+    align-items: flex-start;
+  }
+
+  .setting-section-heading > .btn {
+    margin-left: auto;
+  }
+
+  .setting-section-copy p {
+    max-width: 48ch;
+  }
+
+  .card-setting {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  body main.content.setting-container {
+    padding: 16px 12px 24px;
+  }
+
+  .setting-grid {
+    gap: 14px;
+  }
+
+  .setting-section-heading {
+    flex-wrap: wrap;
+  }
+
+  .setting-section-heading > .btn {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .profile-fields,
+  .password-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .password-confirm-field {
+    grid-column: auto;
+  }
+
+  .profile-edit {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .theme-control {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .setting-form-actions {
+    justify-content: flex-end;
+  }
+
+  .setting-form-actions .btn {
+    width: auto;
+  }
+
+  .database-action {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-card,
+  .card-setting,
+  .card-setting .btn,
+  .card-setting button {
+    scroll-behavior: auto;
+    transition-duration: 0.01ms;
+  }
+
+  .setting-grid > .card-setting:not([hidden]) {
+    animation: none;
+  }
+}
+
+.privilege-container .setting-header {
+  margin-bottom: 18px;
+}
+
+.privilege-card {
+  min-width: 0;
+  margin-bottom: 18px;
+}
+
+.privilege-card .setting-section-heading {
+  margin-bottom: 18px;
+}
+
+.privilege-table {
+  min-width: 680px;
+  margin-bottom: 0;
+}
+
+.privilege-table th,
+.privilege-table td {
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+
+.privilege-role-form .form-select {
+  min-width: 170px;
+}
+
+.privilege-permissions {
+  min-width: 740px;
+}
+
+.privilege-permissions th:not(:first-child),
+.privilege-permissions td {
+  text-align: center;
+}
+
+.privilege-permissions thead th:first-child,
+.privilege-permissions tbody th:first-child {
+  text-align: left;
+}
+
+.privilege-permissions .form-check-input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.privilege-container .setting-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.trash-container .table-responsive {
+  border: 1px solid #e4e9e2;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.trash-table {
+  min-width: 720px;
+  margin: 0;
+}
+.trash-table td,
+.trash-table th {
+  padding: 13px 15px;
+  vertical-align: middle;
+}
+
+body.dark-mode .privilege-table thead th,
+body.dark-mode .trash-table thead th {
+  background: #263126;
+  color: #d7e2d6;
+}
+
+body.dark-mode .privilege-table tbody tr:nth-child(even),
+body.dark-mode .trash-container .table-responsive {
+  background: #202820;
+}
+
+body.dark-mode .privilege-table td,
+body.dark-mode .privilege-table th,
+body.dark-mode .trash-table td,
+body.dark-mode .trash-table th {
+  border-color: #39453a;
+  color: #e1eae1;
+}
+
+body.dark-mode .trash-container .table-responsive {
+  border-color: #39453a;
+}
+
+@media (max-width: 767.98px) {
+  .privilege-container .setting-section-heading {
+    align-items: flex-start;
+  }
+
+  .privilege-container .setting-actions .btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Tata Letak Profile Header - Emerald Gold
+   Blok ini menimpa susunan lama di atasnya: kepala halaman memakai remah
+   roti, bilah profil mendatar, lalu kartu-kartu berpasangan.
+   ========================================================================== */
+.setting-container {
+  --st-emerald: var(--emerald, #065f46);
+  --st-emerald-deep: var(--emerald-deep, #064e3b);
+  --st-gold: var(--gold, #d4a329);
+  --st-soft: #edf7f1;
+  --st-border: #e3ece7;
+  --st-radius: 12px;
+}
+
+/* ---------- Kepala halaman ---------- */
+.setting-header {
+  display: block;
+  margin: 0 0 22px;
+}
+
+.setting-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+  color: #7b8a81;
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.setting-breadcrumb i {
+  font-size: 0.56rem;
+  opacity: 0.6;
+}
+
+.setting-breadcrumb span:last-child {
+  color: var(--st-emerald);
+}
+
+.setting-title {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 12px;
+  padding-bottom: 7px;
+  color: #17251d;
+  font-size: clamp(1.6rem, 2.6vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+/* Garis emas pendek sebagai penegas judul. */
+.setting-title::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 52px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--st-gold);
+  content: "";
+}
+
+.setting-lede {
+  max-width: 68ch;
+  margin: 0;
+  color: #5d6b63;
+  font-size: 0.92rem;
+}
+
+.setting-lede strong {
+  color: var(--st-gold);
+  font-weight: 700;
+}
+
+/* ---------- Susunan utama ---------- */
+.setting-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Pasangan kartu sejajar; satu kolom di layar sempit. */
+.setting-duo {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.setting-duo > .card-setting {
+  height: 100%;
+}
+
+/* ---------- Bilah profil mendatar ---------- */
+.setting-profile-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding: 16px 20px;
+  border: 1px solid #dcebe1;
+  border-radius: var(--st-radius);
+  background: var(--st-soft);
+  gap: 18px;
+}
+
+.spb-identity {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.setting-profile-bar .profile-img {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.spb-identity-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.spb-role {
+  color: #17251d;
+  font-size: 1.02rem;
+  font-weight: 760;
+  line-height: 1.25;
+}
+
+.spb-name {
+  overflow: hidden;
+  color: #64736a;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spb-divider {
+  width: 1px;
+  height: 42px;
+  flex: 0 0 1px;
+  background: #c9ddd0;
+}
+
+.spb-info {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 13px;
+}
+
+.setting-profile-bar .setting-icon {
+  background: #fff;
+}
+
+.setting-profile-bar .btn {
+  flex: 0 0 auto;
+}
+
+/* ---------- Judul bagian dengan garis emas ---------- */
+.setting-section-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  margin-top: 10px;
+  gap: 14px;
+}
+
+.sst-line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.setting-section-title h2 {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--st-emerald);
+  font-size: 1.18rem;
+  font-weight: 780;
+}
+
+/* Garis emas tipis yang memanjang mengisi sisa baris. */
+.sst-rule {
+  min-width: 40px;
+  height: 1.5px;
+  flex: 1 1 auto;
+  border-radius: 999px;
+  background: var(--st-gold);
+}
+
+.setting-section-title p {
+  margin: 4px 0 0;
+  color: #647168;
+  font-size: 0.88rem;
+}
+
+/* ---------- Penyesuaian kartu ---------- */
+.card-setting {
+  border-radius: var(--st-radius);
+  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.05);
+}
+
+.setting-icon,
+.database-action-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-color: #d7e9de;
+  border-radius: 10px;
+  background: var(--st-soft);
+  color: var(--st-emerald);
+  font-size: 1rem;
+}
+
+.database-action {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.database-action-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+/* Kartu data personal hanya muncul saat tombolnya ditekan. */
+.personal-data {
+  padding: clamp(18px, 2vw, 26px);
+  border: 1px solid var(--st-border);
+  border-radius: var(--st-radius);
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.05);
+}
+
+/* Isi kartu dalam satu pasangan panjangnya tidak sama. Tiap kartu dijadikan
+   kolom lentur lalu aksinya didorong ke dasar dengan margin-top: auto,
+   sehingga tombol di kartu kiri dan kanan berhenti di garis yang sama dan
+   tidak menyisakan ruang kosong menggantung di bawahnya. */
+.setting-duo > .card-setting {
+  display: flex;
+  flex-direction: column;
+}
+
+/* `body .content .btn { margin: 0 }` di style.css berbobot (0,2,2), jadi
+   penimpaannya perlu tiga kelas agar margin-top: auto benar-benar berlaku. */
+.setting-container .setting-grid .password-toggle {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.theme-setting .theme-control,
+.backup-action .backup-dropdown,
+.restore-action .restore-form {
+  margin-top: auto;
+}
+
+/* ---------- Tema gelap ---------- */
+body.dark-mode .setting-title {
+  color: #e6efea;
+}
+
+body.dark-mode .setting-lede {
+  color: #9fb0a9;
+}
+
+body.dark-mode .setting-breadcrumb {
+  color: #8d9d95;
+}
+
+body.dark-mode .setting-breadcrumb span:last-child {
+  color: #6ee7b7;
+}
+
+body.dark-mode .setting-profile-bar {
+  border-color: #2c3a34;
+  background: #16211d;
+}
+
+body.dark-mode .spb-role {
+  color: #e6efea;
+}
+
+body.dark-mode .spb-name {
+  color: #9fb0a9;
+}
+
+body.dark-mode .spb-divider {
+  background: #2f3f38;
+}
+
+body.dark-mode .setting-profile-bar .profile-img {
+  border-color: #2c3a34;
+}
+
+body.dark-mode .setting-icon,
+body.dark-mode .database-action-icon,
+body.dark-mode .setting-profile-bar .setting-icon {
+  border-color: #2f6b55;
+  background: #152f26;
+  color: #6ee7b7;
+}
+
+body.dark-mode .setting-section-title h2 {
+  color: #6ee7b7;
+}
+
+body.dark-mode .setting-section-title p {
+  color: #9fb0a9;
+}
+
+body.dark-mode .personal-data {
+  border-color: #2c3a34;
+  background: #16211d;
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 991.98px) {
+  .setting-duo {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* Bilah profil dipecah jadi dua baris; pemisah tegaknya tidak lagi masuk akal. */
+  .setting-profile-bar {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .spb-divider {
+    display: none;
+  }
+
+  .spb-info {
+    flex: 1 1 100%;
+  }
+
+  .setting-profile-bar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sst-rule {
+    display: none;
+  }
+}
+
+/* ---------- Warna tombol mengikuti Emerald Green ---------- */
+/* style.css memakai `body .content .btn-primary` dan setting.css memakai
+   `.card-setting #btnBackupCustom`, jadi bobot penimpaannya harus di atas
+   keduanya: tiga kelas, dan ID itu ikut disebut. */
+.setting-container .setting-grid .btn-primary,
+.setting-container .setting-grid .btn-success,
+.setting-container .setting-grid .backup-trigger,
+.setting-container .setting-grid #btnBackupCustom,
+.setting-container .setting-grid .restore-submit {
+  border-color: var(--st-emerald, #065f46);
+  background: var(--st-emerald, #065f46);
+  color: #fff;
+}
+
+.setting-container .setting-grid .btn-primary:hover,
+.setting-container .setting-grid .btn-success:hover,
+.setting-container .setting-grid .backup-trigger:hover,
+.setting-container .setting-grid #btnBackupCustom:hover,
+.setting-container .setting-grid .restore-submit:hover {
+  border-color: var(--st-emerald-deep, #064e3b);
+  background: var(--st-emerald-deep, #064e3b);
+  color: #fff;
+}
+
+/* Ganti Password memakai gaya garis luar emerald, seperti gambar acuan. */
+.setting-container .setting-grid .password-toggle.btn-secondary {
+  border: 1px solid #c9e2d5;
+  background: #fff;
+  color: var(--st-emerald, #065f46);
+  font-weight: 680;
+}
+
+.setting-container .setting-grid .password-toggle.btn-secondary:hover {
+  border-color: var(--st-emerald, #065f46);
+  background: var(--st-soft, #edf7f1);
+  color: var(--st-emerald, #065f46);
+}
+
+/* Garis emas perlu ruang sisa baris, jadi pembungkusnya ikut memanjang. */
+.setting-section-title .setting-section-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* ---------- Backup dan Restore ---------- */
+.setting-container .setting-grid .backup-trigger {
+  width: auto;
+  min-width: 230px;
+  justify-content: flex-start;
+}
+
+/* Berkas SQL dan tombolnya sebaris, seperti gambar acuan. */
+.restore-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.restore-form .form-label {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.restore-form input[type="file"] {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.restore-form .restore-submit {
+  flex: 0 0 auto;
+}
+
+body.dark-mode .setting-container .setting-grid .password-toggle.btn-secondary {
+  border-color: #2f6b55;
+  background: #1b2a24;
+  color: #6ee7b7;
+}
+
+body.dark-mode .setting-container .setting-grid .password-toggle.btn-secondary:hover {
+  background: #233a31;
+}
+
+@media (max-width: 575.98px) {
+  .setting-container .setting-grid .backup-trigger,
+  .restore-form input[type="file"],
+  .restore-form .restore-submit {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+}
+
+/* Kolom berkas restore dipaksa putih dengan !important di atas, jadi versi
+   gelapnya perlu bobot yang lebih tinggi dan penanda yang sama. */
+body.dark-mode .setting-container .card-setting form[action="../Setting/restore.php"] input[type="file"] {
+  border-color: #2c3a34 !important;
+  background: #1b2a24 !important;
+  color: #dce6e1 !important;
+}
+
+body.dark-mode .setting-container .restore-form .form-label {
+  color: #cbd8d2;
+}
+
+/* Jarak di atas form kata sandi dipindahkan ke panel yang bisa disembunyikan.
+   Kalau jaraknya menempel di <form>, ia tetap terhitung walau panelnya
+   tertutup, dan tombol Ganti Password jadi tidak sejajar dengan kartu
+   Tampilan di sebelahnya. */
+.password-setting .password-form {
+  margin-top: 0;
+}
+
+.password-setting #passwordForm {
+  margin-top: 18px;
+}
+
+/* Saat form ganti kata sandi dibuka, kartu Keamanan tumbuh tinggi. Kalau
+   kartu Tampilan ikut diregangkan, baris Tema gelap terdorong jauh ke bawah
+   dan meninggalkan rongga besar di tengah. Jadi begitu panelnya terbuka,
+   kartu berhenti saling menyamakan tinggi dan masing-masing memakai tinggi
+   isinya sendiri. */
+.setting-duo:has(#passwordForm:not([hidden])) {
+  align-items: start;
+}
+
+/* align-items saja tidak cukup: tinggi 100% di atas tetap menyamakan kedua
+   kartu, jadi tingginya dilepas juga. */
+.setting-duo:has(#passwordForm:not([hidden])) > .card-setting {
+  height: auto;
+}
+
+.setting-duo:has(#passwordForm:not([hidden])) .theme-setting .theme-control {
+  margin-top: 18px;
 }

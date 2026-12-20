@@ -1,379 +1,517 @@
-/* ==========================================
-   PREMIUM & MODERN COHESIVE TABLE CONFIG
-   ========================================== */
-:root {
-  --primary-green: #689f38;
-  --dark-green: #558b2f;
-  --text-main: #334155;
-  --text-muted: #64748b;
-  --bg-hover: #fef9c3; /* Soft yellow accent */
-  --border-soft: #e2e8f0;
+/* Mengatur jarak dan lebar dasar halaman dashboard. */
+.dashboard-main {
+  min-width: 0;
+  padding: 28px 32px 40px;
 }
 
-h1 {
-  font-family: "Montserrat", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: #007bff;
-  letter-spacing: 2px;
+.dashboard-main > .table-title {
+  margin: 0 0 4px;
 }
 
-.judul {
-  margin-left: 110px;
-  padding-top: 20px;
-  font-size: 20px;
-  font-weight: bold;
-  color: black;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.table-title {
-  font-size: 20px;
-  font-weight: bold;
-  margin-left: 110px;
-  margin-top: 20px;
-  color: black;
-  justify-content: center;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.sub-title {
-  font-size: 12px;
-  margin-left: 110px;
-  color: black;
-  margin-bottom: 10px;
-  letter-spacing: 1px;
-}
-/* ==========================================
-   VIBRANT & BOLD DASHBOARD CARDS ("Nendang" Version)
-   (Ukuran 205px)
-   ========================================== */
-
-.card-container {
-  display: flex;
-  gap: 25px;
-  margin: 0 auto 15px;
-  padding: 20px;
-  width: 100%;
-  max-width: 1300px;
-  flex-wrap: wrap;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-.card {
-  width: 205px;
-  border-radius: 20px;
-  padding: 20px 16px 0;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: none;
-}
-
-/* Efek melayang dengan bayangan yang lebih tegas */
-.card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-}
-
-/* ==========================================
-   WARNA BACKGROUND KARTU (VIBRANT & NENDANG)
-   ========================================== */
-.card:has(.orange) {
-  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-} /* Kuning Amber Terang */
-.card:has(.green) {
-  background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
-} /* Hijau Zamrud Solid */
-.card:has(.red) {
-  background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
-} /* Merah Berani */
-.card:has(.blue) {
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
-} /* Biru Elektrik */
-.card:has(.purple) {
-  background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
-} /* Ungu Pop */
-
-/* ==========================================
-   TYPOGRAPHY & ICON (Diubah putih biar kontras)
-   ========================================== */
-.card-header {
-  display: flex;
-  flex-direction: column;
-  z-index: 2;
-}
-
-/* Angka dikasih bayangan halus biar nggak nyaru */
-.card-header h3 {
+.dashboard-main > .sub-title {
   margin: 0;
-  font-size: 30px;
-  font-weight: 800;
-  color: #ffffff !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+body .dashboard-main > .content {
+  padding: 24px 0 0;
+}
+
+/* Kartu ringkasan "Emerald Flow". Gelombangnya memakai kurva bezier SVG yang
+   ditanam langsung sebagai data URI, bukan berkas terpisah, jadi tetap nol
+   permintaan jaringan tambahan sambil memberi lengkungan yang presisi. */
+.card-container {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  /* Plus Jakarta Sans belum tersedia sebagai berkas lokal, jadi Sora yang
+     sudah diunduh untuk halaman login dipakai sebagai cadangan terdekat. */
+  font-family: "Plus Jakarta Sans", "Sora", Inter, "Segoe UI", sans-serif;
+}
+
+.card-container > a {
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-container .card {
+  position: relative;
+  display: flex;
+  min-height: 110px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 110'%3E%3Cpath d='M-6 110C52 105 96 58 196 40V110Z' fill='rgba(16,185,129,0.2)'/%3E%3Cpath d='M34 110C88 106 124 74 196 58V110Z' fill='rgba(16,185,129,0.28)'/%3E%3Cpath d='M94 110C136 108 158 91 196 82V110Z' fill='rgba(52,211,153,0.3)'/%3E%3C/svg%3E") right bottom / auto 100% no-repeat,
+    linear-gradient(142deg, #08704c 0%, #055a3b 46%, #013c29 100%);
+  box-shadow: 0 6px 18px rgba(1, 60, 41, 0.2);
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+/* Garis lengkung kuning pada kartu Total Stok. Tiga sapuan sejajar dengan
+   lebar menurun menggantikan blur: yang terlebar jadi cahayanya, yang tertipis
+   jadi garisnya. */
+.card-container .card:has(.icon.orange) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 110'%3E%3Cg fill='none' stroke='rgb(250,226,70)' stroke-linecap='round'%3E%3Cpath d='M-8 118C48 110 94 70 198 46' stroke-width='7' opacity='0.1'/%3E%3Cpath d='M-8 118C48 110 94 70 198 46' stroke-width='4.5' opacity='0.2'/%3E%3Cpath d='M-8 118C48 110 94 70 198 46' stroke-width='2.4' opacity='0.82'/%3E%3C/g%3E%3C/svg%3E") right bottom / auto 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 110'%3E%3Cpath d='M-6 110C52 105 96 58 196 40V110Z' fill='rgba(16,185,129,0.2)'/%3E%3Cpath d='M34 110C88 106 124 74 196 58V110Z' fill='rgba(16,185,129,0.28)'/%3E%3Cpath d='M94 110C136 108 158 91 196 82V110Z' fill='rgba(52,211,153,0.3)'/%3E%3C/svg%3E") right bottom / auto 100% no-repeat,
+    linear-gradient(142deg, #08704c 0%, #055a3b 46%, #013c29 100%);
+}
+
+.card-container > a:hover .card {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(1, 60, 41, 0.3);
+}
+
+.card-header {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 52px);
+}
+
+.card-container .card .card-header {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.card-header h3,
+.card-header h3.orange,
+.card-header h3.green,
+.card-header h3.red,
+.card-header h3.blue,
+.card-header h3.purple {
+  margin: 0 0 4px;
+  color: #ffffff;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-shadow: none;
 }
 
 .card-header p {
-  margin: 4px 0 20px;
-  color: rgba(255, 255, 255, 0.9); /* Putih sedikit transparan */
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* Kotak icon jadi frosted glass putih */
-.card .icon {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  font-size: 20px;
-  width: 42px;
-  height: 42px;
-  background: rgba(255, 255, 255, 0.25);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-  color: #ffffff !important; /* Icon dipaksa putih semua */
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-  backdrop-filter: blur(4px);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.card:hover .icon {
-  transform: scale(1.15) rotate(10deg);
-}
-
-/* Override warna teks HTML bawaan kamu biar tetep jadi putih */
-.orange,
-.green,
-.red,
-.blue,
-.purple {
-  color: #ffffff;
-}
-
-/* Footer: Dibikin hitam transparan biar tegas dan nendang */
-.card-footer {
-  padding: 12px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  margin-left: -16px;
-  margin-right: -16px;
-  background: rgba(0, 0, 0, 0.15);
-  color: #ffffff !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.table-container {
-  width: 100%;
-  background-color: transparent;
-  padding: 20px;
-}
-
-table {
-  width: 90%;
-  margin: 15px 0 30px 107px; /* Shortcut margin: top right bottom left */
-  border-collapse: separate;
-  border-spacing: 0;
-  background-color: #ffffff;
-  border-radius: 14px;
+  margin: 0;
   overflow: hidden;
-  border: 2px solid var(--primary-green);
-
-  /* Premium layered shadow effect */
-  box-shadow:
-    0 10px 25px -5px rgba(104, 159, 56, 0.06),
-    0 8px 10px -6px rgba(0, 0, 0, 0.02),
-    0 1px 3px rgba(0, 0, 0, 0.01);
-  will-change: transform;
-}
-
-thead th {
-  background-color: var(--primary-green);
-  color: #ffffff;
-  font-size: 12px; /* Dikecilkan sedikit biar makin sleek & profesional */
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px; /* Jarak huruf sedikit renggang ala dashboard premium */
-  padding: 18px 16px;
-  border-bottom: 2px solid var(--dark-green);
-  border-right: 1px solid rgba(255, 255, 255, 0.15);
-  vertical-align: middle;
-}
-
-thead th:last-child {
-  border-right: none;
-}
-
-/* Kolom ke-5: Deskripsi rata kiri agar rapi */
-thead th:nth-child(5) {
-  text-align: left;
-  padding-left: 24px;
-}
-
-tbody tr {
-  background-color: #ffffff;
-  /* Efek transisi warna & transformasi yang super smooth */
-  transition:
-    background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-tbody tr:hover {
-  background-color: var(--bg-hover);
-  cursor: pointer;
-}
-
-tbody tr:last-child td {
-  border-bottom: none;
-}
-
-td {
-  padding: 16px 14px;
-  text-align: center;
-  color: var(--text-main);
-  font-size: 14px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.75rem;
   font-weight: 500;
-  vertical-align: middle;
-  border-bottom: 1px solid var(--border-soft);
-  border-right: 1px solid var(--border-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-tbody td:last-child {
-  border-right: none;
+/* Wadah ikon bergaya kaca hijau: emerald pekat setengah tembus dengan garis
+   tepi mint tipis, bukan putih transparan. */
+.card-container .card .icon {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  z-index: 1;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(167, 243, 208, 0.22);
+  border-radius: 12px;
+  margin-top: -20px;
+  background: rgba(6, 95, 70, 0.72);
+  color: #ffffff;
+  font-size: 0.95rem;
+  box-shadow: none;
+  backdrop-filter: none;
+  transition: background-color 180ms ease;
 }
 
-/* Kolom ke-3: Style khusus untuk Kode Ref biar estetik */
-tbody td:nth-child(3) {
-  font-family:
-    "SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
-  font-size: 13px;
-  font-weight: 600;
-  color: #475569;
-  letter-spacing: 0.3px;
+.card-container > a:hover .card .icon {
+  background: rgba(6, 95, 70, 0.9);
 }
 
-/* Kolom ke-5: Isi detail/deskripsi rata kiri */
-td:nth-child(5) {
-  text-align: left;
-  padding-left: 24px;
-  line-height: 1.5; /* Spasi antar baris teks biar gak sumpek kalau panjang */
-}
-/* ==========================================
-   BADGE STYLE UNTUK NAMA AKTIVITAS
-   ========================================== */
-.badge-aktivitas {
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-weight: 600;
-  font-size: 12px;
-  text-decoration: none;
-  display: inline-block;
-  transition: 0.2s ease;
+.card-container .card .icon.orange {
+  color: #fde047;
 }
 
-.badge-aktivitas:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+.card-container .card .icon.green {
+  color: #86efac;
 }
 
-/* Palet warna pastel untuk setiap aktivitas */
-.badge-masuk {
-  background: #dcfce7;
-  color: #166534;
+.card-container .card .icon.red {
+  color: #fb9272;
 }
-.badge-keluar {
-  background: #fee2e2;
-  color: #991b1b;
+
+.card-container .card .icon.blue {
+  color: #38bdf8;
 }
-.badge-migrasi {
-  background: #dbeafe;
-  color: #1e40af;
+
+.card-container .card .icon.purple {
+  color: #d8b4fe;
 }
-.badge-error {
-  background: #f3e8ff;
-  color: #6b21a8;
-}
-.badge-expense {
-  background: #fef08a;
-  color: #854d0e;
+
+
+/* Menata grafik ringkasan dan wadahnya. */
+/* Dua kartu grafik sejajar: pergerakan barang mendapat porsi lebih besar
+   karena memuat lima kategori, pengeluaran cukup sepertiga. */
+.grafik-container {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 65fr 35fr;
+  gap: 16px;
+  margin: 16px 0 20px;
+  font-family: "Plus Jakarta Sans", "Sora", Inter, "Segoe UI", sans-serif;
 }
 
 .grafik-card {
-  background-color: #ffffff;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  height: 100%;
-  transition:
-    background-color 0.3s ease,
-    border 0.3s ease;
+  min-width: 0;
+  min-height: 250px;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(16, 32, 24, 0.06);
+  overflow: hidden;
 }
 
 .judul-grafik {
-  font-family: "Montserrat", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: #1e293b;
-  text-align: center;
-  margin-bottom: 1rem;
-  transition: color 0.3s ease;
+  margin: 0 0 10px;
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
 }
 
-body.dark-mode .grafik-card {
-  background-color: #1a1a1a; /* Warna hitam elegan (bisa diganti #000000 kalau mau hitam pekat) */
-  border: 1px solid #333333; /* Garis tepinya dibikin lebih gelap biar nggak nabrak */
+#bar-chart,
+#donut-chart {
+  width: 100%;
+  min-height: 210px;
+}
+
+/* Menampilkan daftar aktivitas terbaru dalam tabel yang dapat digeser. */
+.table_aktifitas {
+  min-width: 0;
+  margin: 0 !important;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.table_aktifitas .judul {
+  margin: 0 !important;
+  text-transform: none;
+}
+
+.activity-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table_aktifitas table {
+  width: 100%;
+  min-width: 760px;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-collapse: collapse;
+  border-radius: 0;
+  background: var(--surface);
   box-shadow: none;
+  will-change: auto;
 }
 
+body:not(.dark-mode) .table_aktifitas table {
+  box-shadow: none !important;
+}
+
+.table_aktifitas th:first-child,
+.table_aktifitas td:first-child {
+  width: 54px;
+  text-align: center;
+}
+
+.table_aktifitas th:nth-child(2),
+.table_aktifitas td:nth-child(2) {
+  width: 170px;
+  white-space: nowrap;
+}
+
+.table_aktifitas th:nth-child(3),
+.table_aktifitas td:nth-child(3) {
+  width: 132px;
+  white-space: nowrap;
+}
+
+.table_aktifitas th:nth-child(4),
+.table_aktifitas td:nth-child(4) {
+  width: 160px;
+}
+
+.table_aktifitas th:last-child,
+.table_aktifitas td:last-child {
+  min-width: 260px;
+}
+.table_aktifitas thead th:nth-child(5) {
+  padding-left: 16px;
+}
+
+.table_aktifitas td,
+.table_aktifitas tbody td:nth-child(3),
+.table_aktifitas td:nth-child(5) {
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid #edf0eb;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.activity-number {
+  color: #647168 !important;
+  font-weight: 650 !important;
+}
+
+.activity-date {
+  color: #647168 !important;
+  font-size: 0.8rem !important;
+}
+
+.activity-detail {
+  color: #475569 !important;
+  /* Seluruh kolom dirata tengah; satu kolom rata kiri di antara yang lain
+     membuat jarak antarisi terlihat timpang. !important dipertahankan karena
+     aturan rata kiri sebelumnya juga memakainya. */
+  text-align: center !important;
+}
+.badge-aktivitas {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.badge-aktivitas:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.badge-masuk {
+  background: #edf5e8;
+  color: #47732c;
+}
+
+.badge-keluar {
+  background: #f9eeec;
+  color: #a34f49;
+}
+
+.badge-migrasi {
+  background: #edf3f8;
+  color: #4b7093;
+}
+
+.badge-error {
+  background: #f2eef6;
+  color: #72598d;
+}
+
+.badge-expense {
+  background: #f6f1e7;
+  color: #8a6a2c;
+}
+
+#pagination-barang {
+  margin: 0 24px 20px !important;
+}
+
+/* Menyamakan warna kartu dan tabel saat tema gelap digunakan. */
+body.dark-mode .grafik-card,
+body.dark-mode .table_aktifitas,
+body.dark-mode .table_aktifitas table {
+  border-color: #303a31;
+  background: #1b211c;
+}
+body.dark-mode .table_aktifitas td,
+body.dark-mode .table_aktifitas tbody td:nth-child(3),
+body.dark-mode .table_aktifitas td:nth-child(5),
 body.dark-mode .judul-grafik {
-  color: #f8fafc;
+  color: #e6eee6 !important;
 }
 
-/* ==========================================
-   ANIMASI STAGGERED FADE-UP (MUNCUL BERURUTAN)
-   ========================================== */
-
-/* Set awal kartu jadi transparan dan posisinya agak ke bawah */
-.card-container a .card {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeUpCard 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+body.dark-mode .table_aktifitas tbody tr:hover {
+  background: #222b23;
 }
 
-/* Bikin urutan jeda waktu (delay) biar munculnya gantian */
-.card-container a:nth-child(1) .card {
-  animation-delay: 0.1s;
-}
-.card-container a:nth-child(2) .card {
-  animation-delay: 0.2s;
-}
-.card-container a:nth-child(3) .card {
-  animation-delay: 0.3s;
-}
-.card-container a:nth-child(4) .card {
-  animation-delay: 0.4s;
-}
-.card-container a:nth-child(5) .card {
-  animation-delay: 0.5s;
+body.dark-mode .table_aktifitas td,
+body.dark-mode .table_aktifitas tbody td:nth-child(3),
+body.dark-mode .table_aktifitas td:nth-child(5) {
+  border-color: #303a31;
 }
 
-/* Proses pergerakan animasinya */
-@keyframes fadeUpCard {
-  to {
-    opacity: 1;
-    transform: translateY(0); /* Balik ke posisi normal */
+/* Lima kolom terlalu sempit di bawah lebar laptop, jadi dipecah dua baris. */
+@media (max-width: 1199.98px) and (min-width: 768px) {
+  .card-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .grafik-container {
+    grid-template-columns: 60fr 40fr;
+  }
+}
+
+/* Menyusun ulang kartu dan tabel aktivitas pada layar ponsel. */
+@media (max-width: 767.98px) {
+  .dashboard-main {
+    padding: 22px 16px 28px;
+  }
+
+  .dashboard-main > .content {
+    padding-top: 20px;
+  }
+
+  .card-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .card-container .card {
+    min-height: 86px;
+    padding: 14px 16px;
+  }
+
+  .card-container .card .icon {
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+  }
+
+  .card-header {
+    max-width: calc(100% - 46px);
+  }
+
+  .card-header h3 {
+    font-size: 1.5rem;
+  }
+
+  .card-header p {
+    font-size: 0.78rem;
+  }
+
+  .grafik-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .grafik-card {
+    min-height: 240px;
+    padding: 14px;
+  }
+
+  #bar-chart,
+  #donut-chart {
+    min-height: 220px;
+  }
+
+  .table_aktifitas {
+    margin: 0 !important;
+  }
+
+  .table_aktifitas .judul {
+    padding: 18px 16px 12px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .grafik-card {
+    padding-inline: 10px;
+  }
+
+  #bar-chart,
+  #donut-chart {
+    min-height: 230px;
+  }
+}
+
+body .table_aktifitas thead th,
+body .table_aktifitas tbody td:nth-child(n) {
+  text-align: center;
+}
+
+/* Dengan tata letak otomatis, sisa lebar tabel menumpuk di satu kolom saja
+   (dulu "Diinput Oleh" melebar sampai 260px) sehingga kolom angka terdorong
+   jauh dari deskripsi. Lebar tetap membagi sisa itu ke semua kolom. */
+body .table_aktifitas table {
+  table-layout: fixed;
+}
+
+/* Delapan kolom: No, Tanggal, Kode Ref, Aktivitas, Deskripsi, Kategori,
+   Jumlah, Diinput Oleh. */
+body .table_aktifitas thead th:nth-child(1) { width: 5%; }
+body .table_aktifitas thead th:nth-child(2) { width: 14%; }
+body .table_aktifitas thead th:nth-child(3) { width: 12%; }
+body .table_aktifitas thead th:nth-child(4) { width: 14%; }
+body .table_aktifitas thead th:nth-child(5) { width: 18%; }
+body .table_aktifitas thead th:nth-child(6) { width: 14%; }
+body .table_aktifitas thead th:nth-child(7) { width: 11%; }
+body .table_aktifitas thead th:nth-child(8) { width: 12%; }
+
+/* Judul kolom angka harus tetap satu baris; tanpa ini "Jumlah / Nilai" pecah
+   dua baris dan membuat barisan kepala tabel jadi lebih tinggi dari isinya. */
+body .table_aktifitas thead th:nth-child(7) {
+  white-space: nowrap;
+}
+
+body .table_aktifitas tbody td.activity-category {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+body.dark-mode .table_aktifitas tbody td.activity-category {
+  color: #b6c2b7;
+}
+
+/* Deskripsi boleh melipat; kolom lain isinya pendek dan tetap satu baris. */
+body .table_aktifitas tbody td.activity-detail {
+  overflow-wrap: anywhere;
+}
+
+body .table_aktifitas tbody td.activity-amount {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+body.dark-mode .table_aktifitas tbody td.activity-amount {
+  color: #e6eee6;
+}
+
+body .table_aktifitas tbody td.activity-user {
+  color: var(--text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Baris lama tidak menyimpan penginputnya, jadi stripnya sengaja diredupkan. */
+body .table_aktifitas .activity-user-empty {
+  color: var(--text-muted, #9aa8a0);
+  font-weight: 500;
+}
+
+body.dark-mode .table_aktifitas tbody td.activity-user {
+  color: #b6c2b7;
 }

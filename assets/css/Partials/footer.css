@@ -1,50 +1,163 @@
-* {
-  box-sizing: border-box;
+/* Setiap halaman membungkus footer bersama dengan <footer class="...px-4">,
+   dan padding 24px dari Bootstrap itu menyisakan celah kosong di kiri dan
+   kanan pita footer. Dinolkan di sini, dengan !important karena utilitas
+   Bootstrap juga memakainya. */
+footer.footer-container {
+  padding-right: 0 !important;
+  padding-left: 0 !important;
 }
 
+/* Menata bagian bawah halaman bergaya Symmetric Silk: dasar putih
+   champagne dengan gelombang emerald dan emas kembar di kedua sudut. */
 .footer {
-  display: flex;
-  width: 100vw;
-  height: auto;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 20px;
-  background-color: white;
-  border-top: 2px solid #689f38;
-  font-size: 14px;
-  color: #333;
-  font-weight: bold;
-  overflow: hidden;
   position: relative;
-  left: 0;
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 20px;
+  overflow: hidden;
+  border-top: 1px solid rgba(212, 163, 41, 0.38);
+  color: var(--emerald, #065f46);
+  font-size: 12.5px;
+  font-weight: 600;
+
+  /* Empat lapisan gelombang (busur emas lalu bayangan emerald, kiri dan
+     kanan) di atas dasar champagne. Semuanya gradien statis supaya tidak
+     ada gambar yang perlu diunduh dan tidak ada yang perlu dianimasikan. */
+  background-color: #fffdf7;
+  background-image:
+    radial-gradient(
+      132% 54px at -4% 132%,
+      transparent 0 61.5%,
+      rgba(212, 163, 41, 0.75) 61.5% 63.2%,
+      transparent 63.2%
+    ),
+    radial-gradient(
+      128% 50px at -6% 136%,
+      rgba(6, 95, 70, 0.5) 0 60%,
+      rgba(6, 95, 70, 0.12) 66%,
+      transparent 72%
+    ),
+    radial-gradient(
+      132% 54px at 104% 132%,
+      transparent 0 61.5%,
+      rgba(212, 163, 41, 0.75) 61.5% 63.2%,
+      transparent 63.2%
+    ),
+    radial-gradient(
+      128% 50px at 106% 136%,
+      rgba(6, 95, 70, 0.5) 0 60%,
+      rgba(6, 95, 70, 0.12) 66%,
+      transparent 72%
+    ),
+    linear-gradient(180deg, #fffdf7 0%, rgba(248, 232, 184, 0.3) 100%);
+  background-repeat: no-repeat;
+  background-position:
+    bottom left,
+    bottom left,
+    bottom right,
+    bottom right,
+    center;
+  background-size:
+    var(--ft-wave-w, 240px) 100%,
+    var(--ft-wave-w, 240px) 100%,
+    var(--ft-wave-w, 240px) 100%,
+    var(--ft-wave-w, 240px) 100%,
+    100% 100%;
 }
 
-.footer-left {
+.footer-left,
+.footer-right {
+  position: relative;
+  z-index: 1;
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 8px;
 }
 
-.footer-teks {
-  height: 20px;
-  width: auto;
-  color: #689f38;
-  margin-left: 70px;
+.footer-teks,
+.footer-link {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
   text-decoration: none;
-  vertical-align: middle;
 }
 
-.footer-teks:hover {
-  text-decoration: underline;
+.footer-teks {
+  margin-left: 60px;
 }
 
 .footer-link {
-  color: #689f38;
-  text-decoration: none;
-  margin-right: 60px;
-  font-weight: 500;
+  margin-right: 50px;
 }
 
+.footer-teks:hover,
 .footer-link:hover {
+  color: var(--gold-hover, #b88a1c);
   text-decoration: underline;
+}
+
+/* Versi gelap memakai gelombang yang sama dengan kepekatan lebih rendah. */
+body.dark-mode .footer {
+  border-top-color: rgba(212, 163, 41, 0.34);
+  color: #a9e3cc;
+  background-color: #121a17;
+  background-image:
+    radial-gradient(
+      132% 54px at -4% 132%,
+      transparent 0 61.5%,
+      rgba(212, 163, 41, 0.6) 61.5% 63.2%,
+      transparent 63.2%
+    ),
+    radial-gradient(
+      128% 50px at -6% 136%,
+      rgba(27, 125, 96, 0.55) 0 60%,
+      rgba(27, 125, 96, 0.14) 66%,
+      transparent 72%
+    ),
+    radial-gradient(
+      132% 54px at 104% 132%,
+      transparent 0 61.5%,
+      rgba(212, 163, 41, 0.6) 61.5% 63.2%,
+      transparent 63.2%
+    ),
+    radial-gradient(
+      128% 50px at 106% 136%,
+      rgba(27, 125, 96, 0.55) 0 60%,
+      rgba(27, 125, 96, 0.14) 66%,
+      transparent 72%
+    ),
+    linear-gradient(180deg, #121a17 0%, #16211d 100%);
+}
+
+/* dark_mode.css memutihkan seluruh isi .footer-container lewat !important,
+   jadi warna tautan footer perlu ditegaskan dengan bobot yang lebih tinggi. */
+body.dark-mode .footer-container .footer-teks,
+body.dark-mode .footer-container .footer-link {
+  color: #a9e3cc !important;
+}
+
+body.dark-mode .footer-container .footer-teks:hover,
+body.dark-mode .footer-container .footer-link:hover {
+  color: var(--gold-soft, #f4d675) !important;
+}
+
+/* Pada layar sempit gelombangnya dikecilkan dan jaraknya dirapatkan. */
+@media (max-width: 767.98px) {
+  .footer {
+    --ft-wave-w: 130px;
+
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+
+  .footer-teks,
+  .footer-link {
+    margin: 0;
+  }
 }

@@ -1,15 +1,18 @@
 <?php
 require '../../config/conn.php';
+session_start();
+require_once '../../config/access_control.php';
+app_require_permission($conn, 'inventory', 'create');
 
 header('Content-Type: application/json');
 
 // 🔍 FUNCTION HITUNG STOK REAL
 function getStokSaatIni($conn, $id_barang)
 {
-    $masuk   = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_masuk WHERE id_barang = '$id_barang'"))['total'] ?? 0);
-    $keluar  = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_keluar WHERE id_barang = '$id_barang'"))['total'] ?? 0);
-    $migrasi = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_migrasi WHERE id_barang = '$id_barang'"))['total'] ?? 0);
-    $eror    = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_eror WHERE id_barang = '$id_barang'"))['total'] ?? 0);
+    $masuk   = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_masuk WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0);
+    $keluar  = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_keluar WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0);
+    $migrasi = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_migrasi WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0);
+    $eror    = (int) (mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(qty) AS total FROM barang_eror WHERE id_barang = '$id_barang' AND deleted_at IS NULL"))['total'] ?? 0);
 
     return $masuk - $keluar + $migrasi - $eror;
 }
@@ -33,7 +36,7 @@ $barcode = str_replace("BRG-", "", $barcode);
 $barcode = mysqli_real_escape_string($conn, $barcode);
 
 // 🔍 AMBIL DATA BARANG
-$q = mysqli_query($conn, "SELECT * FROM barang WHERE id_barang='$barcode'");
+$q = mysqli_query($conn, "SELECT * FROM barang WHERE id_barang='$barcode' AND deleted_at IS NULL");
 $data = mysqli_fetch_assoc($q);
 
 if ($data) {
@@ -57,11 +60,14 @@ if ($data) {
     }
 
     // 🔥 INSERT TRANSAKSI
+    // Berkas ini menyusun kuerinya dengan penyisipan langsung, jadi nilai dari
+    // sesi tetap dilolohkan lewat escape agar tidak menambah celah baru.
+    $created_by = $conn->real_escape_string($_SESSION['username'] ?? '');
     $insert = mysqli_query($conn, "
         INSERT INTO barang_keluar
-        (id_barang,kategori,qty,tanggal_keluar)
+        (id_barang,kategori,qty,tanggal_keluar,created_by)
         VALUES
-        ('$id_barang','$kategori','1',NOW())
+        ('$id_barang','$kategori','1',NOW(),'$created_by')
     ");
 
     if ($insert) {

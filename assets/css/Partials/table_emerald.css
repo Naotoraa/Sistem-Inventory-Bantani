@@ -1,0 +1,379 @@
+/* ============================================================
+   Emerald Signature — gaya tabel global
+   ------------------------------------------------------------
+   Satu berkas untuk semua tabel aplikasi, ditautkan sekali lewat
+   partials/navbar.php. Pemilihnya menyasar elemen `table` di dalam
+   isi halaman, bukan kelas per halaman, karena tabel di aplikasi ini
+   dipanggil lewat enam kelas berbeda (#Table, #myTable,
+   .operation-table-wide, .trash-table, .privilege-table, dan tabel
+   dalam .table_aktifitas) dan sembilan halaman tidak memakai <main>.
+   Hanya tampilan yang diatur di sini: lebar, urutan, penyaringan dan
+   pagination tetap milik berkas masing-masing.
+   ============================================================ */
+
+:root {
+  --tbl-head-from: #087e57;
+  --tbl-head-to: #04513b;
+  --tbl-accent: #d4a329;
+  --tbl-surface: #ffffff;
+  --tbl-zebra: #f4faf7;
+  --tbl-divider: #eef3ef;
+  --tbl-ink: #1f2d26;
+  --tbl-muted: #5d6f65;
+  --tbl-radius: 12px;
+  --tbl-font: "Plus Jakarta Sans", "Sora", Inter, "Segoe UI", sans-serif;
+}
+
+body.dark-mode {
+  --tbl-surface: #161b17;
+  --tbl-zebra: #1f2720;
+  --tbl-divider: #2a332b;
+  --tbl-ink: #e6eee6;
+  --tbl-muted: #9fb0a7;
+}
+
+/* ---------- Kerangka tabel ---------- */
+
+body table {
+  width: 100%;
+  border-collapse: separate; /* radius hanya berlaku bila sel tidak menyatu */
+  border-spacing: 0;
+  border-radius: var(--tbl-radius);
+  overflow: hidden;
+  background: var(--tbl-surface);
+  color: var(--tbl-ink);
+  font-family: var(--tbl-font);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* ---------- Kepala tabel ---------- */
+
+/* Gradiennya dipasang pada thead, bukan tiap th: kalau tiap sel menggambar
+   gradiennya sendiri, bentangannya terputus dan kepala tabel tampak berpita
+   sebanyak jumlah kolom. */
+body table thead {
+  background: linear-gradient(118deg, var(--tbl-head-from) 0%, var(--tbl-head-to) 100%);
+}
+
+body table thead th {
+  position: relative;
+  padding: 13px 14px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  vertical-align: middle;
+}
+
+/* Gelombang halus di sudut kanan kepala tabel. Kurva bezier SVG sebagai data
+   URI, jadi tidak ada berkas gambar maupun permintaan jaringan tambahan. */
+body table thead tr:first-child th:last-child::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 190px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 48' preserveAspectRatio='none'%3E%3Cpath d='M-4 48C54 44 96 14 196 4V48Z' fill='rgba(16,185,129,0.22)'/%3E%3Cpath d='M44 48C96 46 128 24 196 16V48Z' fill='rgba(52,211,153,0.2)'/%3E%3C/svg%3E")
+    right center / 100% 100% no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+/* Garis kuning tipis sebagai aksen di bawah kepala tabel. */
+body table thead tr:last-child th {
+  box-shadow: inset 0 -2px 0 0 var(--tbl-accent);
+}
+
+body table thead th:first-child {
+  border-top-left-radius: var(--tbl-radius);
+}
+
+body table thead th:last-child {
+  border-top-right-radius: var(--tbl-radius);
+}
+
+/* ---------- Isi tabel ---------- */
+
+body table tbody td {
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--tbl-divider);
+  background: transparent;
+  color: var(--tbl-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+body table tbody tr {
+  background: var(--tbl-surface);
+  transition: background-color 150ms ease;
+}
+
+/* Baris selang-seling bernuansa mint agar mata mudah menelusuri satu baris. */
+body table tbody tr:nth-child(even) {
+  background: var(--tbl-zebra);
+}
+
+body table tbody tr:hover {
+  background: #e9f6ef;
+}
+
+body.dark-mode table tbody tr:hover {
+  background: #222c24;
+}
+
+body table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+body table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: var(--tbl-radius);
+}
+
+body table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: var(--tbl-radius);
+}
+
+/* ---------- Tautan di dalam sel ---------- */
+
+/* Rujukan dan nama aktivitas dulu digambar sebagai pil tebal. Di sini keduanya
+   jadi tautan biasa: warna kategori tetap dipertahankan sebagai penanda,
+   dengan garis bawah putus-putus dan chevron kecil. */
+body table td .item-id-link,
+body table td .link-barang-id,
+body table td .stock-id-link,
+body table td .badge-aktivitas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition:
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+body table td .item-id-link::after,
+body table td .link-barang-id::after,
+body table td .stock-id-link::after,
+body table td .badge-aktivitas::after {
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1;
+  content: "\203A"; /* chevron tunggal, lebih ringan dari ikon */
+  opacity: 0.55;
+}
+
+body table td .item-id-link:hover,
+body table td .link-barang-id:hover,
+body table td .stock-id-link:hover,
+body table td .badge-aktivitas:hover {
+  opacity: 0.78;
+}
+
+body table td .item-id-link,
+body table td .link-barang-id,
+body table td .stock-id-link {
+  color: #065f46;
+}
+
+body.dark-mode table td .item-id-link,
+body.dark-mode table td .link-barang-id,
+body.dark-mode table td .stock-id-link {
+  color: #6ee7b7;
+}
+
+/* Warna kategori aktivitas dipertahankan dari gaya pil sebelumnya. */
+body table td .badge-masuk { color: #047857; }
+body table td .badge-keluar { color: #c2410c; }
+body table td .badge-migrasi { color: #1d4ed8; }
+body table td .badge-error { color: #6d28d9; }
+
+body.dark-mode table td .badge-masuk { color: #6ee7b7; }
+body.dark-mode table td .badge-keluar { color: #fdba74; }
+body.dark-mode table td .badge-migrasi { color: #93c5fd; }
+body.dark-mode table td .badge-error { color: #c4b5fd; }
+
+/* ---------- Pagination ---------- */
+
+body .pagination button,
+body .pagination a,
+body .pagination li > * {
+  border-radius: 8px;
+  font-family: var(--tbl-font);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+body .pagination .active,
+body .pagination .pag-link.active,
+body .pagination .page-item.active > * {
+  border-color: var(--tbl-head-from);
+  background: linear-gradient(140deg, var(--tbl-head-from) 0%, var(--tbl-head-to) 100%);
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 0 var(--tbl-accent);
+}
+
+/* ---------- Layar kecil ---------- */
+
+@media (max-width: 767.98px) {
+  body table {
+    font-size: 0.75rem;
+  }
+
+  body table thead th {
+    padding: 10px;
+    font-size: 0.75rem;
+  }
+
+  body table tbody td {
+    padding: 9px 10px;
+    font-size: 0.75rem;
+  }
+
+  /* Gelombangnya terlalu sempit untuk terbaca di layar ponsel. */
+  body table thead tr:first-child th:last-child::before {
+    display: none;
+  }
+}
+
+/* ---------- Tabel ber-kelas Bootstrap ---------- */
+
+/* Halaman Trash dan Manage Privilege memakai kelas .table milik Bootstrap, yang
+   mewarnai setiap sel lewat `.table > :not(caption) > * > *` — kekhususan (0,1,3),
+   lebih tinggi dari `body table thead th` (0,0,3) — sehingga teks kepala tabel
+   tetap hitam di atas gradien emerald. Variabelnya disetel ulang di sini supaya
+   aturan Bootstrap sendiri menghasilkan warna tema, tanpa perlu !important. */
+body table.table {
+  --bs-table-color: var(--tbl-ink);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--tbl-divider);
+  --bs-table-striped-color: var(--tbl-ink);
+  --bs-table-striped-bg: var(--tbl-zebra);
+  --bs-table-hover-color: var(--tbl-ink);
+  --bs-table-hover-bg: #e9f6ef;
+}
+
+body table.table > :not(caption) > * > * {
+  box-shadow: none;
+}
+
+body table.table > thead > tr > th {
+  color: #ffffff;
+}
+
+body.dark-mode table.table {
+  --bs-table-hover-bg: #222c24;
+}
+
+
+/* ---------- Bilah judul tabel ---------- */
+
+/* Nama tabel duduk di dalam kartu yang sama, di atas baris kepala, dengan
+   gelombang dan garis emas seperti pada kartu KPI dashboard. Disisipkan
+   sebagai elemen tersendiri tepat sebelum tabel (atau sebelum pembungkus
+   gulirnya), jadi tidak ada tabel yang perlu dibongkar strukturnya. */
+.panel-heading,
+.table-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  margin: 0;
+  padding: 15px 18px;
+  border-radius: var(--tbl-radius) var(--tbl-radius) 0 0;
+  background: linear-gradient(118deg, #065f46 0%, #04412f 100%);
+  color: #ffffff;
+  font-family: var(--tbl-font);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 1.3;
+}
+
+/* Pil hijau muda di kiri judul, penanda kecil yang sama dengan referensi. */
+.panel-heading::before,
+.table-heading::before {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 20px;
+  border-radius: 3px;
+  background: #a3e635;
+  content: "";
+}
+
+.panel-heading::after,
+.table-heading::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 520px;
+  max-width: 62%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 56' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='rgb(250,226,70)' stop-opacity='0'/%3E%3Cstop offset='0.4' stop-color='rgb(250,226,70)' stop-opacity='0.22'/%3E%3Cstop offset='1' stop-color='rgb(250,226,70)' stop-opacity='0.9'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='rgb(16,185,129)' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='rgb(16,185,129)' stop-opacity='0.42'/%3E%3C/linearGradient%3E%3ClinearGradient id='w2' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='rgb(52,211,153)' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='rgb(52,211,153)' stop-opacity='0.3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 56C260 56 340 16 520 10V56Z' fill='url(%23w)'/%3E%3Cpath d='M0 56C280 56 370 32 520 26V56Z' fill='url(%23w2)'/%3E%3Cg fill='none' stroke='url(%23g)' stroke-linecap='round'%3E%3Cpath d='M0 55C260 55 340 15 520 9' stroke-width='5' opacity='0.3'/%3E%3Cpath d='M0 55C260 55 340 15 520 9' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") right center / 100% 100% no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+/* Tabel di bawahnya menyatu dengan bilah: sudut atasnya diluruskan, baik saat
+   tabel menjadi adik langsung maupun saat terbungkus wadah gulir. */
+/* Pemilih adjacent (`+`) tidak dipakai: di Manage Stok ada belasan <div
+   class="modal"> di antara judul dan tabelnya, jadi tabel bukan adik langsung
+   bilah. Wadah yang memuat bilah itulah yang dijadikan acuan. */
+:has(> .table-heading) > table,
+:has(> .table-heading) > * table {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Trash membungkus tabelnya dalam .table-responsive yang punya bingkai dan
+   radius sendiri; sisi atasnya diratakan agar menyatu dengan bilah. */
+:has(> .table-heading) > .table-responsive {
+  /* Bingkainya dilepas seluruhnya, bukan sisi atas saja: bingkai kiri-kanan
+     membuat pembungkus 2px lebih lebar dari bilah judul di atasnya. Kotaknya
+     kini dibentuk oleh tabel itu sendiri. */
+  border: 0;
+  border-radius: 0 0 var(--tbl-radius) var(--tbl-radius);
+}
+
+:has(> .table-heading) > table thead th:first-child,
+:has(> .table-heading) > table thead th:last-child,
+:has(> .table-heading) > * table thead th:first-child,
+:has(> .table-heading) > * table thead th:last-child {
+  border-radius: 0;
+}
+
+/* Gelombang sudah ada di bilah judul, jadi tidak perlu diulang di kepala tabel. */
+:has(> .table-heading) > table thead tr:first-child th:last-child::before,
+:has(> .table-heading) > * table thead tr:first-child th:last-child::before {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .panel-heading,
+  .table-heading {
+    padding: 12px 14px;
+    font-size: 0.9375rem;
+  }
+
+  .panel-heading::after,
+  .table-heading::after {
+    display: none;
+  }
+}

@@ -11,17 +11,18 @@ require '../../config/update_modal.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Stok - Stock</title>
+    <title>Inventory Bantani - Manage Stok</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
-    <link rel="stylesheet" href="../../assets/css/style.css">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css">
-    <link rel="stylesheet" href="../../assets/css/Menu/manage_stok.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/footer.css">
-    <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css">
-    <link rel="stylesheet" href="../../assets/css/Opsional/modal.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=11">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
+    <link rel="stylesheet" href="../../assets/css/Menu/manage_stok.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
+    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
+    <link rel="stylesheet" href="../../assets/css/Partials/footer.css?v=7">
+    <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/Opsional/modal.css?v=3">
+    <link rel="stylesheet" href="../../assets/css/Operations/live-search.css?v=2">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
@@ -30,9 +31,170 @@ require '../../config/update_modal.php';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/operations-ui.css?v=8">
+    <style>
+    .modal-estetik .modal-dialog {
+        max-width: 840px;
+    }
+    .modal-estetik .modal-content {
+        background: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        box-shadow: 0 24px 48px rgba(6, 78, 59, 0.18) !important;
+        color: #1F2937;
+    }
+    .modal-estetik .v2-header {
+        background: linear-gradient(135deg, #064E3B 0%, #065F46 65%, #059669 100%) !important;
+        padding: 16px 22px !important;
+        border-bottom: none !important;
+        position: relative;
+    }
+    .modal-estetik .v2-header-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.15);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #FFFFFF;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .modal-estetik .v2-title {
+        font-size: 18px !important;
+        font-weight: 700 !important;
+        color: #FFFFFF !important;
+        line-height: 1.2;
+    }
+    .modal-estetik .v2-cat-pill {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 999px;
+    }
+    .modal-estetik .modal-body {
+        display: block !important;
+        padding: 20px 22px !important;
+    }
+    .modal-estetik .v2-top-grid {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 20px;
+        align-items: start;
+        margin-bottom: 18px;
+    }
+    .modal-estetik .v2-photo-box {
+        width: 100%;
+        height: 150px;
+        border-radius: 12px;
+        border: 1px solid #E5E7EB;
+        background: #F8FAFC;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+    .modal-estetik .v2-photo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .modal-estetik .v2-section-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1F2937;
+        margin-bottom: 10px;
+    }
+    .modal-estetik .v2-field-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6B7280;
+        margin-bottom: 4px;
+    }
+    .modal-estetik .v2-field-box {
+        display: flex;
+        align-items: center;
+        background: #F9FAFB;
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        padding: 6px 10px;
+        margin-bottom: 10px;
+        transition: border-color 0.2s ease;
+    }
+    .modal-estetik .v2-field-box:hover {
+        border-color: #A7F3D0;
+    }
+    .modal-estetik .v2-field-box input {
+        border: none;
+        background: transparent;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1F2937;
+        width: 100%;
+        outline: none;
+    }
+    .modal-estetik .v2-stock-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .modal-estetik .v2-stat-card {
+        border-radius: 12px;
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        transition: transform 0.2s ease;
+    }
+    .modal-estetik .v2-stat-card:hover {
+        transform: translateY(-2px);
+    }
+    .modal-estetik .v2-stat-lbl {
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 4px;
+    }
+    .modal-estetik .v2-stat-val {
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .modal-estetik .v2-stat-slate { background: #F8FAFC; border-color: #E2E8F0; color: #334155; }
+    .modal-estetik .v2-stat-emerald { background: #ECFDF5; border-color: #A7F3D0; color: #059669; }
+    .modal-estetik .v2-stat-blue { background: #EFF6FF; border-color: #BFDBFE; color: #0284C7; }
+    .modal-estetik .v2-stat-amber { background: #FFFBEB; border-color: #FDE68A; color: #D97706; }
+    .modal-estetik .v2-stat-rose { background: #FFF1F2; border-color: #FECDD3; color: #E11D48; }
+    .modal-estetik .v2-stat-akhir {
+        background: linear-gradient(135deg, #064E3B, #059669);
+        border-color: #065F46;
+        color: #FFFFFF;
+    }
+    .modal-estetik .v2-danger-zone {
+        background: #FFF1F2;
+        border: 1px solid #FECDD3;
+        border-radius: 12px;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+    @media (max-width: 768px) {
+        .modal-estetik .v2-top-grid { grid-template-columns: 1fr; }
+        .modal-estetik .v2-stock-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 480px) {
+        .modal-estetik .v2-stock-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    </style>
 </head>
 
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen operations-page">
 
     <script src="../../assets/js/init_theme.js"></script>
 
@@ -45,25 +207,51 @@ require '../../config/update_modal.php';
     </div>
 
     <div class="content">
-        <h2 class="table-title">Manage Stok</h2>
-        <h4 class="sub-title">Menu Untuk Manage Stok Gudang</h4>
-        <section class="table-section">
-            <form method="get" class="search" action="manage_stok.php">
-                <div class="search-container">
-                    <i class="fas fa-search"></i>
-                    <input type="text" class="search-bar" name="cari"
-                        value="<?= isset($_GET['cari']) ? htmlspecialchars($_GET['cari']) : '' ?>"
-                        placeholder="Cari barang...">
-                    <img src="../../assets/img/Bantani 1.png" alt="Logo Bantani">
-                </div>
+        <?php
+        $pageHeader = [
+            'trail' => ['Bantani Inventory', 'Inventory', 'Stock', 'Manage Stok'],
+            'title' => 'Manage Stok',
+            'strong' => 'Kelola',
+            'lede' => 'pergerakan stok gudang beserta riwayat masuk dan keluarnya.',
+        ];
+        include __DIR__ . '/../../partials/page_header.php';
+        ?>
+        <section class="table-section card operation-card">
+            <?php
+            $filterConfig = [
+                'action' => 'manage_stok.php',
+                'search_value' => $cari,
+                'search_placeholder' => 'Cari barang...',
+                'period' => true,
+                'period_value' => $bulan,
+                'date_range' => true,
+                'tgl_dari' => $tglDari,
+                'tgl_sampai' => $tglSampai,
+                'advanced_filters' => [
+                    [
+                        'name' => 'status',
+                        'label' => 'Status Stok',
+                        'value' => $stockStatus,
+                        'icon' => 'fa-cubes',
+                        'options' => [
+                            '' => 'Semua Stok',
+                            'available' => 'Stok Tersedia',
+                            'low' => 'Stok Rendah',
+                            'out' => 'Stok Habis',
+                        ],
+                    ],
+                ],
+            ];
+            include __DIR__ . '/../../partials/filter_toolbar.php';
+            ?>
 
-                <div class="month-input-wrapper" onclick="document.getElementById('bulan').showPicker()">
-                    <input type="month" id="bulan" name="bulan" value="<?= htmlspecialchars($_GET['bulan'] ?? '') ?>"
-                        onchange="this.form.submit()" class="tanggal-bar">
-                </div>
-            </form>
+            <p id="search-status" data-search-status role="status" aria-live="polite">
+                <?= htmlspecialchars($searchStatusMessage, ENT_QUOTES, 'UTF-8') ?>
+            </p>
 
-            <table>
+            <h2 class="table-heading">Data Stok Barang</h2>
+
+            <table class="operation-table-wide">
                 <thead id="tabel-barang">
                     <tr>
                         <th style="text-align: center;">No</th>
@@ -81,7 +269,7 @@ require '../../config/update_modal.php';
                 </thead>
                 <tbody id="tabel-data">
                     <?php
-                    $no = 1;
+                    $no = (($searchPage['page'] - 1) * $searchPage['page_size']) + 1;
                     if (mysqli_num_rows($result) === 0): ?>
                         <tr>
                             <td colspan="11" style="text-align:center;">
@@ -90,175 +278,164 @@ require '../../config/update_modal.php';
                         </tr>
                     <?php else: ?>
                         <?php while ($row = mysqli_fetch_assoc($result)): ?>
+                            <?php $modalId = 'modal-' . substr(hash('sha256', (string) $row['id_barang']), 0, 16); ?>
                             <tr>
                                 <td><?= $no++ ?></td>
-                                <td><?= $row['id_barang'] ?></td>
-
                                 <td>
-                                    <a href="#" class="link-nama" data-bs-toggle="modal"
-                                        data-bs-target="#modal<?= $row['id_barang'] ?>">
-                                        <?= $row['nama_barang'] ?>
-                                    </a>
+                                    <button type="button" class="link-nama link-barang-id" data-bs-toggle="modal"
+                                        data-bs-target="#<?= $modalId ?>"
+                                        aria-label="Lihat detail stok <?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?>
+                                    </button>
                                 </td>
 
-                                <td><?= $row['kategori'] ?></td>
-                                <td><?= $row['stok_awal'] ?></td>
-                                <td><?= $row['barang_masuk'] ?></td>
-                                <td><?= $row['barang_keluar'] ?></td>
-                                <td><?= $row['barang_migrasi'] ?></td>
-                                <td><?= $row['barang_eror'] ?></td>
-                                <td><?= $row['stok_akhir'] ?></td>
-                                <td><?= $row['satuan'] ?></td>
+                                <td><?= htmlspecialchars($row['nama_barang'], ENT_QUOTES, 'UTF-8') ?></td>
+
+                                <td><?= htmlspecialchars($row['kategori'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= (int) $row['stok_awal'] ?></td>
+                                <td><?= (int) $row['barang_masuk'] ?></td>
+                                <td><?= (int) $row['barang_keluar'] ?></td>
+                                <td><?= (int) $row['barang_migrasi'] ?></td>
+                                <td><?= (int) $row['barang_eror'] ?></td>
+                                <td><?= (int) $row['stok_akhir'] ?></td>
+                                <td><?= htmlspecialchars($row['satuan'], ENT_QUOTES, 'UTF-8') ?></td>
                             </tr>
 
-                            <div class="modal fade modal-estetik" id="modal<?= $row['id_barang'] ?>">
+                            <div class="modal fade modal-estetik" id="<?= $modalId ?>" tabindex="-1" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content">
-
-                                        <div class="modal-header header-gradient border-bottom-0 position-relative">
-                                            <button type="button"
-                                                class="btn-close btn-close-white position-absolute top-0 end-0 m-3 shadow-none"
-                                                data-bs-dismiss="modal"></button>
-
-                                            <div class="w-100 pe-5">
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <span class="badge info-badge text-white px-3 py-2 rounded-pill fw-medium"
-                                                        style="font-size: 0.75rem; letter-spacing: 0.5px;">
-                                                        ID: <?= $row['id_barang'] ?>
-                                                    </span>
-                                                    <span
-                                                        class="badge bg-white text-success px-3 py-2 rounded-pill fw-bold shadow-sm">
-                                                        <?= $row['kategori'] ?>
-                                                    </span>
+                                        <div class="modal-header v2-header">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <span class="v2-header-icon"><i class="fas fa-box"></i></span>
+                                                <div>
+                                                    <h4 class="modal-title v2-title mb-0" title="<?= htmlspecialchars($row['nama_barang'], ENT_QUOTES, 'UTF-8') ?>">
+                                                        <?= htmlspecialchars($row['nama_barang'], ENT_QUOTES, 'UTF-8') ?>
+                                                    </h4>
+                                                    <div class="text-white-50" style="font-size: 12px;">ID: <?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?></div>
                                                 </div>
-                                                <h4 class="modal-title fw-bold mb-0 mt-2 text-truncate"
-                                                    title="<?= $row['nama_barang'] ?>">
-                                                    <i class="fas fa-box-open me-2 opacity-75"></i><?= $row['nama_barang'] ?>
-                                                </h4>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="v2-cat-pill">
+                                                    <i class="fas fa-tag me-1"></i><?= htmlspecialchars($row['kategori'], ENT_QUOTES, 'UTF-8') ?>
+                                                </span>
+                                                <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
                                             </div>
                                         </div>
 
-                                        <div class="modal-body p-4">
-                                            <div class="input-wrapper input-dark p-2 mb-3 position-relative rounded-3">
-                                                <div class="form-floating">
-                                                    <input type="text"
-                                                        class="form-control bg-transparent border-0 shadow-none fw-bold px-2"
-                                                        id="nama_barang_<?= $row['id_barang'] ?>"
-                                                        value="<?= $row['nama_barang'] ?>" readonly placeholder="Nama Barang">
-                                                    <label class="px-2">Nama Barang</label>
+                                        <div class="modal-body">
+                                            <?php
+                                            $fotoBarang = !empty($row['foto']) ? basename((string) $row['foto']) : '';
+                                            $fotoUrl = ($fotoBarang !== '' && is_file(__DIR__ . '/uploads/' . $fotoBarang))
+                                                ? 'uploads/' . rawurlencode($fotoBarang)
+                                                : '';
+                                            $fileInputId = 'foto_input_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', (string) $row['id_barang']);
+                                            ?>
+                                            <div class="v2-top-grid">
+                                                <div>
+                                                    <div class="v2-photo-box">
+                                                        <?php if ($fotoUrl !== ''): ?>
+                                                            <img src="<?= htmlspecialchars($fotoUrl, ENT_QUOTES, 'UTF-8') ?>"
+                                                                alt="Foto <?= htmlspecialchars($row['nama_barang'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                                                        <?php else: ?>
+                                                            <div class="text-muted small text-center px-2">
+                                                                <i class="fas fa-image fa-2x mb-1 d-block opacity-50"></i>Belum ada foto
+                                                            </div>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                    <?php if (app_user_can($conn, 'inventory', 'update')): ?>
+                                                        <form action="manage_stok.php" method="POST" enctype="multipart/form-data" class="d-flex gap-2"
+                                                            onsubmit="const f=this.querySelector('input[type=file]'); if(!f.files.length){ f.click(); return false; }">
+                                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                                            <input type="hidden" name="action_upload_foto" value="1">
+                                                            <input type="hidden" name="id_barang_foto" value="<?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?>">
+                                                            <input type="file" id="<?= $fileInputId ?>" name="foto" accept="image/*" class="d-none"
+                                                                onchange="if(this.files[0]){ const box=this.closest('.v2-top-grid').querySelector('.v2-photo-box'); const r=new FileReader(); r.onload=e=>{ box.innerHTML='<img src=\''+e.target.result+'\' alt=\'Preview\'>'; }; r.readAsDataURL(this.files[0]); this.nextElementSibling.innerHTML='<i class=\'fas fa-check me-1\'></i> Siap'; }">
+                                                            <label for="<?= $fileInputId ?>" class="btn btn-outline-secondary flex-fill mb-0 text-nowrap py-2" style="font-size: 13px; cursor: pointer; position: relative; z-index: 2;">
+                                                                <i class="fas fa-image me-1"></i> Ganti Foto
+                                                            </label>
+                                                            <button type="submit" class="btn text-white flex-fill fw-semibold text-nowrap py-2" style="background: #059669; font-size: 13px; position: relative; z-index: 2;">
+                                                                <i class="fas fa-upload me-1"></i> Simpan
+                                                            </button>
+                                                        </form>
+                                                    <?php endif; ?>
                                                 </div>
-                                                <button type="button"
-                                                    class="btn btn-sm text-success btn-edit position-absolute top-50 end-0 translate-middle-y me-2"
-                                                    onclick="editData('<?= $row['id_barang'] ?>', 'nama_barang', '<?= htmlspecialchars($row['nama_barang'], ENT_QUOTES) ?>')">
-                                                    <i class="fas fa-pen fa-sm"></i>
-                                                </button>
-                                            </div>
 
-                                            <div class="input-wrapper input-dark p-2 mb-4 position-relative rounded-3">
-                                                <div class="form-floating">
-                                                    <input type="text"
-                                                        class="form-control bg-transparent border-0 shadow-none fw-bold px-2"
-                                                        id="satuan_<?= $row['id_barang'] ?>" value="<?= $row['satuan'] ?>"
-                                                        readonly placeholder="Satuan">
-                                                    <label class="px-2">Satuan</label>
-                                                </div>
-                                                <button type="button"
-                                                    class="btn btn-sm text-success btn-edit position-absolute top-50 end-0 translate-middle-y me-2"
-                                                    onclick="editData('<?= $row['id_barang'] ?>', 'satuan', '<?= htmlspecialchars($row['satuan'], ENT_QUOTES) ?>')">
-                                                    <i class="fas fa-pen fa-sm"></i>
-                                                </button>
-                                            </div>
+                                                <div>
+                                                    <div class="v2-section-title">Informasi Barang</div>
+                                                    <div class="v2-field-label">Nama Barang</div>
+                                                    <div class="v2-field-box">
+                                                        <input type="text" id="nama_barang_<?= $row['id_barang'] ?>" value="<?= htmlspecialchars($row['nama_barang'], ENT_QUOTES, 'UTF-8') ?>" readonly>
+                                                        <button type="button" class="btn btn-sm text-success p-1"
+                                                            onclick="editData('<?= $row['id_barang'] ?>', 'nama_barang', '<?= htmlspecialchars($row['nama_barang'], ENT_QUOTES) ?>')">
+                                                            <i class="fas fa-pen fa-xs"></i>
+                                                        </button>
+                                                    </div>
 
-                                            <div class="border rounded-4 p-3 shadow-sm stok-wrapper">
-                                                <div class="d-flex align-items-center mb-3 px-1">
-                                                    <div class="bg-success rounded-circle p-1 me-2"
-                                                        style="width: 8px; height: 8px;"></div>
-                                                    <h6 class="fw-bold mb-0 title-stok" style="font-size: 0.95rem;">Laporan Stok
-                                                    </h6>
-                                                </div>
-
-                                                <div class="row g-2 text-center">
-                                                    <div class="col-4">
-                                                        <div class="card-stok p-2 rounded-3 stok-dark">
-                                                            <span class="d-block mb-1 lbl-stok"
-                                                                style="font-size: 0.7rem; text-transform: uppercase;">Awal</span>
-                                                            <span
-                                                                class="fw-bolder fs-6 val-stok"><?= $row['stok_awal'] ?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-4">
-                                                        <div
-                                                            class="card-stok p-2 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25">
-                                                            <span class="d-block text-success mb-1"
-                                                                style="font-size: 0.7rem; text-transform: uppercase;">Masuk</span>
-                                                            <span
-                                                                class="fw-bolder text-success fs-6">+<?= $row['barang_masuk'] ?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-4">
-                                                        <div
-                                                            class="card-stok p-2 rounded-3 bg-info bg-opacity-10 border border-info border-opacity-25">
-                                                            <span class="d-block text-info mb-1"
-                                                                style="font-size: 0.7rem; text-transform: uppercase;">Migrasi</span>
-                                                            <span
-                                                                class="fw-bolder text-info fs-6"><?= $row['barang_migrasi'] ?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-4">
-                                                        <div
-                                                            class="card-stok p-2 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25">
-                                                            <span class="d-block text-warning mb-1"
-                                                                style="font-size: 0.7rem; text-transform: uppercase;">Keluar</span>
-                                                            <span
-                                                                class="fw-bolder text-warning fs-6">-<?= $row['barang_keluar'] ?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-4">
-                                                        <div
-                                                            class="card-stok p-2 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-25">
-                                                            <span class="d-block text-danger mb-1"
-                                                                style="font-size: 0.7rem; text-transform: uppercase;">Error</span>
-                                                            <span
-                                                                class="fw-bolder text-danger fs-6"><?= $row['barang_eror'] ?></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-4">
-                                                        <div
-                                                            class="card-stok p-2 rounded-3 bg-success bg-opacity-25 border border-success">
-                                                            <span class="d-block text-success fw-bold mb-1"
-                                                                style="font-size: 0.7rem; text-transform: uppercase;">Akhir</span>
-                                                            <span
-                                                                class="fw-black text-success fs-5"><?= $row['stok_akhir'] ?></span>
-                                                        </div>
+                                                    <div class="v2-field-label">Satuan</div>
+                                                    <div class="v2-field-box mb-0">
+                                                        <input type="text" id="satuan_<?= $row['id_barang'] ?>" value="<?= htmlspecialchars($row['satuan'], ENT_QUOTES, 'UTF-8') ?>" readonly>
+                                                        <button type="button" class="btn btn-sm text-success p-1"
+                                                            onclick="editData('<?= $row['id_barang'] ?>', 'satuan', '<?= htmlspecialchars($row['satuan'], ENT_QUOTES) ?>')">
+                                                            <i class="fas fa-pen fa-xs"></i>
+                                                        </button>
                                                     </div>
                                                 </div>
                                             </div>
 
-                                            <div
-                                                class="mt-4 d-flex justify-content-between align-items-center p-3 rounded-4 danger-dark">
-                                                <div class="me-3">
-                                                    <span class="d-block fw-bold text-danger" style="font-size: 14px;">
-                                                        <i class="fas fa-exclamation-triangle me-1"></i> Zona Bahaya
-                                                    </span>
-                                                    <span class="desc-danger"
-                                                        style="font-size: 11px; line-height: 1.2; display: block; margin-top: 2px;">
-                                                        Hapus barang ini beserta seluruh riwayat stoknya.
-                                                    </span>
+                                            <div class="v2-section-title"><i class="fas fa-layer-group text-success me-2"></i>Laporan Stok</div>
+                                            <div class="v2-stock-grid">
+                                                <div class="v2-stat-card v2-stat-slate">
+                                                    <i class="fas fa-cube fa-sm"></i>
+                                                    <div class="v2-stat-lbl">Awal</div>
+                                                    <div class="v2-stat-val"><?= (int) $row['stok_awal'] ?></div>
                                                 </div>
-
-                                                <form action="manage_stok.php" method="POST"
-                                                    id="form-hapus-<?= $row['id_barang'] ?>">
-                                                    <input type="hidden" name="action_delete" value="1">
-                                                    <input type="hidden" name="id_barang_hapus"
-                                                        value="<?= $row['id_barang'] ?>">
-                                                    <button type="button"
-                                                        onclick="konfirmasiHapus('<?= $row['id_barang'] ?>', '<?= htmlspecialchars($row['nama_barang'], ENT_QUOTES) ?>')"
-                                                        class="btn btn-sm text-white rounded-3 px-3 fw-bold shadow-sm"
-                                                        style="background-color: #e11d48; border: none;">
-                                                        Hapus
-                                                    </button>
-                                                </form>
+                                                <div class="v2-stat-card v2-stat-emerald">
+                                                    <i class="fas fa-arrow-down fa-sm"></i>
+                                                    <div class="v2-stat-lbl">Masuk</div>
+                                                    <div class="v2-stat-val">+<?= (int) $row['barang_masuk'] ?></div>
+                                                </div>
+                                                <div class="v2-stat-card v2-stat-blue">
+                                                    <i class="fas fa-exchange-alt fa-sm"></i>
+                                                    <div class="v2-stat-lbl">Migrasi</div>
+                                                    <div class="v2-stat-val"><?= (int) $row['barang_migrasi'] ?></div>
+                                                </div>
+                                                <div class="v2-stat-card v2-stat-amber">
+                                                    <i class="fas fa-arrow-up fa-sm"></i>
+                                                    <div class="v2-stat-lbl">Keluar</div>
+                                                    <div class="v2-stat-val">-<?= (int) $row['barang_keluar'] ?></div>
+                                                </div>
+                                                <div class="v2-stat-card v2-stat-rose">
+                                                    <i class="fas fa-exclamation-circle fa-sm"></i>
+                                                    <div class="v2-stat-lbl">Error</div>
+                                                    <div class="v2-stat-val"><?= (int) $row['barang_eror'] ?></div>
+                                                </div>
+                                                <div class="v2-stat-card v2-stat-akhir">
+                                                    <i class="fas fa-boxes fa-sm"></i>
+                                                    <div class="v2-stat-lbl text-white-50">Akhir</div>
+                                                    <div class="v2-stat-val"><?= (int) $row['stok_akhir'] ?></div>
+                                                </div>
                                             </div>
+
+                                            <?php if (app_user_can($conn, 'inventory', 'delete')): ?>
+                                                <div class="v2-danger-zone">
+                                                    <div>
+                                                        <div class="fw-bold text-danger" style="font-size: 13.5px;">
+                                                            <i class="fas fa-exclamation-triangle me-1"></i> Zona Bahaya
+                                                        </div>
+                                                        <div class="text-muted" style="font-size: 12px;">Pindahkan barang dan seluruh riwayat stoknya ke Trash.</div>
+                                                    </div>
+                                                    <form action="manage_stok.php" method="POST" id="form-hapus-<?= $row['id_barang'] ?>">
+                                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                                        <input type="hidden" name="action_delete" value="1">
+                                                        <input type="hidden" name="id_barang_hapus" value="<?= $row['id_barang'] ?>">
+                                                        <button type="button"
+                                                            onclick="konfirmasiHapus('<?= $row['id_barang'] ?>', '<?= htmlspecialchars($row['nama_barang'], ENT_QUOTES) ?>')"
+                                                            class="btn btn-sm btn-outline-danger fw-semibold px-3">
+                                                            Hapus
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
                                 </div>
@@ -273,16 +450,24 @@ require '../../config/update_modal.php';
                     <button type="button" class="pdf">
                         <i class="fas fa-file-pdf"></i> Export to PDF
                     </button>
+                    <?php $importModuleKey = 'barang'; include __DIR__ . '/../../partials/excel_import_widget.php'; ?>
                 </div>
-                <div class="pagination" id="pagination-barang"></div>
+                <div class="pagination" id="pagination-barang">
+                    <?= app_search_pagination_html($searchPage['page'], $searchPage['total_pages']) ?>
+                </div>
             </div>
         </section>
 
         <section class="barang">
-            <div class="tambah-stok">
-                <h2 class="input-title">Input Stok Baru</h2>
-                <h4 class="sub-input-title">Ini Adalah Menu Untuk Tambah Stok Baru</h4>
+            <div class="tambah-stok card operation-form-card form-split">
+                <aside class="form-split__aside">
+                    <span class="form-split__icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+                    <h2 class="form-split__title">Input Stok Baru</h2>
+                    <p class="form-split__lede">Menu untuk menambah stok barang baru.</p>
+                </aside>
+                <div class="form-split__main">
                 <form class="form-tambah-stok" method="POST" action="manage_stok.php" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                     <div class="form-row">
                         <div class="form-group">
                             <label for="id_barang">ID Barang</label>
@@ -396,17 +581,21 @@ require '../../config/update_modal.php';
                                 <input type="file" id="foto" name="foto" accept="image/*" required hidden>
                             </div>
                         </div>
-                        <button type="button" id="btn-form" class="cancel-btn"
-                            data-redirect="manage_stok.php">Batal</button>
-                        <button type="button" id="btn-form" class="save-btn"
-                            data-redirect="manage_stok.php">Simpan</button>
+                        <div class="form-actions">
+                            <button type="button" id="btn-form" class="cancel-btn"
+                                data-action="reset">Batal</button>
+                            <button type="submit" id="btn-form" class="save-btn"
+                                data-redirect="manage_stok.php">Simpan</button>
+                        </div>
                     </div>
                 </form>
+                </div>
             </div>
         </section>
     </div>
 
     <form id="form-update" action="manage_stok.php" method="POST" style="display:none;">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="action_update" value="1">
         <input type="hidden" name="update_id" id="update_id">
         <input type="hidden" name="update_field" id="update_field">
@@ -419,15 +608,15 @@ require '../../config/update_modal.php';
         </div>
     </footer>
 
-    <script src="../../assets/js/Button/button_cancel.js"></script>
-    <script src="../../assets/js/Button/button_save.js"></script>
+    <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
+    <script src="../../assets/js/Button/button_save.js?v=2"></script>
     <script src="../../assets/js/Opsional/foto_option.js"></script>
-    <script src="../../assets/js/Opsional/pagination.js"></script>
+    <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
     <script src="../../assets/js/Opsional/modal.js"></script>
-    <script src="../../assets/js/Generate/generate_IDbarang.js"></script>
-    <script src="../../assets/js/Eksport/eksport_manage.js"></script>
+    <script src="../../assets/js/Generate/generate_IDbarang.js?v=2"></script>
+    <script src="../../assets/js/Eksport/eksport_manage.js?v=2"></script>
     <script src="../../assets/js/global_theme.js"></script>
-    <script src="../../assets/js/Setting/change_theme.js"></script>
+    <script src="../../assets/js/Setting/change_theme.js?v=2"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -436,18 +625,6 @@ require '../../config/update_modal.php';
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            setupTablePagination("tabel-barang", "pagination-barang", 10);
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const select = new TomSelect("#kategori", {});
-            const wrapper = document.querySelector('.ts-wrapper');
-            const icon = document.createElement('i');
-            icon.className = 'fas fa-tags icon';
-            wrapper.insertAdjacentElement('afterbegin', icon);
-        });
-
         new TomSelect("#kategori", {
             create: false,
             sortField: {
@@ -486,7 +663,7 @@ require '../../config/update_modal.php';
         function konfirmasiHapus(id, nama) {
             Swal.fire({
                 title: 'Yakin mau hapus?',
-                html: `Data <b>${nama}</b> beserta riwayat stoknya akan terhapus permanen!`,
+                html: `Data <b>${nama}</b> beserta riwayat stoknya akan dipindahkan ke Trash dan dapat dipulihkan.`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#e11d48',
@@ -527,7 +704,7 @@ require '../../config/update_modal.php';
                 background: '#ffffff', // Paksa background modal putih
                 color: '#1e293b', // Paksa teks modal warna gelap
                 showCancelButton: true,
-                confirmButtonColor: '#689f38', // Hijau andalan Bantani
+                confirmButtonColor: '#065f46', // Hijau andalan Bantani
                 cancelButtonColor: '#94a3b8', // Abu-abu soft
                 confirmButtonText: 'Simpan',
                 cancelButtonText: 'Batal',
@@ -559,8 +736,8 @@ require '../../config/update_modal.php';
                         // Tambahin animasi transisi & efek glow hijau pas diklik (focus)
                         inputEl.style.transition = 'all 0.3s ease';
                         inputEl.addEventListener('focus', () => {
-                            inputEl.style.borderColor = '#689f38';
-                            inputEl.style.boxShadow = '0 0 0 0.25rem rgba(104, 159, 56, 0.25)';
+                            inputEl.style.borderColor = '#065f46';
+                            inputEl.style.boxShadow = '0 0 0 0.25rem rgba(6, 95, 70, 0.25)';
                             inputEl.style.outline = 'none';
                         });
                         inputEl.addEventListener('blur', () => {
@@ -584,43 +761,6 @@ require '../../config/update_modal.php';
             });
         }
 
-        // GLOBAL NOTIFIKASI SUKSES / GAGAL DARI URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const statusAction = urlParams.get('status');
-
-        if (statusAction === 'deleted') {
-            Swal.fire({
-                icon: 'success',
-                title: 'Terhapus!',
-                text: 'Data barang berhasil dihapus.',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        } else if (statusAction === 'error_delete') {
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal!',
-                text: 'Terjadi kesalahan saat menghapus data.',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        } else if (statusAction === 'updated') {
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: 'Data sukses diperbarui.',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        } else if (statusAction === 'error_update') {
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal!',
-                text: 'Terjadi kesalahan saat memperbarui data.',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        }
         // ================= HACK BIAR SWEETALERT BISA DIKETIK DI DALAM MODAL =================
         document.addEventListener('focusin', function(e) {
             if (e.target.closest('.swal2-container')) {
@@ -628,8 +768,6 @@ require '../../config/update_modal.php';
             }
         });
     </script>
-
-    <audio id="saveSound" src="assets/sound/save.mp3" preload="auto"></audio>
 
 </body>
 

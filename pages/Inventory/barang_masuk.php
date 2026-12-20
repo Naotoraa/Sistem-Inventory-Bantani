@@ -1,14 +1,17 @@
 <?php
+// Memuat pengaturan dan pemroses transaksi barang masuk yang sudah digunakan aplikasi.
 header("Cache-Control: no-cache, no-store, must-revalidate");
 header("Pragma: no-cache");
 header("Expires: 0");
 
 require_once '../../settings.php';
+require_once '../../config/search.php';
 include '../../config/logic/logic_masuk.php';
 $barangList = [];
 $satuanSet = [];
 $satuanList = [];
-$queryBarang = $conn->query("SELECT * FROM barang ORDER BY nama_barang ASC");
+// Menyediakan daftar barang untuk tabel dan pilihan pada formulir transaksi.
+$queryBarang = $conn->query("SELECT * FROM barang WHERE deleted_at IS NULL ORDER BY nama_barang ASC");
 
 if ($queryBarang) {
     while ($row = $queryBarang->fetch_assoc()) {
@@ -20,6 +23,19 @@ if ($queryBarang) {
         }
     }
 }
+$categoryOptions = [];
+$categoryResult = $conn->query("SELECT DISTINCT kategori FROM barang_masuk WHERE deleted_at IS NULL AND kategori IS NOT NULL AND TRIM(kategori) <> '' ORDER BY kategori");
+if ($categoryResult) {
+    while ($row = $categoryResult->fetch_assoc()) {
+        $categoryOptions[] = $row['kategori'];
+    }
+}
+$selectedCategory = app_search_text($_GET['kategori'] ?? '', 150);
+$searchKeyword = app_search_text($_GET['cari'] ?? '');
+$selectedMonth = app_search_text($_GET['bulan'] ?? '', 7);
+if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
+    $selectedMonth = '';
+}
 ?>
 
 
@@ -29,23 +45,25 @@ if ($queryBarang) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Barang Masuk - Item</title>
+    <title>Inventory Bantani - Barang Masuk</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
-    <link rel="stylesheet" href="../../assets/css/style.css">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css">
-    <link rel="stylesheet" href="../../assets/css/Menu/manajemen_barang.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/footer.css">
-    <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=11">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
+    <link rel="stylesheet" href="../../assets/css/Menu/manajemen_barang.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
+    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
+    <link rel="stylesheet" href="../../assets/css/Partials/footer.css?v=7">
+    <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/Operations/live-search.css?v=2">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/operations-ui.css?v=8">
 </head>
 
-<bscri class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen operations-page">
 
     <script src="../../assets/js/init_theme.js"></script>
 
@@ -57,24 +75,37 @@ if ($queryBarang) {
         <?php include __DIR__ . '/../../partials/sidebar.php'; ?>
     </div>
 
+    <!-- Area daftar mempertahankan filter GET, aksi baris, ekspor, dan pagination. -->
     <div class="content">
-        <section id="dashboard">
-            <h2 class="table-title">Barang Masuk</h2>
-            <h4 class="sub-title">Menu Untuk Mengatur Barang Masuk</h4>
-            <form method="get" class="search" action="barang_masuk.php">
-                <div class="search-container">
-                    <i class="fas fa-search"></i>
-                    <input type="text" class="search-bar" name="cari"
-                        value="<?= isset($_GET['cari']) ? htmlspecialchars($_GET['cari']) : '' ?>"
-                        placeholder="Cari barang...">
-                    <img src="../../assets/img/Bantani 1.png" alt="Logo Bantani">
-                </div>
+        <?php
+        $pageHeader = [
+            'trail' => ['Bantani Inventory', 'Inventory', 'Item', 'Barang Masuk'],
+            'title' => 'Barang Masuk',
+            'strong' => 'Catat',
+            'lede' => 'penerimaan barang baru ke gudang beserta rincian dan buktinya.',
+        ];
+        include __DIR__ . '/../../partials/page_header.php';
+        ?>
+        <section id="dashboard" class="card operation-card">
+            <?php
+            $tglDari = app_search_text($_GET['tgl_dari'] ?? '', 10);
+            $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
+            $filterConfig = [
+                'action' => 'barang_masuk.php',
+                'search_value' => $searchKeyword,
+                'date_range' => true,
+                'tgl_dari' => $tglDari,
+                'tgl_sampai' => $tglSampai,
+                'categories' => $categoryOptions,
+                'category_name' => 'kategori',
+                'category_value' => $selectedCategory,
+                'category_label' => 'Semua Kategori',
+            ];
+            include __DIR__ . '/../../partials/filter_toolbar.php';
+            ?>
 
-                <div class="month-input-wrapper" onclick="document.getElementById('bulan').showPicker()">
-                    <input type="month" id="bulan" name="bulan" value="<?= htmlspecialchars($_GET['bulan'] ?? '') ?>"
-                        onchange="this.form.submit()" class="tanggal-bar">
-                </div>
-            </form>
+            <!-- Tabel menampilkan transaksi dari basis data yang sudah ada. -->
+            <h2 class="table-heading">Data Barang Masuk</h2>
 
             <table id="myTable">
                 <thead id="tabel-barang">
@@ -91,66 +122,93 @@ if ($queryBarang) {
                 </thead>
                 <tbody id="tabel-data">
                     <?php
-                    // 1. Siapkan palet warna aesthetic
-                    $palet_warna = [
-                        ['bg' => '#fce8e8', 'text' => '#a72828'], // Merah muda
-                        ['bg' => '#e3f2fd', 'text' => '#1565c0'], // Biru pastel
-                        ['bg' => '#e8f5e9', 'text' => '#2e7d32'], // Hijau mint
-                        ['bg' => '#fff3e0', 'text' => '#ef6c00'], // Oranye soft
-                        ['bg' => '#f3e5f5', 'text' => '#6a1b9a'], // Ungu lilac
-                        ['bg' => '#fef9e7', 'text' => '#b9770e'], // Kuning aesthetic
-                        ['bg' => '#e0f7fa', 'text' => '#00838f']  // Cyan laut
-                    ];
+                    // Menggabungkan filter pencarian dan bulan dari parameter GET.
+                    $conditions = ["bm.deleted_at IS NULL", "b.deleted_at IS NULL"];
+                    $queryTypes = '';
+                    $queryValues = [];
 
-                    $cari = $_GET['cari'] ?? '';
-                    $bulan = $_GET['bulan'] ?? '';
-                    $conditions = [];
-
-                    if (!empty($cari)) {
-                        $cari = $conn->real_escape_string($cari);
-                        $conditions[] = "(bm.id_barang LIKE '%$cari%' 
-                     OR b.nama_barang LIKE '%$cari%' 
-                     OR b.kategori LIKE '%$cari%')";
+                    if ($searchKeyword !== '') {
+                        $conditions[] = "(LOWER(bm.id_barang) LIKE LOWER(?) OR LOWER(b.nama_barang) LIKE LOWER(?) OR LOWER(bm.kategori) LIKE LOWER(?))";
+                        $pattern = '%' . $searchKeyword . '%';
+                        $queryTypes .= 'sss';
+                        array_push($queryValues, $pattern, $pattern, $pattern);
                     }
 
-                    if (!empty($bulan)) {
-                        $conditions[] = "DATE_FORMAT(bm.tanggal_masuk, '%Y-%m') = '$bulan'";
+                    $dateRange = app_search_date_range($tglDari, $tglSampai);
+                    if ($dateRange !== null) {
+                        if ($dateRange[0] !== null) {
+                            $conditions[] = "bm.tanggal_masuk >= ?";
+                            $queryTypes .= 's';
+                            $queryValues[] = $dateRange[0];
+                        }
+                        if ($dateRange[1] !== null) {
+                            $conditions[] = "bm.tanggal_masuk < ?";
+                            $queryTypes .= 's';
+                            $queryValues[] = $dateRange[1];
+                        }
+                    } else {
+                        $monthRange = app_search_month_range($selectedMonth);
+                        if ($monthRange !== null) {
+                            $conditions[] = "bm.tanggal_masuk >= ? AND bm.tanggal_masuk < ?";
+                            $queryTypes .= 'ss';
+                            array_push($queryValues, $monthRange[0], $monthRange[1]);
+                        }
                     }
 
-                    $whereClause = '';
-                    if (!empty($conditions)) {
-                        $whereClause = 'WHERE ' . implode(' AND ', $conditions);
+                    if ($selectedCategory !== '') {
+                        $conditions[] = "bm.kategori = ?";
+                        $queryTypes .= 's';
+                        $queryValues[] = $selectedCategory;
                     }
 
-                    $sql = "SELECT bm.id, bm.id_barang, b.nama_barang, bm.kategori, bm.qty, b.satuan, bm.tanggal_masuk
-            FROM barang_masuk bm JOIN barang b ON bm.id_barang = b.id_barang $whereClause ORDER BY bm.id DESC";
-
-                    $result = $conn->query($sql);
+                    $baseSql = "SELECT bm.id, bm.id_barang, b.nama_barang, bm.kategori, bm.qty, b.satuan, bm.tanggal_masuk
+                        FROM barang_masuk bm JOIN barang b ON bm.id_barang = b.id_barang
+                        WHERE " . implode(' AND ', $conditions);
+                    $searchPage = app_search_paginate(
+                        $conn,
+                        $baseSql,
+                        'ORDER BY bm.id DESC',
+                        $queryTypes,
+                        $queryValues,
+                        app_search_page_number($_GET['page'] ?? 1)
+                    );
+                    $result = $searchPage['result'];
+                    $searchStatusMessage = app_search_result_message(
+                        $searchPage['total'],
+                        $searchKeyword !== '' || $selectedMonth !== '' || $selectedCategory !== ''
+                    );
 
                     if ($result && $result->num_rows > 0) {
-                        $no = 1;
+                        $no = (($searchPage['page'] - 1) * $searchPage['page_size']) + 1;
                         foreach ($result as $row):
-                            // 2. Tentukan warna konsisten berdasarkan nama barang
-                            $index_warna = abs(crc32($row['nama_barang'])) % count($palet_warna);
-                            $warna_terpilih = $palet_warna[$index_warna];
                     ?>
                             <tr>
                                 <td><?= $no++; ?></td>
-                                <td><?= htmlspecialchars($row['id_barang']) ?></td>
                                 <td>
-                                    <span class="badge-dinamis"
-                                        style="background-color: <?= $warna_terpilih['bg'] ?>; color: <?= $warna_terpilih['text'] ?>;">
-                                        <?= htmlspecialchars($row['nama_barang']) ?>
-                                    </span>
+                                    <button type="button" class="item-id-link" data-bs-toggle="modal"
+                                        data-bs-target="#tableStockInfoModal"
+                                        data-stock-id="<?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?>"
+                                        data-stock-name="<?= htmlspecialchars($row['nama_barang'], ENT_QUOTES, 'UTF-8') ?>"
+                                        data-stock-category="<?= htmlspecialchars($row['kategori'], ENT_QUOTES, 'UTF-8') ?>"
+                                        data-stock-unit="<?= htmlspecialchars($row['satuan'], ENT_QUOTES, 'UTF-8') ?>"
+                                        data-stock-type="Barang Masuk"
+                                        data-stock-amount="<?= htmlspecialchars($row['qty'] . ' ' . $row['satuan'], ENT_QUOTES, 'UTF-8') ?>"
+                                        data-stock-date="<?= htmlspecialchars(app_tanggal_ringkas($row['tanggal_masuk']), ENT_QUOTES, 'UTF-8') ?>"
+                                        aria-label="Lihat informasi stok <?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?>
+                                    </button>
                                 </td>
+                                <td><?= htmlspecialchars($row['nama_barang'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($row['kategori']) ?></td>
                                 <td><?= htmlspecialchars($row['qty']) ?></td>
                                 <td><?= htmlspecialchars($row['satuan']) ?></td>
                                 <td><?= htmlspecialchars($row['tanggal_masuk']) ?></td>
                                 <td>
+                                    <?php if (app_user_can($conn, 'inventory', 'delete')): ?>
                                     <button type="button" data-link="?hapus_data=<?= $row['id'] ?>" class="delete-btn">
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
+                                    <?php endif; ?>
                                     <button type="button" data-link="?update_row=<?= $row['id'] ?>#form_edit_insert"
                                         class="edit-btn">
                                         <i class="fas fa-edit"></i>
@@ -164,19 +222,31 @@ if ($queryBarang) {
                     ?>
                 </tbody>
             </table>
+            <p id="search-status" data-search-status role="status" aria-live="polite">
+                <?= htmlspecialchars($searchStatusMessage, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+            <!-- Tombol ekspor dan wadah pagination memakai skrip yang sudah ada. -->
             <div class="table-bottom-container">
                 <div class="under_table">
                     <button type="button" class="pdf">
                         <i class="fas fa-file-pdf"></i> Export to PDF
                     </button>
+                    <?php $importModuleKey = 'barang_masuk'; include __DIR__ . '/../../partials/excel_import_widget.php'; ?>
                 </div>
-                <div class="pagination" id="pagination-barang"></div>
+                <div class="pagination" id="pagination-barang">
+                    <?= app_search_pagination_html($searchPage['page'], $searchPage['total_pages']) ?>
+                </div>
             </div>
         </section>
 
-        <section class="form-container" id="form_edit_insert">
-            <h2 class="table-title" id="table-title-form">Form <?= isset($data_update) ? 'Update' : 'Input'; ?> Barang
+        <!-- Formulir tetap mengirim aksi insert atau update ke halaman yang sama. -->
+        <section class="form-container card operation-form-card form-split" id="form_edit_insert">
+            <aside class="form-split__aside">
+                <span class="form-split__icon"><i class="fas fa-download" aria-hidden="true"></i></span>
+                <h2 class="table-title form-split__title" id="table-title-form"><?= isset($data_update) ? 'Update' : 'Input'; ?> Barang
                 Masuk</h2>
+            </aside>
+            <div class="form-split__main">
             <form action="barang_masuk.php" method="POST">
                 <input type="hidden" name="action" value="<?= isset($data_update) ? 'update' : 'insert' ?>">
                 <input type="hidden" name="id" value="<?= isset($data_update) ? $data_update['id'] : '0' ?>">
@@ -185,7 +255,7 @@ if ($queryBarang) {
                     <label for="id_barang">ID Barang</label>
                     <i class="fas fa-barcode"></i>
                     <select name="id_barang" id="id_barang" class="form-select" required
-                        <?= isset($data_update) ? 'data-current-id="' . $data_update['id_barang'] . '"' : '' ?>>
+                        <?= isset($data_update) ? 'data-current-id="' . htmlspecialchars($data_update['id_barang'], ENT_QUOTES, 'UTF-8') . '" disabled' : '' ?>>
                         <option value="" disabled <?= !isset($data_update) ? 'selected' : '' ?>>-- Pilih ID Barang --
                         </option>
                         <?php foreach ($barangList as $barang): ?>
@@ -198,13 +268,16 @@ if ($queryBarang) {
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php if (isset($data_update)): ?>
+                        <input type="hidden" name="id_barang" value="<?= htmlspecialchars($data_update['id_barang'], ENT_QUOTES, 'UTF-8') ?>">
+                    <?php endif; ?>
                 </div>
 
                 <div class="form-group-card">
                     <label for="name">Nama Barang</label>
                     <i class="fas fa-box"></i>
                     <select name="name" id="name" required
-                        <?= isset($data_update) ? 'data-current-name="' . $data_update['nama_barang'] . '"' : '' ?>>
+                        <?= isset($data_update) ? 'data-current-name="' . htmlspecialchars($data_update['nama_barang'], ENT_QUOTES, 'UTF-8') . '" disabled' : '' ?>>
                         <option value="" disabled <?= !isset($data_update) ? 'selected' : '' ?>>-- Pilih Nama Barang --
                         </option>
                         <?php foreach ($barangList as $barang): ?>
@@ -216,6 +289,9 @@ if ($queryBarang) {
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php if (isset($data_update)): ?>
+                        <input type="hidden" name="name" value="<?= htmlspecialchars($data_update['nama_barang'], ENT_QUOTES, 'UTF-8') ?>">
+                    <?php endif; ?>
                 </div>
 
                 <div class="form-group-card">
@@ -258,9 +334,12 @@ if ($queryBarang) {
                     </button>
                 </div>
             </form>
+            </div>
         </section>
     </div>
 
+
+    <?php include __DIR__ . '/../../partials/stock_info_modal.php'; ?>
 
     <footer class="footer-container py-20 px-4 text-white">
         <div id="footer-placeholder">
@@ -268,24 +347,23 @@ if ($queryBarang) {
         </div>
     </footer>
 
-    <script src="../../assets/js/Button/button.js"></script>
-    <script src="../../assets/js/Button/button_cancel.js"></script>
-    <script src="../../assets/js/Button/button_delete.js"></script>
-    <script src="../../assets/js/Button/button_save.js"></script>
-    <script src="../../assets/js/Opsional/pagination.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/Inventory/table_stock_info_modal.js?v=2"></script>
+    <script src="../../assets/js/Button/button.js?v=3"></script>
+    <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
+    <script src="../../assets/js/Button/button_delete.js?v=2"></script>
+    <script src="../../assets/js/Button/button_save.js?v=2"></script>
+    <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
     <script src="../../assets/js/Opsional/tom_select.js"></script>
     <script src="../../assets/js/Generate/generate_Item.js"></script>
-    <script src="../../assets/js/Eksport/eksport_masuk.js"></script>
+    <script src="../../assets/js/Eksport/eksport_masuk.js?v=2"></script>
     <script src="../../assets/js/global_theme.js"></script>
-    <script src="../../assets/js/Setting/change_theme.js"></script>
+    <script src="../../assets/js/Setting/change_theme.js?v=2"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-
-    <audio id="deleteSound" src="../../assets/sound/delete.mp3" preload="auto"></audio>
-    <audio id="saveSound" src="../../assets/sound/save.mp3" preload="auto"></audio>
 
     </body>
 

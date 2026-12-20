@@ -1,74 +1,126 @@
 <?php
 
 require '../../config/conn.php';
-$cari  = $_GET['cari']  ?? '';
-$bulan = date('Y-m');
+require_once __DIR__ . '/../access_control.php';
+require_once __DIR__ . '/../search.php';
+app_require_permission($conn, 'inventory', 'view');
 
-$first_day = $bulan . '-01';
-$next_month_first = date('Y-m-d', strtotime($first_day . ' +1 month'));
-
-// Handling Logic Pencarian Barang
-$conditions = [];
-if (!empty($cari)) {
-    $cari = $conn->real_escape_string($cari);
-    $conditions[] = "(b.id_barang LIKE '%$cari%' 
-                      OR b.nama_barang LIKE '%$cari%' 
-                      OR b.kategori LIKE '%$cari%')";
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-$whereClause = !empty($conditions) ? "WHERE " . implode(' AND ', $conditions) : "";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    header('Content-Type: application/json; charset=UTF-8');
+    $token = $_POST['csrf_token'] ?? '';
+    if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Token keamanan tidak valid.']);
+        exit;
+    }
 
-// Query Utama diintegrasikan dengan $whereClause
-$query = "
-SELECT 
-  b.id_barang, b.nama_barang, b.kategori, b.satuan, b.foto,
+    if (!app_user_can($conn, 'inventory', 'update')) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Anda tidak memiliki izin mengubah data barang.']);
+        exit;
+    }
 
-  (
-    (COALESCE(prev_m.masuk_prev,0) - COALESCE(prev_k.keluar_prev,0) + COALESCE(prev_g.mig_prev,0) - COALESCE(prev_e.err_prev,0))
-    + COALESCE(cur_m.masuk,0)
-    - COALESCE(cur_k.keluar,0)
-    + COALESCE(cur_g.mig,0)
-    - COALESCE(cur_e.err,0)
-  ) AS stok_akhir
+    if (isset($_POST['action_info_update'])) {
+        $id = trim((string) ($_POST['id_barang'] ?? ''));
+        $field = trim((string) ($_POST['field'] ?? ''));
+        $value = trim((string) ($_POST['value'] ?? ''));
 
-FROM barang b
+        if (!in_array($field, ['nama_barang', 'satuan'], true) || $id === '' || $value === '') {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Data tidak valid.']);
+            exit;
+        }
 
--- AGGREGATE SEBELUM FIRST_DAY
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS masuk_prev FROM barang_masuk WHERE tanggal_masuk < '$first_day' GROUP BY id_barang
-) prev_m ON prev_m.id_barang = b.id_barang
+        $stmt = $conn->prepare("UPDATE barang SET {$field} = ? WHERE id_barang = ? AND deleted_at IS NULL");
+        $stmt->bind_param('ss', $value, $id);
+        $ok = $stmt->execute();
+        $stmt->close();
 
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS keluar_prev FROM barang_keluar WHERE tanggal_keluar < '$first_day' GROUP BY id_barang
-) prev_k ON prev_k.id_barang = b.id_barang
+        echo json_encode(['success' => $ok, 'field' => $field, 'value' => $value]);
+        exit;
+    }
 
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS mig_prev FROM barang_migrasi WHERE tanggal < '$first_day' GROUP BY id_barang
-) prev_g ON prev_g.id_barang = b.id_barang
+    if (isset($_POST['action_info_upload_foto'])) {
+        $idFoto = trim((string) ($_POST['id_barang_foto'] ?? ''));
+        if ($idFoto !== '' && isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo((string) $_FILES['foto']['name'], PATHINFO_EXTENSION));
+            $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'];
+            if (in_array($ext, $allowed, true)) {
+                $uploadDir = __DIR__ . '/../../pages/Inventory/uploads/';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0775, true);
+                }
+                $fileName = time() . '_' . preg_replace('/[^a-zA-Z0-9_.-]/', '_', basename((string) $_FILES['foto']['name']));
+                if (move_uploaded_file($_FILES['foto']['tmp_name'], $uploadDir . $fileName)) {
+                    $fotoPath = 'uploads/' . $fileName;
+                    $stmt = $conn->prepare("UPDATE barang SET foto = ? WHERE id_barang = ? AND deleted_at IS NULL");
+                    $stmt->bind_param('ss', $fotoPath, $idFoto);
+                    $stmt->execute();
+                    $stmt->close();
+                    echo json_encode(['success' => true, 'foto' => $fotoPath]);
+                    exit;
+                }
+            }
+        }
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Gagal mengunggah foto.']);
+        exit;
+    }
+}
 
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS err_prev FROM barang_eror WHERE tanggal < '$first_day' GROUP BY id_barang
-) prev_e ON prev_e.id_barang = b.id_barang
+$cari = app_search_text($_GET['cari'] ?? '');
+$requestedId = app_search_text($_GET['id_barang'] ?? '', 50);
+$currentPage = app_search_page_number($_GET['page'] ?? 1);
+// Penyaring periode sudah tidak ada di halaman ini, jadi stoknya dihitung
+// lintas seluruh waktu. Dengan batas terbuka, kolom stok akhir berisi posisi
+// sebenarnya hari ini, bukan posisi pada akhir bulan berjalan saja.
+$monthRange = ['1000-01-01', '9999-12-31'];
+$stockQuery = app_inventory_stock_query($monthRange);
+$baseSql = $stockQuery['sql'];
+$queryTypes = $stockQuery['types'];
+$queryValues = $stockQuery['values'];
 
--- AGGREGATE BULAN INI
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS masuk FROM barang_masuk WHERE tanggal_masuk >= '$first_day' AND tanggal_masuk < '$next_month_first' GROUP BY id_barang
-) cur_m ON cur_m.id_barang = b.id_barang
+if ($requestedId !== '') {
+    $baseSql .= ' AND b.id_barang = ?';
+    $queryTypes .= 's';
+    $queryValues[] = $requestedId;
+}
 
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS keluar FROM barang_keluar WHERE tanggal_keluar >= '$first_day' AND tanggal_keluar < '$next_month_first' GROUP BY id_barang
-) cur_k ON cur_k.id_barang = b.id_barang
+if ($cari !== '') {
+    $baseSql .= ' AND (LOWER(b.id_barang) LIKE LOWER(?) OR LOWER(b.nama_barang) LIKE LOWER(?) OR LOWER(b.kategori) LIKE LOWER(?))';
+    $searchPattern = '%' . $cari . '%';
+    $queryTypes .= 'sss';
+    array_push($queryValues, $searchPattern, $searchPattern, $searchPattern);
+}
 
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS mig FROM barang_migrasi WHERE tanggal >= '$first_day' AND tanggal < '$next_month_first' GROUP BY id_barang
-) cur_g ON cur_g.id_barang = b.id_barang
+$stockStatus = app_search_text($_GET['status'] ?? '', 20);
+if (!in_array($stockStatus, ['available', 'low', 'out'], true)) {
+    $stockStatus = '';
+}
 
-LEFT JOIN (
-  SELECT id_barang, SUM(qty) AS err FROM barang_eror WHERE tanggal >= '$first_day' AND tanggal < '$next_month_first' GROUP BY id_barang
-) cur_e ON cur_e.id_barang = b.id_barang
+$baseSql = 'SELECT stock_rows.* FROM (' . $baseSql . ') AS stock_rows';
+if ($stockStatus === 'available') {
+    $baseSql .= ' WHERE stock_rows.stok_akhir > ?';
+    $queryTypes .= 'i';
+    $queryValues[] = APP_LOW_STOCK_THRESHOLD;
+} elseif ($stockStatus === 'low') {
+    $baseSql .= ' WHERE stock_rows.stok_akhir > 0 AND stock_rows.stok_akhir <= ?';
+    $queryTypes .= 'i';
+    $queryValues[] = APP_LOW_STOCK_THRESHOLD;
+} elseif ($stockStatus === 'out') {
+    $baseSql .= ' WHERE stock_rows.stok_akhir <= 0';
+}
 
-$whereClause
-ORDER BY b.id_barang ASC
-";
-
-$result = mysqli_query($conn, $query);
+$searchPage = app_search_paginate($conn, $baseSql, 'ORDER BY stock_rows.id_barang ASC', $queryTypes, $queryValues, $currentPage, 40);
+$result = $searchPage['result'];
+$searchStatusMessage = app_search_result_message(
+    $searchPage['total'],
+    $cari !== '' || $stockStatus !== '' || $requestedId !== ''
+);

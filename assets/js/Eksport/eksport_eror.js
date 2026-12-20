@@ -1,19 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelector(".pdf").addEventListener("click", async function () {
-    const bulanInput = document.getElementById("bulan");
-    const bulanValue = bulanInput?.value;
-
-    // CEK BULAN
-    if (!bulanValue) {
-      Swal.fire({
-        icon: "warning",
-        title: "Periode belum dipilih",
-        text: "Silakan pilih bulan terlebih dahulu sebelum export.",
-        confirmButtonText: "OK",
-      });
-      bulanInput.focus();
-      return;
-    }
+    const periode = bantaniPeriodeLaporan();
 
     // CEK DATA VALID (baris dengan minimal 1 isi selain nomor urut)
     const dataRows = Array.from(document.querySelectorAll("table tbody tr"));
@@ -64,22 +51,7 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     // Periode
-    const [tahun, bulan] = bulanValue.split("-");
-    const namaBulan = [
-      "Januari",
-      "Februari",
-      "Maret",
-      "April",
-      "Mei",
-      "Juni",
-      "Juli",
-      "Agustus",
-      "September",
-      "Oktober",
-      "November",
-      "Desember",
-    ];
-    const bulanText = `${namaBulan[parseInt(bulan) - 1]} ${tahun}`;
+    const bulanText = periode.teks;
     doc.text(`Periode: ${bulanText}`, 40, 100);
 
     // Table

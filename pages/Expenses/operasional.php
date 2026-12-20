@@ -1,8 +1,16 @@
 <?php require_once '../../settings.php'; ?>
 <?php
 include '../../config/conn.php';
+require_once '../../config/search.php';
 include '../../config/logic/logic_operasional.php';
 require '../../config/clear_cache.php';
+$searchKeyword = app_search_text($_GET['cari'] ?? '');
+$selectedMonth = app_search_text($_GET['bulan'] ?? '', 7);
+if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
+    $selectedMonth = '';
+}
+$tglDari = app_search_text($_GET['tgl_dari'] ?? '', 10);
+$tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
 ?>
 
 <!DOCTYPE html>
@@ -11,23 +19,25 @@ require '../../config/clear_cache.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Operasional - Expenses</title>
+    <title>Inventory Bantani - Operasional</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
-    <link rel="stylesheet" href="../../assets/css/style.css">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css">
-    <link rel="stylesheet" href="../../assets/css/Menu/expenses.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css">
-    <link rel="stylesheet" href="../../assets/css/Partials/footer.css">
-    <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=11">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
+    <link rel="stylesheet" href="../../assets/css/Menu/expenses.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
+    <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
+    <link rel="stylesheet" href="../../assets/css/Partials/footer.css?v=7">
+    <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/Operations/live-search.css?v=2">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/operations-ui.css?v=8">
 </head>
 
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen operations-page">
 
     <script src="../../assets/js/init_theme.js"></script>
 
@@ -39,24 +49,32 @@ require '../../config/clear_cache.php';
         <?php include __DIR__ . '/../../partials/sidebar.php'; ?>
     </div>
     <div class="content">
-        <h2 class="table-title">Pencatatan Biaya Operasional</h2>
-        <h4 class="sub-title">Menu Untuk Manajemen Biaya Operasional</h4>
+        <?php
+        $pageHeader = [
+            'trail' => ['Bantani Inventory', 'Operations', 'Expenses', 'Operasional'],
+            'title' => 'Biaya Operasional',
+            'strong' => 'Catat',
+            'lede' => 'pengeluaran operasional harian beserta rincian dan buktinya.',
+        ];
+        include __DIR__ . '/../../partials/page_header.php';
+        ?>
 
-        <form method="get" class="search" action="operasional.php">
-            <div class="search-wrapper">
-                <div class="search-container">
-                    <i class="fas fa-search"></i>
-                    <input type="text" class="search-bar" name="cari"
-                        value="<?= htmlspecialchars($_GET['cari'] ?? '') ?>" placeholder="Cari nama...">
-                    <img src="../../assets/img/Bantani 1.png" alt="Logo Bantani">
-                </div>
+        <section class="card operation-card">
+            <?php
+            $filterConfig = [
+                'action' => 'operasional.php',
+                'search_value' => $searchKeyword,
+                'search_placeholder' => 'Cari nama...',
+                'period' => true,
+                'period_value' => $selectedMonth,
+                'date_range' => true,
+                'tgl_dari' => $tglDari,
+                'tgl_sampai' => $tglSampai,
+            ];
+            include __DIR__ . '/../../partials/filter_toolbar.php';
+            ?>
 
-                <div class="month-input-wrapper" onclick="document.getElementById('bulan').showPicker()">
-                    <input type="month" id="bulan" name="bulan" value="<?= htmlspecialchars($_GET['bulan'] ?? '') ?>"
-                        onchange="this.form.submit()" class="tanggal-bar">
-                </div>
-            </div>
-        </form>
+        <h2 class="table-heading">Data Biaya Operasional</h2>
 
         <table id="Table">
             <thead id="tabel-expenses">
@@ -75,36 +93,65 @@ require '../../config/clear_cache.php';
             </thead>
             <tbody id="tabel-data">
                 <?php
-                $cari = $_GET['cari'] ?? '';
-                $bulan = $_GET['bulan'] ?? '';
-                $conditions = [];
-                if (!empty($cari))
-                    $conditions[] = "nama LIKE '%$cari%'";
-                if (!empty($bulan))
-                    $conditions[] = "DATE_FORMAT(tanggal, '%Y-%m') = '$bulan'";
-                $whereClause = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
+                $conditions = ["deleted_at IS NULL"];
+                $queryTypes = '';
+                $queryValues = [];
+                if ($searchKeyword !== '') {
+                    $conditions[] = "(LOWER(sku) LIKE LOWER(?) OR LOWER(nama) LIKE LOWER(?) OR LOWER(keterangan) LIKE LOWER(?))";
+                    $pattern = '%' . $searchKeyword . '%';
+                    $queryTypes .= 'sss';
+                    array_push($queryValues, $pattern, $pattern, $pattern);
+                }
+                // Rentang tanggal eksplisit menang atas pilihan bulan.
+                $periodRange = app_search_period_range($selectedMonth, $tglDari, $tglSampai);
+                if ($periodRange !== null) {
+                    if ($periodRange[0] !== null) {
+                        $conditions[] = "tanggal >= ?";
+                        $queryTypes .= 's';
+                        $queryValues[] = $periodRange[0];
+                    }
+                    if ($periodRange[1] !== null) {
+                        $conditions[] = "tanggal < ?";
+                        $queryTypes .= 's';
+                        $queryValues[] = $periodRange[1];
+                    }
+                }
 
-                $sql = "SELECT * FROM operasional $whereClause ORDER BY tanggal DESC";
-                $result = $conn->query($sql);
-                $no = 1;
+                $baseSql = "SELECT * FROM operasional WHERE " . implode(' AND ', $conditions);
+                $searchPage = app_search_paginate(
+                    $conn,
+                    $baseSql,
+                    'ORDER BY tanggal DESC, sku DESC',
+                    $queryTypes,
+                    $queryValues,
+                    app_search_page_number($_GET['page'] ?? 1)
+                );
+                $result = $searchPage['result'];
+                $searchStatusMessage = app_search_result_message(
+                    $searchPage['total'],
+                    $searchKeyword !== '' || $periodRange !== null
+                );
+                $no = (($searchPage['page'] - 1) * $searchPage['page_size']) + 1;
                 if ($result->num_rows > 0) {
                     foreach ($result as $row) {
-                        echo "<tr>
-                            <td>$no</td>
-                            <td>{$row['sku']}</td>
-                            <td>{$row['tanggal']}</td>
-                            <td>{$row['nama']}</td>
-                            <td>{$row['qty']}</td>
-                            <td>{$row['satuan']}</td>
-                            <td>Rp " . number_format($row['harga'], 0, ',', '.') . "</td>
-                            <td>Rp " . number_format($row['jumlah'], 0, ',', '.') . "</td>
-                           <td>{$row['keterangan']}</td>
-
-                            <td>
-                                <button class='delete-btn' data-link='?hapus_data={$row['sku']}'><i class='fas fa-trash'></i></button>
-                                  <button class='edit-btn' data-link='?update_row={$row['sku']}#form_edit_insert'><i class='fas fa-edit'></i></button>
-                            </td>
-                        </tr>";
+                        $sku = htmlspecialchars($row['sku'], ENT_QUOTES, 'UTF-8');
+                        $deleteUrl = htmlspecialchars('?hapus_data=' . rawurlencode($row['sku']), ENT_QUOTES, 'UTF-8');
+                        $editUrl = htmlspecialchars('?update_row=' . rawurlencode($row['sku']) . '#form_edit_insert', ENT_QUOTES, 'UTF-8');
+                        $deleteAction = app_user_can($conn, 'expenses', 'delete')
+                            ? "<button type='button' class='delete-btn' data-link='{$deleteUrl}'><i class='fas fa-trash'></i></button>"
+                            : '';
+                        echo '<tr>
+                            <td>' . $no . '</td>
+                            <td>' . $sku . '</td>
+                            <td>' . htmlspecialchars($row['tanggal'], ENT_QUOTES, 'UTF-8') . '</td>
+                            <td>' . htmlspecialchars($row['nama'], ENT_QUOTES, 'UTF-8') . '</td>
+                            <td>' . (int) $row['qty'] . '</td>
+                            <td>' . htmlspecialchars($row['satuan'], ENT_QUOTES, 'UTF-8') . '</td>
+                            <td>Rp ' . number_format((float) $row['harga'], 0, ',', '.') . '</td>
+                            <td>Rp ' . number_format((float) $row['jumlah'], 0, ',', '.') . '</td>
+                            <td>' . htmlspecialchars($row['keterangan'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+                            <td>' . $deleteAction . '<button type="button" class="edit-btn" data-link="' . $editUrl . '"><i class="fas fa-edit"></i></button></td>
+                        </tr>';
                         $no++;
                     }
                 } else {
@@ -113,18 +160,29 @@ require '../../config/clear_cache.php';
                 ?>
             </tbody>
         </table>
+        <p id="search-status" data-search-status role="status" aria-live="polite">
+            <?= htmlspecialchars($searchStatusMessage, ENT_QUOTES, 'UTF-8') ?>
+        </p>
         <div class="table-bottom-container">
             <div class="under_table">
                 <button type="button" class="pdf">
                     <i class="fas fa-file-pdf"></i> Export to PDF
                 </button>
+                <?php $importModuleKey = 'operasional'; include __DIR__ . '/../../partials/excel_import_widget.php'; ?>
             </div>
-            <div class="pagination" id="pagination-barang"></div>
+            <div class="pagination" id="pagination-barang">
+                <?= app_search_pagination_html($searchPage['page'], $searchPage['total_pages']) ?>
+            </div>
         </div>
+        </section>
 
-        <section class="form-container" id="form_edit_insert">
-            <h2 class="table-title" id="table-title-form">
-                Form <?= isset($data_update) ? 'Update' : 'Input' ?> Biaya Operasional</h2>
+        <section class="form-container card operation-form-card form-split" id="form_edit_insert">
+            <aside class="form-split__aside">
+                <span class="form-split__icon"><i class="fas fa-receipt" aria-hidden="true"></i></span>
+                <h2 class="table-title form-split__title" id="table-title-form">
+                <?= isset($data_update) ? 'Update' : 'Input' ?> Biaya Operasional</h2>
+            </aside>
+            <div class="form-split__main">
             <?php
             if (!isset($data_update)) {
                 $sku = 'OP' . substr(time(), -4) . rand(10, 99);
@@ -140,12 +198,12 @@ require '../../config/clear_cache.php';
                         <i class="fas fa-cubes"></i>
                         <input type="text" name="sku" id="sku" required readonly
                             value="<?= isset($data_update) ? $data_update['sku'] : '' ?>"
-                            placeholder="Klik Generate setelah isi tanggal & nama " style="flex: 1;">
+                            placeholder="Terisi otomatis setelah tanggal & nama" style="flex: 1;">
 
                         <button type="button" id="generateSKUBtn" class="generateBtn"
                             style="padding: 8px 12px; border-radius: 6px; cursor: pointer;"
                             <?= isset($data_update) ? 'disabled' : '' ?>>
-                            Generate
+                            Generate Ulang
                         </button>
                     </div>
                 </div>
@@ -171,8 +229,8 @@ require '../../config/clear_cache.php';
 
                 <div class="form-group-card">
                     <label for="satuan">Satuan</label>
-                    <div class="input-wrapper" style="position: relative;">
-                        <select id="satuan" name="satuan" required style="padding-left: 42px;">
+                    <div class="input-wrapper unit-input-wrapper">
+                        <select id="satuan" name="satuan" required>
                             <option value="" disabled selected hidden>-- Pilih Satuan --</option>
                             <?php
                             $satuanList = [
@@ -238,11 +296,10 @@ require '../../config/clear_cache.php';
                 </div>
                 <div class="form-group-card">
                     <label for="keterangan">Keterangan</label>
-                    <div style="display: flex; align-items: start; gap: 10px;">
-                        <i class="fas fa-info-circle" style="margin-top: -27px;"></i>
+                    <div class="description-input-row">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i>
                         <textarea name="keterangan" id="keterangan" rows="3"
-                            placeholder="Masukkan keterangan tambahan jika perlu..."
-                            style="flex: 1; resize: vertical;"><?= $data_update['keterangan'] ?? '' ?></textarea>
+                            placeholder="Masukkan keterangan tambahan jika perlu..."><?= $data_update['keterangan'] ?? '' ?></textarea>
                     </div>
                 </div>
 
@@ -255,6 +312,7 @@ require '../../config/clear_cache.php';
                     </button>
                 </div>
             </form>
+            </div>
         </section>
     </div>
 
@@ -264,15 +322,15 @@ require '../../config/clear_cache.php';
         </div>
     </footer>
 
-    <script src="../../assets/js/Button/button.js"></script>
-    <script src="../../assets/js/Button/button_cancel.js"></script>
-    <script src="../../assets/js/Button/button_delete.js"></script>
-    <script src="../../assets/js/Button/button_save.js"></script>
-    <script src="../../assets/js/Opsional/pagination.js"></script>
-    <script src="../../assets/js/Eksport/eksport_operasional.js"></script>
-    <script src="../../assets/js/Generate/generate_SKUoperasional.js"></script>
+    <script src="../../assets/js/Button/button.js?v=3"></script>
+    <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
+    <script src="../../assets/js/Button/button_delete.js?v=2"></script>
+    <script src="../../assets/js/Button/button_save.js?v=2"></script>
+    <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
+    <script src="../../assets/js/Eksport/eksport_operasional.js?v=2"></script>
+    <script src="../../assets/js/Generate/generate_SKUoperasional.js?v=2"></script>
     <script src="../../assets/js/global_theme.js"></script>
-    <script src="../../assets/js/Setting/change_theme.js"></script>
+    <script src="../../assets/js/Setting/change_theme.js?v=2"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
@@ -301,9 +359,6 @@ require '../../config/clear_cache.php';
             }
         });
     </script>
-
-    <audio id="deleteSound" src="../../assets/sound/delete.mp3" preload="auto"></audio>
-    <audio id="saveSound" src="../../assets/sound/save.mp3" preload="auto"></audio>
 
 </body>
 

@@ -1,145 +1,135 @@
+/* Menata wadah pemindai kode QR dan kendali pemindaian pada berbagai layar. */
+* {
+  box-sizing: border-box;
+}
+
+html,
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f4f6f8;
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: flex-start;
+  justify-content: center;
   margin: 0;
+  padding: clamp(16px, 4vw, 36px);
+  background: #f5f7f4;
+  color: #202a23;
+  font-family:
+    Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
 }
 
 .scan-container {
-  max-width: 500px;
-  margin: 10px auto;
-  background: white;
-  padding: 15px;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid #e4e9e2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(30, 48, 34, 0.08);
   text-align: center;
 }
 
 .scan-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 10px;
-  color: #333;
+  margin: 0 0 16px;
+  color: #202a23;
+  font-size: clamp(1.05rem, 3vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-/* 🔥 SCANNER FULL */
-#scanner {
-  position: relative;
-  width: 100%;
-  height: 65vh; /* responsive */
-  border-radius: 12px;
+#scanner,
+#reader {
+  width: min(100%, 520px) !important;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 260px;
+  margin: 0 auto;
   overflow: hidden;
-  border: 3px solid #689f38;
+  border: 1px solid #dfe6dc;
+  border-radius: 12px;
+  background: #121712;
 }
 
-/* 🔥 VIDEO FULL TANPA HITAM */
-#scanner video {
-  width: 100%;
-  height: 100%;
+#scanner video,
+#reader video {
+  max-width: 100%;
+  border-radius: 10px;
   object-fit: cover;
 }
 
-/* canvas dari quagga */
-#scanner canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
+#scanner canvas,
+#reader canvas {
+  max-width: 100%;
 }
 
-/* overlay */
-.scan-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* 🎯 kotak scan */
-.scan-box {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 85%;
-  height: 140px;
-  transform: translate(-50%, -50%);
-  border: 2px solid #00ff88;
-  border-radius: 10px;
-}
-
-/* ✨ sudut scanner */
-.scan-box::before,
-.scan-box::after {
-  content: "";
-  position: absolute;
-  width: 25px;
-  height: 25px;
-  border: 3px solid #00ff88;
-}
-
-.scan-box::before {
-  top: -3px;
-  left: -3px;
-  border-right: none;
-  border-bottom: none;
-}
-
-.scan-box::after {
-  bottom: -3px;
-  right: -3px;
-  border-left: none;
-  border-top: none;
-}
-
-/* 🔴 garis scan */
-.scan-line {
-  position: absolute;
-  left: 7.5%;
-  width: 85%;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, #00ff88, transparent);
-  animation: scanline 2s linear infinite;
-}
-
-@keyframes scanline {
-  0% {
-    top: 30%;
-  }
-  50% {
-    top: 70%;
-  }
-  100% {
-    top: 30%;
-  }
+#reader__dashboard_section_csr button,
+#reader__dashboard_section_swaplink {
+  min-height: 40px;
+  margin: 8px 4px;
+  padding: 8px 12px;
+  border: 1px solid #dfe6dc;
+  border-radius: 9px;
+  background: #edf6f2;
+  color: #426d27;
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
 }
 
 #result {
-  margin-top: 10px;
-  font-weight: bold;
-  color: #444;
+  margin: 14px 0 0;
+  color: #465349;
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.btn-back {
-  background: #007bff; /* biru */
-  color: white;
-  border: none;
-  padding: 10px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  margin-right: 10px;
-  margin-top: 20px;
-}
-
-.btn-back:hover {
-  background: #0056b3;
-}
-
+.btn-back,
 .btn-refresh {
-  background: #ffc107; /* kuning */
-  color: black;
-  border: none;
+  min-height: 44px;
+  margin: 18px 4px 0;
   padding: 10px 16px;
-  border-radius: 6px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #065f46;
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
+.btn-back:hover,
 .btn-refresh:hover {
-  background: #e0a800;
+  background: #064e3b;
+  box-shadow: 0 4px 12px rgba(85, 139, 47, 0.16);
+}
+
+/* Menyusun ulang ukuran pemindai dan tombol pada layar ponsel. */
+@media (max-width: 480px) {
+  body {
+    padding: 12px;
+  }
+
+  .scan-container {
+    padding: 14px;
+  }
+
+  #scanner,
+  #reader {
+    min-height: 220px;
+  }
+
+  .btn-back,
+  .btn-refresh {
+    width: 100%;
+    margin: 8px 0 0;
+  }
 }

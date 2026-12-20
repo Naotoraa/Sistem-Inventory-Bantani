@@ -1,268 +1,569 @@
-input[type="password"]::-ms-reveal,
-input[type="password"]::-ms-clear {
-    display: none;
+/* Halaman masuk Bantani Inventory - konsep Center Crest.
+   Seluruh dekorasi digambar dengan gradient dan pseudo-element supaya tidak
+   ada berkas gambar tambahan yang perlu diunduh. */
+
+/* Sora dilayani dari berkas lokal, bukan CDN. Berkas ini font variabel,
+   jadi satu unduhan 25 KB sudah mencakup bobot 100-800. Daftar cadangan tetap
+   ada supaya halaman tidak pernah kehilangan teks. */
+@font-face {
+  font-family: "Sora";
+  src: url("../../fonts/sora-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
 }
 
-input[type="password"]::-webkit-textfield-decoration-container {
-    display: none;
-}
-
-input[type="password"]::-webkit-credentials-auto-fill-button {
-    display: none;
-}
-
-input[type="password"]::-moz-credentials-auto-fill-button {
-    display: none;
+:root {
+  --lg-emerald: #065f46;
+  --lg-emerald-deep: #064e3b;
+  --lg-emerald-dark: #043d2e;
+  --lg-gold: #d4a329;
+  --lg-gold-soft: #f4d675;
+  --lg-champagne: #f8e8b8;
+  --lg-sage: #eef3ec;
+  --lg-ink: #16271f;
+  --lg-muted: #5d6f65;
+  --lg-line: #e2e9e2;
+  --lg-radius: 26px;
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    font-size: "Poppin", sans-serif;
-    box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
-    width: 100%;
-    min-height: 100vh;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    letter-spacing: 1px;
-    background-image: url("../../img/bg.jpg");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    backdrop-filter: blur(5px);
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 40px 24px;
+  background-color: var(--lg-sage);
+  /* Lengkungan geometris hijau yang halus, murni gradient. */
+  background-image:
+    radial-gradient(
+      120% 90% at 8% -15%,
+      rgba(6, 95, 70, 0.07) 0 42%,
+      transparent 42.6%
+    ),
+    radial-gradient(
+      90% 70% at 102% 110%,
+      rgba(6, 95, 70, 0.08) 0 46%,
+      transparent 46.6%
+    ),
+    radial-gradient(
+      70% 55% at 98% 96%,
+      rgba(6, 95, 70, 0.06) 0 62%,
+      transparent 62.6%
+    ),
+    linear-gradient(160deg, #f4f8f2 0%, #e9f0e8 100%);
+  background-repeat: no-repeat;
+  color: var(--lg-ink);
+  font-family: "Sora", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial,
+    sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* ---------- Kartu ---------- */
+
+.Login_form_container {
+  position: relative;
+  display: grid;
+  width: min(880px, 100%);
+  grid-template-columns: 300px minmax(0, 1fr);
+  border-radius: var(--lg-radius);
+  background: #fff;
+  box-shadow: 0 20px 54px rgba(16, 44, 30, 0.13);
+}
+
+/* Kartu bayangan di belakang panel kiri, lengkap dengan sudut emas tipis. */
+.Login_form_container::before {
+  position: absolute;
+  z-index: 0;
+  top: 26px;
+  bottom: 26px;
+  left: -52px;
+  width: 220px;
+  border: 1.5px solid transparent;
+  border-right: 0;
+  border-left-color: var(--lg-gold);
+  border-top-color: var(--lg-gold);
+  border-bottom-color: var(--lg-gold);
+  border-radius: 20px 0 0 20px;
+  background: #fff;
+  box-shadow: -14px 16px 36px rgba(16, 44, 30, 0.08);
+  content: "";
+  background-clip: padding-box;
+}
+
+/* forgot_password.php dan reset_password.php memakai kartu yang sama tanpa
+   panel branding, jadi susunannya dikembalikan ke satu kolom yang sempit. */
+.Login_form_container:not(:has(.Login_brand)) {
+  width: min(430px, 100%);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.Login_form_container:not(:has(.Login_brand))::before,
+.Login_form_container:not(:has(.Login_brand)) .Login_form::after {
+  display: none;
+}
+
+.Login_form_container:not(:has(.Login_brand)) .Login_form {
+  padding: 40px 34px 32px;
+  text-align: center;
+}
+
+.Login_form_container:not(:has(.Login_brand)) .Logo {
+  width: 72px;
+  height: 72px;
+  margin: 10px auto 14px;
+}
+
+.Login_form_container:not(:has(.Login_brand)) .Login_form h2 {
+  font-size: 1.6rem;
+}
+
+.Login_form_container:not(:has(.Login_brand)) .Input_text,
+.Login_form_container:not(:has(.Login_brand)) .forgot-password-row {
+  text-align: left;
+}
+
+/* ---------- Panel branding ---------- */
+
+.Login_brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: -26px 0;
+  padding: 44px 28px;
+  border-radius: 22px;
+  background-color: var(--lg-emerald-deep);
+  /* Lengkung hijau muda di bagian bawah panel. */
+  background-image:
+    radial-gradient(
+      150% 100% at 125% 118%,
+      rgba(255, 255, 255, 0.16) 0 50%,
+      transparent 50.4%
+    ),
+    radial-gradient(
+      150% 100% at 125% 118%,
+      transparent 0 56%,
+      rgba(255, 255, 255, 0.2) 56% 57.2%,
+      transparent 57.4%
+    ),
+    radial-gradient(
+      150% 100% at 125% 118%,
+      transparent 0 66%,
+      rgba(255, 255, 255, 0.14) 66% 67%,
+      transparent 67.2%
+    ),
+    linear-gradient(155deg, var(--lg-emerald) 0%, var(--lg-emerald-dark) 100%);
+  box-shadow: 0 16px 38px rgba(4, 61, 46, 0.3);
+  color: #fff;
+  text-align: center;
 }
 
 .Logo {
-    display: block;
-    margin: 0 auto;
-    max-width: 65px;
-    height: auto;
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: 0 0 18px;
+  object-fit: contain;
 }
 
-.Login_form_container {
-    position: relative;
-    width: 400px;
-    height: 470px;
-    max-width: 400px;
-    max-height: 470px;
-    background: #F0FFFF;
-    border-radius: 50px 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    margin-top: 25px;
+.Brand_name {
+  display: block;
+  font-size: 1.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
 }
 
-.Login_form_container::before {
-    position: absolute;
-    width: 600px;
-    height: 600px;
-    content: '';
-    background-image: conic-gradient(transparent, transparent, transparent, #ee00ff);
-    animation: rotate_border 10s linear infinite;
-    animation-direction: normal;
+.Brand_sub {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 400;
+  letter-spacing: 0.44em;
+  /* Letter-spacing menambah ruang di kanan huruf terakhir; indent membuat
+     barisnya tetap terlihat di tengah. */
+  text-indent: 0.44em;
 }
 
-.Login_form_container::after {
-    position: absolute;
-    width: 600px;
-    height: 600px;
-    content: '';
-    background-image: conic-gradient(transparent, transparent, transparent, #00ccff);
-    animation-delay: -2s;
-    animation: rotate_border 10s linear infinite;
-    animation-direction: reverse;
+.Brand_dash {
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin: 22px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--lg-gold) 0%,
+    var(--lg-gold-soft) 100%
+  );
 }
 
-@keyframes rotate_border {
-    0% {
-        transform: rotate(0deg);
-    }
-
-    100% {
-        transform: rotate(360deg);
-    }
-}
+/* ---------- Panel formulir ---------- */
 
 .Login_form {
-    position: absolute;
-    content: '';
-    opacity: 5;
-    height: 600px;
-    background-color: #F0FFFF;
-    border-radius: 50px 5px;
-    inset: 5px;
-    padding: 50px 40px;
-    z-index: 12;
-    color: black;
+  position: relative;
+  z-index: 1;
+  padding: 52px 54px 42px;
 }
 
-
-h2 {
-    font-size: 18px;
-    font-weight: 600;
-    text-align: center;
-    color: black;
+/* Siku emas tipis di kanan atas kartu. */
+.Login_form::after {
+  position: absolute;
+  top: 34px;
+  right: 30px;
+  width: 120px;
+  height: 150px;
+  border: 1.5px solid var(--lg-gold);
+  border-bottom: 0;
+  border-left: 0;
+  border-radius: 0 18px 0 0;
+  content: "";
+  pointer-events: none;
 }
 
-h4 {
-    font-size: 14px;
-    text-align: center;
+.Login_form h2 {
+  margin: 0;
+  color: var(--lg-emerald);
+  font-size: 2.1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
+
+.Login_form h4 {
+  margin: 6px 0 26px;
+  color: var(--lg-muted);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.Login_form .form {
+  display: block;
+  margin: 0;
+}
+
+/* ---------- Isian ---------- */
 
 .Input_grup {
-    margin-top: 40px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: start;
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.Input_grup > .fa-user,
+.Input_grup > .fa-lock,
+.Input_grup > .fa-envelope {
+  position: absolute;
+  left: 20px;
+  z-index: 1;
+  color: var(--lg-emerald);
+  font-size: 0.98rem;
+  opacity: 0.75;
+  pointer-events: none;
 }
 
 .Input_text {
-    width: 300px;
-    height: 30px;
-    background: transparent;
-    border: none;
-    outline: none;
-    border-bottom: 1px solid #00ccff;
-    font-size: 16px;
-    padding-left: 10px;
-    padding-right: 30px;
-    color: black;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  padding: 10px 48px;
+  border: 1.5px solid var(--lg-line);
+  border-radius: 999px;
+  outline: none;
+  background: #fff;
+  color: var(--lg-ink);
+  font-family: inherit;
+  font-size: 0.97rem;
+  font-weight: 500;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.Input_text::placeholder {
+  color: #8a968c;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.Input_text:focus {
+  border-color: var(--lg-emerald);
+  box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.14);
 }
 
 .toggle-password {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    cursor: pointer;
-    color: #888;
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  color: var(--lg-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 150ms ease;
 }
 
-::placeholder {
-    font-size: 14px;
-    color: silver;
-    letter-spacing: 1px;
-    position: relative;
+.toggle-password:hover {
+  color: var(--lg-emerald);
 }
+
+.forgot-password-row {
+  margin-top: 12px;
+  text-align: right;
+}
+
+.forgot-password-row a {
+  color: var(--lg-emerald);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.forgot-password-row a:hover {
+  color: var(--lg-emerald-deep);
+}
+
+/* ---------- Tombol ---------- */
 
 .Button_grup {
-    margin-top: 35px;
-    text-align: center;
+  margin-top: 20px;
 }
 
 .Button_grup button {
-    padding: 10px 50px;
-    background: linear-gradient(to right, #00C9FF, #92FE9D);
-    border: none;
-    border-radius: 25px;
-    font-size: 16px;
-    color: white;
-    cursor: pointer;
-    transition: all 0.3s ease-in-out;
-    width: 250px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    140deg,
+    var(--lg-emerald) 0%,
+    var(--lg-emerald-deep) 100%
+  );
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .Button_grup button:hover {
-    transform: scale(1.1);
-    opacity: 0.95;
-    box-shadow: 0 4px 15px rgba(0, 201, 255, 0.6);
-    background: linear-gradient(to right, #92FE9D, #00C9FF);
+  background: var(--lg-emerald-deep);
+  box-shadow: 0 8px 20px rgba(6, 95, 70, 0.26);
 }
+
+.Button_grup button:focus-visible {
+  outline: 2px solid var(--lg-gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Kaki kartu ---------- */
 
 .Footer {
-    position: relative;
-    text-align: center;
-    padding: 20px 0;
-    background-color: #F0FFFF;
-}
-
-.Footer a {
-    color: blue;
-    text-decoration: underline;
+  margin-top: 16px;
+  background: transparent;
+  color: var(--lg-muted);
+  text-align: center;
 }
 
 .Footer p {
-    cursor: pointer;
-    font-size: 11px;
-    margin: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 400;
+  cursor: default;
+}
+
+.Footer a {
+  color: var(--lg-emerald) !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .glowIcon {
-    text-shadow: 0 0 10px #00ccff;
+  text-shadow: none;
 }
 
-@media screen and (max-width: 768px) {
-    .Login_form_container {
-        margin-top: 50px;
-    }
-}
-
-@keyframes gradientAnimation {
-    0% {
-        background-position: 0% 50%;
-    }
-
-    50% {
-        background-position: 100% 50%;
-    }
-
-    100% {
-        background-position: 0% 50%;
-    }
-}
+/* ---------- Pemberitahuan ---------- */
 
 .floating-alert {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 9999;
-    padding: 12px 20px;
-    border-radius: 8px;
-    color: white;
-    font-weight: 500;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    animation: fadeInOut 4s ease forwards;
-    font-size: 15px;
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 9999;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  box-shadow: 0 10px 26px rgba(16, 44, 30, 0.18);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transform: translateX(-50%);
+  animation: fadeInOut 4s ease forwards;
 }
 
 .error-alert {
-    background-color: #e74c3c;
+  background: #b94b45;
 }
 
 .success-alert {
-    background-color: #2ecc71;
+  background: var(--lg-emerald);
 }
 
 @keyframes fadeInOut {
-    0% {
-        opacity: 0;
-        transform: translate(-50%, -10px);
-    }
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  10%,
+  90% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
 
-    10% {
-        opacity: 1;
-        transform: translate(-50%, 0);
-    }
+/* ---------- Tablet ---------- */
 
-    90% {
-        opacity: 1;
-    }
+@media (max-width: 991.98px) {
+  .Login_form_container {
+    width: min(620px, 100%);
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -10px);
-    }
+  /* Kartu bayangan hanya masuk akal pada susunan dua kolom. */
+  .Login_form_container::before {
+    display: none;
+  }
+
+  .Login_brand {
+    margin: -22px 18px 0;
+    padding: 30px 26px 26px;
+  }
+
+  .Logo {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 12px;
+  }
+
+  .Brand_name {
+    font-size: 1.4rem;
+  }
+
+  .Brand_dash {
+    margin-top: 16px;
+  }
+
+  .Login_form {
+    padding: 34px 38px 32px;
+  }
+
+  /* Siku emas hanya bekerja pada susunan dua kolom; pada tumpukan ia
+     bertabrakan dengan judul. */
+  .Login_form::after {
+    display: none;
+  }
+}
+
+/* ---------- Ponsel ---------- */
+
+@media (max-width: 575.98px) {
+  body {
+    padding: 26px 16px;
+  }
+
+  .Login_brand {
+    margin: -18px 12px 0;
+    padding: 26px 20px 22px;
+  }
+
+  .Logo {
+    width: 72px;
+    height: 72px;
+  }
+
+  .Brand_name {
+    font-size: 1.24rem;
+    letter-spacing: 0.08em;
+  }
+
+  .Brand_sub {
+    font-size: 0.76rem;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+  }
+
+  .Login_form {
+    padding: 28px 22px 26px;
+  }
+
+  /* Siku emas terlalu padat di layar sempit. */
+  .Login_form::after {
+    display: none;
+  }
+
+  .Login_form h2 {
+    font-size: 1.72rem;
+  }
+
+  .Input_text {
+    height: 50px;
+    padding: 10px 44px;
+  }
+
+  .Input_grup > .fa-user,
+  .Input_grup > .fa-lock,
+  .Input_grup > .fa-envelope {
+    left: 17px;
+  }
+
+  .toggle-password {
+    right: 17px;
+  }
+
+  .Button_grup button {
+    min-height: 52px;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-alert {
+    animation: none;
+  }
+}
+
+/* Edge menaruh tombol mata bawaannya di dalam kolom sandi, sehingga berjejer
+   dengan tombol lihat-sandi milik aplikasi. Yang bawaan disembunyikan, tapi
+   hanya pada kolom yang memang sudah punya tombolnya sendiri. */
+.Input_grup:has(.toggle-password) .Input_text::-ms-reveal {
+  display: none;
 }

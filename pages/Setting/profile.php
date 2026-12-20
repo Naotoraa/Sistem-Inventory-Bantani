@@ -1,8 +1,9 @@
 <?php
 session_start();
 require '../../config/conn.php';
+require_once '../../config/access_control.php';
+app_require_permission($conn, 'settings', 'update');
 
-// Pastikan ngambil ID dari session yang benar
 $user_id = $_SESSION['user_id'] ?? $_SESSION['id'] ?? null;
 
 if (!$user_id) {
@@ -11,21 +12,21 @@ if (!$user_id) {
 }
 
 if (isset($_POST['update_profile'])) {
+    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+        http_response_code(400);
+        exit('Token keamanan tidak valid.');
+    }
 
     $id   = intval($user_id);
     $nama = trim($_POST['nama']);
     $email = trim($_POST['email']);
     $telp = trim($_POST['telp']);
 
-    // ==========================================
-    // UPDATE: Tabel 'akun' diganti jadi 'users' + Keamanan Prepared Statement
-    // ==========================================
     $stmt = $conn->prepare("UPDATE users SET nama=?, email=?, telp=? WHERE id=?");
     $stmt->bind_param("sssi", $nama, $email, $telp, $id);
     $stmt->execute();
     $stmt->close();
 
-    // Langsung update session nama biar navbar langsung berubah tanpa perlu relogin
     $_SESSION['nama'] = $nama;
 
     /* CEK JIKA ADA FILE FOTO */
@@ -47,15 +48,11 @@ if (isset($_POST['update_profile'])) {
             }
 
             if (move_uploaded_file($tmp, $uploadPath . $namaBaru)) {
-                // ==========================================
-                // UPDATE: Tabel 'akun' diganti jadi 'users'
-                // ==========================================
                 $stmtFoto = $conn->prepare("UPDATE users SET foto=? WHERE id=?");
                 $stmtFoto->bind_param("si", $namaBaru, $id);
                 $stmtFoto->execute();
                 $stmtFoto->close();
 
-                // Langsung update session foto biar foto di navbar langsung ganti
                 $_SESSION['foto'] = $namaBaru;
             } else {
                 echo "Upload gagal";

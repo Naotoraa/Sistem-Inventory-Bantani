@@ -1,0 +1,330 @@
+/* ============================================================
+   Emerald Detail Modal — gaya modal detail transaksi
+   ------------------------------------------------------------
+   Satu berkas untuk modal #tableStockInfoModal yang dipakai tabel
+   Barang Masuk, Keluar, Migrasi, Eror, dan log dashboard.
+
+   Jenis transaksi TIDAK ditanam per halaman. Atribut data-stock-type
+   pada .detail-modal yang menentukan warna; JS hanya menulis nilai
+   atribut itu, sisanya aturan di bawah ini.
+   ============================================================ */
+
+body .stock-row-modal .detail-modal {
+  /* Dipakai ulang oleh header, ikon, dan aksen bawah. Nilai bawaan
+     emerald; tiap jenis menimpanya lewat selektor atribut. */
+  --dm-from: #0b8a5e;
+  --dm-to: #056246;
+  --dm-glow: rgba(16, 185, 129, 0.45);
+  --dm-ink: #ffffff;
+
+  --dm-surface: #ffffff;
+  --dm-panel: #f5faf7;
+  --dm-border: #e5ece7;
+  --dm-text: #1f2d26;
+  --dm-muted: #627469;
+  --dm-accent: #d4a329;
+
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: var(--dm-surface);
+  box-shadow: 0 24px 60px rgba(8, 30, 20, 0.22);
+  color: var(--dm-text);
+  font-family: "Plus Jakarta Sans", "Sora", Inter, "Segoe UI", sans-serif;
+}
+
+body.dark-mode .stock-row-modal .detail-modal {
+  --dm-surface: #161b17;
+  --dm-panel: #1d241f;
+  --dm-border: #2b352d;
+  --dm-text: #e6eee6;
+  --dm-muted: #9fb0a7;
+}
+
+/* Garis emas tipis di tepi bawah, penanda yang sama dengan tabel. */
+body .stock-row-modal .detail-modal::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--dm-accent);
+  content: "";
+}
+
+/* ---------- Kepala ---------- */
+
+.detail-modal__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  padding: 20px 22px;
+  background: linear-gradient(122deg, var(--dm-from) 0%, var(--dm-to) 100%);
+  color: var(--dm-ink);
+}
+
+.detail-modal__header::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 62%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 150' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='rgb(167,243,208)' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='rgb(167,243,208)' stop-opacity='0.28'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='rgb(255,255,255)' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='rgb(255,255,255)' stop-opacity='0.16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 150C210 150 300 48 480 26V150Z' fill='url(%23a)'/%3E%3Cpath d='M60 150C250 150 330 86 480 68V150Z' fill='url(%23b)'/%3E%3C/svg%3E") right center / 100% 100% no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+.detail-modal__icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 4px var(--dm-glow);
+  font-size: 1.05rem;
+}
+
+.detail-modal__heading {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.detail-modal__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 1.25;
+}
+
+.detail-modal__lede {
+  margin: 3px 0 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.detail-modal__lede:empty {
+  display: none;
+}
+
+.detail-modal__close {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--dm-ink);
+  font-size: 0.875rem;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.detail-modal__close:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: scale(1.06);
+}
+
+/* ---------- Isi ---------- */
+
+.detail-modal__body {
+  padding: 18px 22px 22px;
+}
+
+/* Pasangan label dan nilai dipisah garis halus, bukan kartu bertumpuk. */
+.detail-modal__list {
+  margin: 0;
+  padding: 0;
+}
+
+.detail-modal__row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--dm-border);
+}
+
+.detail-modal__row:last-of-type {
+  border-bottom: 0;
+}
+
+.detail-modal__row dt {
+  margin: 0;
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.detail-modal__row dd {
+  margin: 0;
+  color: var(--dm-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Panel ringkasan ---------- */
+
+.detail-modal__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--dm-border);
+  border-radius: 12px;
+  background: var(--dm-panel);
+}
+
+.detail-modal__metric + .detail-modal__metric {
+  padding-left: 18px;
+  border-left: 1px solid var(--dm-border);
+}
+
+.detail-modal__metric-label {
+  display: block;
+  color: var(--dm-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.detail-modal__metric-value {
+  display: block;
+  margin-top: 3px;
+  color: var(--dm-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+/* ---------- Warna per jenis transaksi ---------- */
+
+body .stock-row-modal .detail-modal[data-stock-type="masuk"] {
+  --dm-from: #0b8a5e;
+  --dm-to: #04543b;
+  --dm-glow: rgba(16, 185, 129, 0.45);
+}
+
+body .stock-row-modal .detail-modal[data-stock-type="keluar"] {
+  --dm-from: #d9452f;
+  --dm-to: #8f2418;
+  --dm-glow: rgba(248, 113, 113, 0.42);
+}
+
+body .stock-row-modal .detail-modal[data-stock-type="migrasi"] {
+  --dm-from: #1f6fd0;
+  --dm-to: #113f80;
+  --dm-glow: rgba(96, 165, 250, 0.42);
+}
+
+body .stock-row-modal .detail-modal[data-stock-type="eror"] {
+  --dm-from: #7a3fd4;
+  --dm-to: #452281;
+  --dm-glow: rgba(167, 139, 250, 0.42);
+}
+
+/* Seluruh pengeluaran (operasional, service, cicilan, utilitas) memakai
+   kuning. Teksnya digelapkan karena putih di atas kuning tidak terbaca. */
+body .stock-row-modal .detail-modal[data-stock-type="biaya"] {
+  --dm-from: #d9a21b;
+  --dm-to: #9a6b06;
+  --dm-glow: rgba(250, 204, 21, 0.42);
+  --dm-ink: #2a1f03;
+}
+
+body .stock-row-modal .detail-modal[data-stock-type="biaya"] .detail-modal__lede {
+  color: rgba(42, 31, 3, 0.78);
+}
+
+body .stock-row-modal .detail-modal[data-stock-type="biaya"] .detail-modal__icon {
+  border-color: rgba(42, 31, 3, 0.4);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+body .stock-row-modal .detail-modal[data-stock-type="biaya"] .detail-modal__close {
+  background: rgba(42, 31, 3, 0.14);
+}
+
+body .stock-row-modal .detail-modal[data-stock-type="biaya"] .detail-modal__close:hover {
+  background: rgba(42, 31, 3, 0.24);
+}
+
+/* ---------- Gerak ---------- */
+
+.stock-row-modal .modal-dialog {
+  transition: transform 200ms ease-out;
+  transform: translateY(14px) scale(0.985);
+}
+
+.stock-row-modal.show .modal-dialog {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stock-row-modal .modal-dialog,
+  .stock-row-modal.show .modal-dialog {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- Layar kecil ---------- */
+
+@media (max-width: 575.98px) {
+  .detail-modal__header {
+    padding: 16px;
+  }
+
+  .detail-modal__header::after {
+    display: none;
+  }
+
+  .detail-modal__icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .detail-modal__title {
+    font-size: 1rem;
+  }
+
+  .detail-modal__body {
+    padding: 14px 16px 18px;
+  }
+
+  /* Dua kolom jadi terlalu sempit untuk label seperti "Nama Barang". */
+  .detail-modal__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .detail-modal__summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-modal__metric + .detail-modal__metric {
+    margin-top: 12px;
+    padding-top: 12px;
+    padding-left: 0;
+    border-top: 1px solid var(--dm-border);
+    border-left: 0;
+  }
+}

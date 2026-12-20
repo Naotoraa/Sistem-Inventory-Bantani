@@ -1,261 +1,358 @@
-// 1. GRAFIK STOK
-let isChartDark =
-  localStorage.getItem("theme") === "dark" ||
-  document.body.classList.contains("dark-mode");
-let bgTooltip = isChartDark
-  ? "rgba(26, 26, 26, 0.95)"
-  : "rgba(255, 255, 255, 0.95)";
-let textTooltip = isChartDark ? "#f8fafc" : "#1e293b";
+// Grafik membaca tema sekali saat digambar, jadi seluruh penyusunannya
+// dibungkus dalam satu fungsi dan dipanggil ulang ketika tema berganti.
+// Tanpa ini warna label dan garis tertinggal memakai tema sebelumnya.
+function renderDashboardCharts() {
+  // init_theme.js sudah memasang kelas tema pada body sebelum berkas ini
+  // dijalankan, jadi kelas itulah acuannya. localStorage tidak dipakai di sini
+  // karena change_theme.js menulisnya sesaat setelah mengubah kelas, sehingga
+  // keduanya bisa berbeda tepat saat tema diganti.
+  const isChartDark = document.body.classList.contains("dark-mode");
+  let bgTooltip = isChartDark
+    ? "rgba(26, 26, 26, 0.95)"
+    : "rgba(255, 255, 255, 0.97)";
+  let textTooltip = isChartDark ? "#f8fafc" : "#1e293b";
 
-// 1. GRAFIK STOK (AESTHETIC MATCHING CARDS THEME)
-Highcharts.chart("bar-chart", {
-  chart: {
-    type: "column",
-    backgroundColor: "transparent",
-    style: { fontFamily: "Montserrat, sans-serif" },
-  },
-  title: { text: null },
-  credits: { enabled: false },
-  xAxis: {
-    categories: ["Masuk", "Keluar", "Migrasi", "Error", "Stok Akhir"],
-    labels: {
-      style: {
-        fontSize: "13px",
-        fontWeight: "700",
-        color:
-          typeof isChartDark !== "undefined" && isChartDark
-            ? "#cbd5e1"
-            : "#64748b",
-      },
-    },
-    lineWidth: 0,
-    tickWidth: 0,
-  },
-  yAxis: {
-    title: { text: null },
-    labels: {
-      style: { color: "#94a3b8", fontWeight: "600", fontSize: "12px" },
-      formatter: function () {
-        return Highcharts.numberFormat(this.value, 0, ",", ".");
-      },
-    },
-    gridLineColor:
-      typeof isChartDark !== "undefined" && isChartDark
-        ? "rgba(255,255,255,0.05)"
-        : "rgba(0,0,0,0.04)",
-    gridLineDashStyle: "LongDash",
-  },
-  tooltip: {
-    backgroundColor:
-      typeof bgTooltip !== "undefined"
-        ? bgTooltip
-        : "rgba(255, 255, 255, 0.95)",
-    style: {
-      color: typeof textTooltip !== "undefined" ? textTooltip : "#1e293b",
-      fontFamily: "Montserrat, sans-serif",
-    },
-    borderRadius: 12,
-    borderWidth: 0,
-    shadow: { color: "rgba(0,0,0,0.08)", offsetX: 0, offsetY: 8, width: 16 },
-    useHTML: false,
-    formatter: function () {
-      let listKategori = ["Masuk", "Keluar", "Migrasi", "Error", "Stok Akhir"];
-      let jumlah = Highcharts.numberFormat(this.y, 0, ",", ".");
-      return (
-        "<b>" +
-        listKategori[this.x] +
-        "</b><br/>Jumlah: <b>" +
-        jumlah +
-        " Unit</b>"
-      );
-    },
-  },
-  plotOptions: {
-    column: {
-      borderRadius: 6, // Sudut membulat yang aesthetic
-      colorByPoint: true,
-      pointWidth: 46, // Lebar batang proporsional
-      borderWidth: 0,
-      dataLabels: {
-        enabled: true,
-        crop: false,
-        overflow: "none",
-        y: -15,
-        formatter: function () {
-          return Highcharts.numberFormat(this.y, 0, ",", ".");
-        },
-        style: {
-          fontSize: "14px",
-          fontWeight: "800",
-          color:
-            typeof isChartDark !== "undefined" && isChartDark
-              ? "#f8fafc"
-              : "#1e293b",
-          textOutline: "none",
-        },
-      },
-    },
-    spline: {
-      lineWidth: 3,
-    },
-  },
-  // URUTAN WARNA DISESUAIKAN DENGAN CARD UI KAMU (Gradient)
-  colors: [
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
+  const CHART_FONT = '"Plus Jakarta Sans", "Sora", Inter, "Segoe UI", sans-serif';
+  const chartSurface = isChartDark ? "#1b211c" : "#ffffff";
+  const chartMuted = isChartDark ? "#9aa8a0" : "#64748b";
+  const chartInk = isChartDark ? "#e6eee6" : "#1e293b";
+  const chartTrack = isChartDark
+    ? "rgba(255, 255, 255, 0.05)"
+    : "rgba(100, 116, 139, 0.08)";
+
+  // Satu gradien vertikal per kategori. Arah dan titik hentinya sama supaya
+  // kelima batang terbaca sebagai satu keluarga warna.
+  function barGradient(top, bottom) {
+    return {
+      linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
       stops: [
-        [0, "#34d399"],
-        [1, "#10b981"],
+        [0, top],
+        [1, bottom],
       ],
-    }, // 1. Masuk (Hijau Card)
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-      stops: [
-        [0, "#fb7185"],
-        [1, "#f43f5e"],
-      ],
-    }, // 2. Keluar (Merah Card)
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-      stops: [
-        [0, "#60a5fa"],
-        [1, "#3b82f6"],
-      ],
-    }, // 3. Migrasi (Biru Card)
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-      stops: [
-        [0, "#a78bfa"],
-        [1, "#8b5cf6"],
-      ],
-    }, // 4. Error (Ungu Card)
-    {
-      linearGradient: { x1: 0, x2: 0, y1: 0, y2: 1 },
-      stops: [
-        [0, "#fbbf24"],
-        [1, "#f59e0b"],
-      ],
-    }, // 5. Stok Akhir (Kuning Card)
-  ],
-  series: [
-    {
-      name: "Total",
+    };
+  }
+
+  const barColors = [
+    barGradient("#10b981", "#047857"), // Masuk - emerald
+    barGradient("#fb8a6b", "#ef4444"), // Keluar - coral
+    barGradient("#38bdf8", "#2563eb"), // Migrasi - biru
+    barGradient("#c4b5fd", "#7c3aed"), // Error - violet
+    barGradient("#a3e635", "#4d9f2f"), // Stok akhir - lime
+  ];
+
+  const barLabels = ["Masuk", "Keluar", "Migrasi", "Error", "Stok Akhir"];
+  const barValues = [
+    dataMasuk,
+    dataKeluar,
+    dataMigrasi,
+    dataError,
+    dataTotalStok,
+  ];
+
+  // Nilai puncak track dibulatkan ke atas agar sumbu dan latar batang sejajar.
+  const barPeak = Math.max.apply(null, barValues.concat([1]));
+  const barStep = Math.pow(10, Math.max(0, String(Math.round(barPeak)).length - 2));
+  const barMax = Math.ceil((barPeak * 1.18) / (barStep * 5)) * barStep * 5;
+
+  // Menampilkan pergerakan stok. Nilainya berasal dari variabel yang disediakan
+  // halaman dashboard PHP, jadi grafik ini tidak pernah menghitung ulang stok.
+  Highcharts.chart("bar-chart", {
+    chart: {
       type: "column",
-      data: [dataMasuk, dataKeluar, dataMigrasi, dataError, dataTotalStok],
-      showInLegend: false,
-      shadow: {
-        color: "rgba(0,0,0,0.1)", // Shadow tipis ngasih efek melayang
-        width: 8,
-        offsetX: 0,
-        offsetY: 4,
+      backgroundColor: "transparent",
+      spacing: [6, 8, 4, 2],
+      style: { fontFamily: CHART_FONT },
+      animation: { duration: 650 },
+    },
+    title: { text: null },
+    credits: { enabled: false },
+    legend: { enabled: false },
+    xAxis: {
+      categories: barLabels,
+      labels: {
+        autoRotation: false,
+        rotation: 0,
+        reserveSpace: true,
+        style: { fontSize: "11px", fontWeight: "500", color: chartMuted },
       },
+      lineWidth: 0,
+      tickWidth: 0,
+      crosshair: false,
     },
-    {
-      name: "Tren",
-      type: "spline",
-      data: [dataMasuk, dataKeluar, dataMigrasi, dataError, dataTotalStok],
-      color: "#cbd5e1",
-      marker: {
-        radius: 6,
-        fillColor: "#ffffff",
-        lineWidth: 2,
-        // Warna titik garis tren ngikutin warna Total Stok (Kuning)
-        lineColor: "#f59e0b",
-      },
-      showInLegend: false,
-      enableMouseTracking: false,
-    },
-  ],
-});
-
-// 2. GRAFIK PENGELUARAN
-Highcharts.chart("donut-chart", {
-  chart: {
-    type: "pie",
-    backgroundColor: "transparent",
-    style: { fontFamily: "Montserrat, sans-serif" },
-    options3d: { enabled: false },
-    marginLeft: 35,
-    marginRight: 35,
-  },
-  title: { text: null },
-  credits: { enabled: false },
-
-  tooltip: {
-    backgroundColor: typeof bgTooltip !== "undefined" ? bgTooltip : "#ffffff",
-    style: {
-      color: typeof textTooltip !== "undefined" ? textTooltip : "#333333",
-      fontFamily: "Montserrat, sans-serif",
-    },
-    borderRadius: 12,
-    borderWidth: 0,
-    shadow: true,
-    useHTML: false,
-    formatter: function () {
-      let rupiah = Highcharts.numberFormat(this.y, 0, ",", ".");
-      return (
-        '<span style="color:' +
-        this.point.color +
-        '">\u25CF</span> ' +
-        "<b>" +
-        this.point.name +
-        "</b><br/>" +
-        "Total: <b>Rp " +
-        rupiah +
-        "</b>"
-      );
-    },
-  },
-
-  plotOptions: {
-    pie: {
-      innerSize: "65%",
-      size: "75%",
-      borderColor: isChartDark ? "#1e293b" : "#ffffff",
-      borderWidth: 2,
-      slicedOffset: 15,
-      animation: { duration: 1500 },
-      shadow: {
-        color: "rgba(0,0,0,0.08)",
-        width: 10,
-        offsetX: 2,
-        offsetY: 8,
-      },
-      dataLabels: {
-        enabled: true,
-        distance: 10,
-        useHTML: false,
-        crop: false,
-        overflow: "justify",
-        format:
-          '<span style="color:#64748b; font-size:12px">{point.name}</span><br><span style="color:{point.color}; font-size:14px; font-weight:bold">{point.percentage:.0f}%</span>',
-        style: {
-          textOutline: "none",
-          fontFamily: "Montserrat, sans-serif",
-          fontWeight: "normal",
+    yAxis: {
+      title: { text: null },
+      min: 0,
+      max: barMax,
+      endOnTick: false,
+      labels: {
+        style: { color: chartMuted, fontWeight: "500", fontSize: "11px" },
+        // Menampilkan angka sumbu tanpa pecahan dan memakai pemisah ribuan.
+        formatter: function () {
+          return Highcharts.numberFormat(this.value, 0, ",", ".");
         },
-        connectorColor: "#cbd5e1",
-        connectorWidth: 1.5,
-        connectorPadding: 5,
       },
-      colors: [
-        "#0d9488", // Teal
-        "#d97706", // Gold/Amber
-        "#ea580c", // Orange
-        "#7c2d12", // Deep Brown
+      gridLineColor: isChartDark
+        ? "rgba(255,255,255,0.05)"
+        : "rgba(15,23,42,0.05)",
+      gridLineWidth: 1,
+    },
+    tooltip: {
+      backgroundColor: bgTooltip,
+      style: { color: textTooltip, fontFamily: CHART_FONT, fontSize: "12px" },
+      borderRadius: 10,
+      borderWidth: 0,
+      shadow: { color: "rgba(15,23,42,0.1)", offsetX: 0, offsetY: 6, width: 12 },
+      useHTML: false,
+      // Tooltip digambar di luar SVG supaya tidak ikut terpotong oleh
+      // overflow:hidden milik kartu grafik.
+      outside: true,
+      // Menampilkan nama kategori dan jumlah stok pada tooltip.
+      formatter: function () {
+        return (
+          "<b>" +
+          barLabels[this.x] +
+          "</b><br/>Jumlah: <b>" +
+          Highcharts.numberFormat(this.y, 0, ",", ".") +
+          " Unit</b>"
+        );
+      },
+    },
+    plotOptions: {
+      column: {
+        borderRadius: 6, // Membulatkan sudut atas batang.
+        borderWidth: 0,
+        pointPadding: 0.16,
+        groupPadding: 0.12,
+        maxPointWidth: 46,
+      },
+      series: {
+        states: {
+          hover: { brightness: 0.08 },
+          inactive: { opacity: 1 },
+        },
+      },
+    },
+    series: [
+      {
+        // Track latar: satu batang penuh setinggi sumbu di belakang tiap nilai.
+        name: "Track",
+        type: "column",
+        data: [barMax, barMax, barMax, barMax, barMax],
+        color: chartTrack,
+        grouping: false,
+        enableMouseTracking: false,
+        showInLegend: false,
+        animation: false,
+        zIndex: 0,
+      },
+      {
+        name: "Total",
+        type: "column",
+        data: barValues.map(function (value, index) {
+          return { y: Number(value) || 0, color: barColors[index] };
+        }),
+        grouping: false,
+        showInLegend: false,
+        zIndex: 1,
+        animation: { duration: 750 },
+        dataLabels: {
+          enabled: true,
+          crop: false,
+          overflow: "allow",
+          padding: 2,
+          y: -6,
+          // Menampilkan nilai di atas setiap batang tanpa pecahan.
+          formatter: function () {
+            return Highcharts.numberFormat(this.y, 0, ",", ".");
+          },
+          style: {
+            fontSize: "12px",
+            fontWeight: "500",
+            color: chartInk,
+            textOutline: "none",
+          },
+        },
+      },
+    ],
+    responsive: {
+      rules: [
+        {
+          condition: { maxWidth: 480 },
+          chartOptions: {
+            chart: { spacing: [10, 2, 4, 0] },
+            xAxis: { labels: { style: { fontSize: "10px" } } },
+            yAxis: { labels: { style: { fontSize: "10px" } } },
+            plotOptions: {
+              column: { dataLabels: { style: { fontSize: "11px" } } },
+            },
+          },
+        },
       ],
     },
-  },
-  series: [
-    {
-      name: "Expenses",
-      colorByPoint: true,
-      data: [
-        { name: "Operasional", y: Number(expOps) || 0 },
-        { name: "Service", y: Number(expSvc) || 0 },
-        { name: "Cicilan", y: Number(expCic) || 0 },
-        { name: "Utilitas", y: Number(expUtl) || 0 },
+  });
+
+  // Grafik pengeluaran hanya dibuat jika halaman menyediakan wadahnya.
+  if (document.getElementById("donut-chart")) {
+    // Jari-jari tiap potong ditentukan nilai z, sudutnya oleh y. Keduanya diisi
+    // angka yang sama, jadi potongan terbesar juga yang paling menjulur.
+    const expenseData = [
+      { name: "Operasional", value: Number(expOps) || 0, top: "#34f0d2", bottom: "#09d4b0" },
+      { name: "Service", value: Number(expSvc) || 0, top: "#ffe066", bottom: "#ffd43b" },
+      { name: "Cicilan", value: Number(expCic) || 0, top: "#ff8f70", bottom: "#ff6347" },
+      { name: "Utilitas", value: Number(expUtl) || 0, top: "#c4b5fd", bottom: "#7c3aed" },
+    ].filter(function (row) {
+      // Kategori tanpa pengeluaran tidak digambar agar tidak ada potongan nol.
+      return row.value > 0;
+    });
+
+    Highcharts.chart("donut-chart", {
+      chart: {
+        type: "variablepie",
+        backgroundColor: "transparent",
+        style: { fontFamily: CHART_FONT },
+        spacing: [6, 4, 6, 4],
+        animation: { duration: 650 },
+      },
+      title: { text: null },
+      credits: { enabled: false },
+      tooltip: {
+        backgroundColor: bgTooltip,
+        style: { color: textTooltip, fontFamily: CHART_FONT, fontSize: "12px" },
+        borderRadius: 10,
+        borderWidth: 0,
+        shadow: { color: "rgba(15,23,42,0.1)", offsetX: 0, offsetY: 6, width: 12 },
+        useHTML: false,
+        outside: true,
+        // Mengubah nilai pengeluaran menjadi rupiah pada tooltip.
+        formatter: function () {
+          return (
+            "<b>" +
+            this.point.name +
+            "</b><br/>Total: <b>Rp " +
+            Highcharts.numberFormat(this.y, 0, ",", ".") +
+            "</b><br/>" +
+            Highcharts.numberFormat(this.percentage, 1, ",", ".") +
+            "% dari pengeluaran"
+          );
+        },
+      },
+      legend: {
+        enabled: true,
+        align: "right",
+        verticalAlign: "middle",
+        layout: "vertical",
+        symbolRadius: 6,
+        symbolHeight: 10,
+        symbolWidth: 10,
+        itemMarginBottom: 8,
+        itemStyle: {
+          fontSize: "11px",
+          fontWeight: "500",
+          color: chartMuted,
+        },
+        itemHoverStyle: { color: chartInk },
+      },
+      plotOptions: {
+        variablepie: {
+          innerSize: "40%",
+          center: ["50%", "50%"],
+          // Jari-jari dipetakan dari nilai, bukan dari luas, supaya selisih
+          // antarkategori benar-benar terlihat. Rentang 18%-96% diukur langsung
+          // di halaman: lebih sempit dari ini potongannya jadi seragam, lebih
+          // lebar kategori terkecil menipis sampai sulit dibaca.
+          sizeBy: "radius",
+          minPointSize: "18%",
+          maxPointSize: "96%",
+          zMin: 0,
+          borderColor: chartSurface,
+          borderWidth: 2,
+          dataLabels: { enabled: false },
+          showInLegend: true,
+          animation: { duration: 750 },
+          states: {
+            hover: { brightness: 0.06, halo: { size: 6, opacity: 0.12 } },
+            inactive: { opacity: 0.45 },
+          },
+        },
+      },
+      series: [
+        {
+          name: "Expenses",
+          data: expenseData.map(function (row) {
+            return {
+              name: row.name,
+              y: row.value,
+              z: row.value,
+              color: {
+                linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 },
+                stops: [
+                  [0, row.top],
+                  [1, row.bottom],
+                ],
+              },
+            };
+          }),
+        },
       ],
-    },
-  ],
-});
+      responsive: {
+        rules: [
+          {
+            condition: { maxWidth: 248 },
+            chartOptions: {
+              legend: {
+                align: "center",
+                verticalAlign: "bottom",
+                layout: "horizontal",
+                itemMarginBottom: 2,
+              },
+              plotOptions: {
+                variablepie: { center: ["50%", "42%"], maxPointSize: "80%" },
+              },
+            },
+          },
+        ],
+      },
+    });
+  }
+}
+
+// Membuang grafik lama sebelum menggambar ulang agar tidak menumpuk.
+function destroyDashboardCharts() {
+  ["bar-chart", "donut-chart"].forEach(function (id) {
+    const el = document.getElementById(id);
+    const chart =
+      el &&
+      Highcharts.charts.filter(Boolean).find(function (c) {
+        return c.renderTo === el;
+      });
+    if (chart) {
+      chart.destroy();
+    }
+  });
+}
+
+renderDashboardCharts();
+
+// Tombol tema hanya mengubah kelas pada body, jadi perubahan itu yang diamati.
+(function watchThemeForCharts() {
+  let pending = 0;
+  let wasDark = document.body.classList.contains("dark-mode");
+
+  new MutationObserver(function () {
+    const isDark = document.body.classList.contains("dark-mode");
+    if (isDark === wasDark) {
+      return;
+    }
+    wasDark = isDark;
+    // Penggambaran ulang ditunda satu putaran agar tidak terjadi dua kali
+    // ketika kelas tema sempat berubah beberapa kali dalam satu langkah.
+    window.clearTimeout(pending);
+    pending = window.setTimeout(function () {
+      destroyDashboardCharts();
+      renderDashboardCharts();
+    }, 60);
+  }).observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+})();

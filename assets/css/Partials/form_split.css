@@ -1,0 +1,1055 @@
+/* ============================================================
+   Emerald Tech Split — komponen form global yang dapat dipakai ulang.
+   Dipasang dengan menambahkan kelas "form-split" pada kartu form;
+   markup field, nama input, validasi, dan event tetap seperti semula.
+
+   Seluruh pemilih diberi awalan "body .content" agar bobotnya setara
+   dengan aturan per-halaman yang sudah ada (operations-ui.css dan
+   style.css memakai tiga kelas), lalu dimenangkan oleh urutan muat:
+   partials/navbar.php menyisipkan berkas ini setelah keduanya.
+   Kelas "form-split" sengaja ditulis dua kali pada pemilih: aturan
+   per-halaman memakai body.operations-page + .content + satu kelas,
+   jadi bobot perlu disamakan tanpa menambah !important.
+   ============================================================ */
+
+/* Berkas Sora yang sudah ada dipakai ulang di sini tanpa unduhan baru.
+   Didaftarkan dengan nama keluarga tersendiri supaya hanya form ini yang
+   memakainya: nama "Sora" juga disebut stylesheet tabel dan modal, dan
+   mendaftarkannya global akan ikut mengubah komponen di luar lingkup ini.
+   Geist dan Manrope tetap di urutan depan bila kelak disediakan. */
+@font-face {
+  font-family: "Bantani Form Sans";
+  src: url("../../fonts/sora-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --fs-panel-from: #065f46;
+  --fs-panel-to: #047857;
+  --fs-accent: #fde047;
+  --fs-surface: #ffffff;
+  --fs-main-bg: #fbfefc;
+  --fs-border: #e3eae5;
+  --fs-field-border: #cbd5d1;
+  --fs-field-bg: #ffffff;
+  --fs-field-ink: #475569;
+  --fs-placeholder: #7c8796;
+  --fs-label: #1f2d26;
+  --fs-upload-bg: #e8f3ed;
+  --fs-upload-border: #8fd3ac;
+  --fs-upload-ink: #047857;
+  --fs-font: "Geist", "Manrope", "Bantani Form Sans", "Plus Jakarta Sans", Inter, "Segoe UI", sans-serif;
+}
+
+body.dark-mode {
+  --fs-surface: #1b211c;
+  --fs-main-bg: #1b211c;
+  --fs-border: #2b352d;
+  --fs-field-border: #39453a;
+  --fs-field-bg: #202820;
+  --fs-field-ink: #c9d6cb;
+  --fs-placeholder: #7d8c81;
+  --fs-label: #e6eee6;
+  --fs-upload-bg: #1d3326;
+  --fs-upload-border: #3c7a55;
+  --fs-upload-ink: #9fe3bb;
+}
+
+/* --- Kerangka split ---------------------------------------- */
+
+body .content .form-split.form-split {
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: minmax(142px, 17%) minmax(0, 1fr);
+  padding: 0;
+  border: 1px solid var(--fs-border);
+  border-radius: 16px;
+  background: var(--fs-surface);
+  box-shadow: 0 10px 30px rgba(8, 30, 20, 0.08);
+  font-family: var(--fs-font);
+}
+
+/* --- Panel kiri --------------------------------------------- */
+
+body .content .form-split.form-split .form-split__aside {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px 18px;
+  background: linear-gradient(145deg, var(--fs-panel-from) 0%, var(--fs-panel-to) 100%);
+  color: #fff;
+}
+
+/* Pola garis geometris: murni gradien berulang, tanpa berkas gambar. */
+body .content .form-split.form-split .form-split__aside::before {
+  position: absolute;
+  z-index: 0;
+  right: -30%;
+  bottom: -20%;
+  width: 140%;
+  height: 70%;
+  content: "";
+  transform: rotate(-18deg);
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 44%, rgba(187, 247, 208, 0.38) 46%, rgba(187, 247, 208, 0) 56%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 13px);
+}
+
+/* Tiga lapisan geometris melengkung di dasar panel. Digambar sebagai satu
+   SVG sebaris supaya kurvanya presisi dan tepinya bisa diberi garis cahaya
+   tipis; tidak ada berkas gambar dan tidak ada permintaan jaringan. */
+body .content .form-split.form-split .form-split__aside::after {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 64%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='l1' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236ee7b7' stop-opacity='.80'/%3E%3Cstop offset='1' stop-color='%23a7f3d0' stop-opacity='.12'/%3E%3C/linearGradient%3E%3ClinearGradient id='l2' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2334d399' stop-opacity='.72'/%3E%3Cstop offset='1' stop-color='%236ee7b7' stop-opacity='.08'/%3E%3C/linearGradient%3E%3ClinearGradient id='l3' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2310b981' stop-opacity='.70'/%3E%3Cstop offset='1' stop-color='%2334d399' stop-opacity='.06'/%3E%3C/linearGradient%3E%3ClinearGradient id='e' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23d1fae5' stop-opacity='.95'/%3E%3Cstop offset='.7' stop-color='%23bbf7d0' stop-opacity='.25'/%3E%3Cstop offset='1' stop-color='%23bbf7d0' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-6 150C44 100 96 124 206 52V150Z' fill='url(%23l3)'/%3E%3Cpath d='M-6 150C44 100 96 124 206 52' fill='none' stroke='url(%23e)' stroke-width='1.6'/%3E%3Cpath d='M-6 150C54 118 112 136 206 84V150Z' fill='url(%23l2)'/%3E%3Cpath d='M-6 150C54 118 112 136 206 84' fill='none' stroke='url(%23e)' stroke-width='1.6'/%3E%3Cpath d='M-6 150C64 134 124 146 206 114V150Z' fill='url(%23l1)'/%3E%3Cpath d='M-6 150C64 134 124 146 206 114' fill='none' stroke='url(%23e)' stroke-width='1.3'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+  content: "";
+}
+
+body .content .form-split.form-split .form-split__icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+body .content .form-split.form-split .form-split__title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: #fff;
+  font-family: var(--fs-font);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-transform: none;
+}
+
+body .content .form-split.form-split .form-split__lede {
+  position: relative;
+  z-index: 1;
+  margin: -6px 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* --- Kolom kanan -------------------------------------------- */
+
+body .content .form-split.form-split .form-split__main {
+  min-width: 0;
+  padding: 22px;
+  background: var(--fs-main-bg);
+}
+
+body .content .form-split.form-split .form-tambah-stok,
+body .content .form-split.form-split > .form-split__main > form {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin: 0;
+}
+
+body .content .form-split.form-split label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--fs-label);
+  font-family: var(--fs-font);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body .content .form-split.form-split .input-wrapper input,
+body .content .form-split.form-split .input-wrapper select,
+body .content .form-split.form-split .input-wrapper textarea {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--fs-field-border);
+  border-radius: 8px;
+  background-color: var(--fs-field-bg);
+  box-shadow: none;
+  color: var(--fs-field-ink);
+  font-family: var(--fs-font);
+  font-size: 0.75rem;
+  font-weight: 400;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+body .content .form-split.form-split .input-wrapper > .icon + input,
+body .content .form-split.form-split .input-wrapper > .icon + select,
+body .content .form-split.form-split .form-tambah-stok .input-wrapper input,
+body .content .form-split.form-split .form-tambah-stok .input-wrapper select {
+  padding-left: 38px;
+}
+
+body .content .form-split.form-split .input-wrapper .icon {
+  left: 13px;
+  color: #8fa094;
+  font-size: 0.8125rem;
+}
+
+body .content .form-split.form-split .input-wrapper input::placeholder,
+body .content .form-split.form-split .input-wrapper textarea::placeholder {
+  color: var(--fs-placeholder);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+body .content .form-split.form-split .input-wrapper input:focus,
+body .content .form-split.form-split .input-wrapper select:focus,
+body .content .form-split.form-split .input-wrapper textarea:focus {
+  border-color: #047857;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+}
+
+/* Tom Select menyembunyikan select asli, jadi kontrolnya disamakan. */
+body .content .form-split.form-split .ts-wrapper .ts-control {
+  min-height: 38px;
+  border: 1px solid var(--fs-field-border);
+  border-radius: 8px;
+  background: var(--fs-field-bg);
+  color: var(--fs-field-ink);
+  font-family: var(--fs-font);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+body .content .form-split.form-split .ts-wrapper .ts-control,
+body .content .form-split.form-split .ts-wrapper.ts-icon-left .ts-control,
+body .content .form-split.form-split .form-group-card .ts-wrapper .ts-control {
+  /* Disamakan dengan field biasa supaya awal teks kedua kolom sejajar. */
+  padding: 7px 12px 7px 46px !important;
+}
+
+body .content .form-split.form-split .ts-wrapper .ts-control > input,
+body .content .form-split.form-split .ts-wrapper .ts-control .item {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* --- Unggah foto -------------------------------------------- */
+
+body .content .form-split.form-split .custom-file-upload {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1.5px dashed var(--fs-upload-border);
+  border-radius: 8px;
+  background: var(--fs-upload-bg);
+  box-shadow: none;
+  color: var(--fs-upload-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+body .content .form-split.form-split .custom-file-upload:hover {
+  border-color: #047857;
+  background: #d8f2e4;
+}
+
+/* --- Tombol -------------------------------------------------- */
+
+body .content .form-split.form-split .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  transform: none;
+}
+
+body .content .form-split.form-split .form-actions #btn-form,
+body .content .form-split.form-split #btn-form {
+  min-width: 112px;
+  min-height: 38px;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-family: var(--fs-font);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+body .content .form-split.form-split #btn-form.cancel-btn {
+  border: 1px solid #dde4e0;
+  background: #f5f8f6;
+  box-shadow: none;
+  color: #46564c;
+}
+
+body .content .form-split.form-split #btn-form.cancel-btn:hover {
+  border-color: #c3d2c9;
+  background: #eceff0;
+  color: #2f3d34;
+}
+
+body .content .form-split.form-split #btn-form.save-btn {
+  border: 0;
+  background: linear-gradient(135deg, #00a86b 0%, #047857 52%, #065f46 100%);
+  box-shadow: none;
+  color: #fff;
+}
+
+body .content .form-split.form-split #btn-form.save-btn:hover {
+  background: linear-gradient(135deg, #0cc07d 0%, #058a64 52%, #07734f 100%);
+}
+
+/* --- Mode gelap ---------------------------------------------- */
+
+body.dark-mode .content .form-split.form-split {
+  border-color: var(--fs-border);
+  background: var(--fs-surface);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+}
+
+body.dark-mode .content .form-split.form-split .input-wrapper input,
+body.dark-mode .content .form-split.form-split .input-wrapper select,
+body.dark-mode .content .form-split.form-split .input-wrapper textarea,
+body.dark-mode .content .form-split.form-split .ts-wrapper .ts-control {
+  border-color: var(--fs-field-border);
+  background: var(--fs-field-bg);
+  color: var(--fs-field-ink);
+}
+
+body.dark-mode .content .form-split.form-split label {
+  color: var(--fs-label);
+}
+
+body.dark-mode .content .form-split.form-split .custom-file-upload {
+  border-color: var(--fs-upload-border);
+  background: var(--fs-upload-bg);
+  color: var(--fs-upload-ink);
+}
+
+body.dark-mode .content .form-split.form-split #btn-form.cancel-btn {
+  border-color: #3f5a4a;
+  background: transparent;
+  color: #86efac;
+}
+
+body.dark-mode .content .form-split.form-split #btn-form.cancel-btn:hover {
+  border-color: #86efac;
+  background: #22312a;
+  color: #bbf7d0;
+}
+
+/* --- Responsif: panel kiri menjadi header ---------------------- */
+
+@media (max-width: 860px) {
+  body .content .form-split.form-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .content .form-split.form-split .form-split__aside {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  body .content .form-split.form-split .form-split__aside::after {
+    display: none;
+  }
+
+  body .content .form-split.form-split .form-split__icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    margin-bottom: 0;
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    font-size: 1rem;
+  }
+
+  body .content .form-split.form-split .form-split__icon::after {
+    width: 15px;
+    height: 15px;
+    border-width: 3px;
+    border-bottom-right-radius: 10px;
+  }
+
+  body .content .form-split.form-split .form-split__title {
+    font-size: 1rem;
+  }
+
+  body .content .form-split.form-split .form-split__lede {
+    display: none;
+  }
+
+  body .content .form-split.form-split .form-split__main {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  body .content .form-split.form-split .form-tambah-stok,
+  body .content .form-split.form-split > .form-split__main > form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .content .form-split.form-split .form-actions {
+    justify-content: stretch;
+  }
+
+  body .content .form-split.form-split .form-actions #btn-form {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* ------------------------------------------------------------
+   dark_mode.css menandai beberapa aturan lamanya dengan !important
+   (.card, .tambah-stok, .ts-control, label). Deklarasi ber-!important
+   hanya bisa dikalahkan oleh !important, jadi empat baris di bawah ini
+   memakainya seperlunya dan hanya di dalam kartu form-split.
+   ------------------------------------------------------------ */
+
+body.dark-mode .content .form-split.form-split {
+  border-color: var(--fs-border) !important;
+  background: var(--fs-surface) !important;
+}
+
+body.dark-mode .content .form-split.form-split .ts-wrapper .ts-control {
+  border-color: var(--fs-field-border) !important;
+  background: var(--fs-field-bg) !important;
+  color: var(--fs-field-ink) !important;
+}
+
+body.dark-mode .content .form-split.form-split label {
+  color: var(--fs-label) !important;
+}
+
+body.dark-mode .content .form-split.form-split .custom-file-upload {
+  color: var(--fs-upload-ink) !important;
+}
+
+/* ============================================================
+   Emerald Horizon — peningkatan panel kiri dan dukungan untuk
+   keluarga markup kedua (.form-group-card) yang dipakai halaman
+   Items dan Expenses. Bentuk geometris memakai SVG data-URI
+   sehingga tidak ada permintaan jaringan dan tidak ada gambar besar.
+   ============================================================ */
+
+/* Tepi kanan panel dilengkungkan dengan mask SVG; preserveAspectRatio
+   'none' membuatnya ikut melar di tiap lebar kolom. */
+body .content .form-split.form-split .form-split__aside {
+  justify-content: center;
+  padding-right: 26px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100C93 27 84 61 81 100H0Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100C93 27 84 61 81 100H0Z' fill='%23fff'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Cahaya berlapis: dua radial statis, bukan animasi berjalan. */
+body .content .form-split.form-split .form-split__aside {
+  background:
+    radial-gradient(120% 70% at 85% 95%, rgba(74, 222, 128, 0.28) 0%, rgba(74, 222, 128, 0) 60%),
+    radial-gradient(90% 60% at 15% 5%, rgba(167, 243, 208, 0.22) 0%, rgba(167, 243, 208, 0) 55%),
+    linear-gradient(152deg, #00a86b 0%, #047857 34%, #065f46 68%, #023d2b 100%);
+}
+
+/* Ikon dalam wadah kaca, dengan aksen lemon di sudut bawah. */
+body .content .form-split.form-split .form-split__icon {
+  overflow: visible;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 16px;
+  background:
+    linear-gradient(150deg, rgba(167, 243, 208, 0.34) 0%, rgba(4, 120, 87, 0.12) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 24px rgba(2, 44, 30, 0.28);
+  font-size: 1.75rem;
+}
+
+body .content .form-split.form-split .form-split__icon::after {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 26px;
+  height: 26px;
+  border-right: 4px solid var(--fs-accent);
+  border-bottom: 4px solid var(--fs-accent);
+  border-bottom-right-radius: 13px;
+  content: "";
+}
+
+body .content .form-split.form-split .form-split__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+/* --- Keluarga markup kedua: .form-group-card ------------------ */
+
+/* Referensi tidak memakai kartu pembungkus di tiap field. */
+body .content .form-split.form-split .form-group-card,
+body .content .form-split.form-split .form-group {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body .content .form-split.form-split .form-group-card > label,
+body .content .form-split.form-split .form-group > label {
+  margin-bottom: 7px;
+  color: var(--fs-label);
+  font-family: var(--fs-font);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+body .content .form-split.form-split .form-group-card input,
+body .content .form-split.form-split .form-group-card select,
+body .content .form-split.form-split .form-group-card textarea,
+body .content .form-split.form-split .form-group input,
+body .content .form-split.form-split .form-group select,
+body .content .form-split.form-split .form-group textarea {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--fs-field-border);
+  border-radius: 8px;
+  background-color: var(--fs-field-bg);
+  box-shadow: none;
+  color: var(--fs-field-ink);
+  font-family: var(--fs-font);
+  font-size: 0.75rem;
+  font-weight: 400;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+body .content .form-split.form-split .form-group-card textarea,
+body .content .form-split.form-split .form-group textarea {
+  min-height: 76px;
+}
+
+body .content .form-split.form-split .form-group-card > input,
+body .content .form-split.form-split .form-group-card > select,
+body .content .form-split.form-split .form-group-card > i + textarea {
+  padding-left: 46px;
+}
+
+/* Ikon field dipatok dari sisi bawah supaya tetap sejajar tengah
+   kolom isian setelah pembungkus kartunya dihilangkan. */
+body .content .form-split.form-split .form-group-card > i {
+  top: auto;
+  bottom: 9px;
+  left: 13px;
+  /* Stylesheet lama menggeser ikon dengan translateY(-50%) yang dipasangkan
+     dengan top:65%. Patokan di sini sudah dari sisi bawah, jadi geseran itu
+     justru menaikkan ikon 10px dan membuatnya tidak sejajar tengah field. */
+  transform: none;
+  width: 21px;
+  height: 20px;
+  border-right: 1px solid var(--fs-field-border);
+  color: #047857;
+  font-size: 0.8125rem;
+  line-height: 20px;
+}
+
+body .content .form-split.form-split .form-group-card.form-group-wide > i {
+  top: 51px;
+  bottom: auto;
+}
+
+body .content .form-split.form-split .form-group-card input::placeholder,
+body .content .form-split.form-split .form-group-card textarea::placeholder {
+  color: var(--fs-placeholder);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+body .content .form-split.form-split .form-group-card input:focus,
+body .content .form-split.form-split .form-group-card select:focus,
+body .content .form-split.form-split .form-group-card textarea:focus {
+  border-color: #047857;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+}
+
+/* Field yang terisi otomatis: soft mint, bukan abu-abu. */
+body .content .form-split.form-split input[readonly],
+body .content .form-split.form-split .readonly-input,
+body .content .form-split.form-split textarea[readonly],
+body .content .form-split.form-split input:disabled,
+body .content .form-split.form-split select:disabled,
+body .content .form-split.form-split .form-group-card select:disabled ~ .ts-wrapper .ts-control,
+body .content .form-split.form-split .select2-container--disabled .select2-selection--single {
+  border-color: #cfe8db;
+  background: #e8f3ed;
+  color: #4a6458;
+}
+
+/* Select2 disamakan dengan kontrol lain tanpa menyentuh skripnya. */
+body .content .form-split.form-split .select2-container .select2-selection--single {
+  height: 38px;
+  border: 1px solid var(--fs-field-border);
+  border-radius: 8px;
+  background: var(--fs-field-bg);
+}
+
+body .content .form-split.form-split .select2-container .select2-selection--single .select2-selection__rendered {
+  color: var(--fs-field-ink);
+  font-family: var(--fs-font);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 36px;
+  padding-left: 12px;
+}
+
+body .content .form-split.form-split .select2-container .select2-selection--single .select2-selection__arrow {
+  height: 36px;
+}
+
+/* --- Footer: garis tipis dengan tiga aksen diagonal ----------- */
+
+body .content .form-split.form-split > .form-split__main > form > .form-actions {
+  position: relative;
+  grid-column: 1 / -1;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fs-divider, #e7efea);
+}
+
+body .content .form-split.form-split > .form-split__main > form > .form-actions::before {
+  position: absolute;
+  top: -7px;
+  left: 0;
+  width: 60px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 14'%3E%3Cpath d='M10 0h8L8 14H0z' fill='%23a7f3d0'/%3E%3Cpath d='M24 0h8L22 14h-8z' fill='%2334d399'/%3E%3Cpath d='M38 0h10L38 14H28z' fill='%23fde047'/%3E%3C/svg%3E") left center / 60px 14px no-repeat;
+  content: "";
+}
+
+body .content .form-split.form-split .form-actions .cancel-btn,
+body .content .form-split.form-split .form-actions .save-btn {
+  display: inline-flex;
+  min-width: 112px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-family: var(--fs-font);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+body .content .form-split.form-split .form-actions .cancel-btn {
+  border: 1px solid #dde4e0;
+  background: #f5f8f6;
+  box-shadow: none;
+  color: #46564c;
+}
+
+body .content .form-split.form-split .form-actions .cancel-btn:hover {
+  border-color: #c3d2c9;
+  background: #eceff0;
+}
+
+body .content .form-split.form-split .form-actions .save-btn {
+  border: 0;
+  background: linear-gradient(135deg, #00a86b 0%, #047857 52%, #065f46 100%);
+  box-shadow: none;
+  color: #fff;
+}
+
+body .content .form-split.form-split .form-actions .save-btn:hover {
+  background: linear-gradient(135deg, #0cc07d 0%, #058a64 52%, #07734f 100%);
+}
+
+/* --- Mode gelap untuk keluarga kedua -------------------------- */
+
+body.dark-mode .content .form-split.form-split .form-group-card,
+body.dark-mode .content .form-split.form-split .form-group {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.dark-mode .content .form-split.form-split .form-group-card input,
+body.dark-mode .content .form-split.form-split .form-group-card select,
+body.dark-mode .content .form-split.form-split .form-group-card textarea,
+body.dark-mode .content .form-split.form-split .form-group input,
+body.dark-mode .content .form-split.form-split .form-group select,
+body.dark-mode .content .form-split.form-split .form-group textarea,
+body.dark-mode .content .form-split.form-split .select2-container .select2-selection--single {
+  border-color: var(--fs-field-border) !important;
+  background: var(--fs-field-bg) !important;
+  color: var(--fs-field-ink) !important;
+}
+
+body.dark-mode .content .form-split.form-split input[readonly],
+body.dark-mode .content .form-split.form-split .readonly-input,
+body.dark-mode .content .form-split.form-split textarea[readonly],
+body.dark-mode .content .form-split.form-split input:disabled,
+body.dark-mode .content .form-split.form-split select:disabled {
+  border-color: #33543f !important;
+  background: #1d2f24 !important;
+  color: #a9c6b5 !important;
+}
+
+body.dark-mode .content .form-split.form-split .form-group-card > i {
+  border-right-color: var(--fs-field-border);
+  color: #6ee7b7;
+}
+
+body.dark-mode .content .form-split.form-split > .form-split__main > form > .form-actions {
+  border-top-color: #2b352d;
+}
+
+body.dark-mode .content .form-split.form-split .form-actions .cancel-btn {
+  border-color: #3a453c !important;
+  background: #232b25 !important;
+  color: #d4dfd6 !important;
+}
+
+/* --- Pembungkus field sebaris pada halaman Expenses -----------
+   Empat halaman itu menaruh ikon dan input di dalam satu <div>
+   ber-style sebaris. Divnya dijadikan kotak field agar ikonnya
+   berada di dalam bingkai seperti referensi, tanpa menyentuh
+   markup, nama field, maupun handler oninput yang sudah ada.
+   -------------------------------------------------------------- */
+
+body .content .form-split.form-split .form-group-card > div:has(> i) {
+  min-height: 38px;
+  padding: 0 12px;
+  gap: 9px;
+  border: 1px solid var(--fs-field-border);
+  border-radius: 8px;
+  background: var(--fs-field-bg);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+body .content .form-split.form-split .form-group-card > div:has(> i):focus-within {
+  border-color: #047857;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+}
+
+body .content .form-split.form-split .form-group-card > div:has(> i) > i {
+  position: static;
+  padding-right: 9px;
+  border-right: 1px solid var(--fs-field-border);
+  color: #047857;
+  font-size: 0.8125rem;
+  line-height: 20px;
+}
+
+body .content .form-split.form-split .form-group-card > div:has(> i) > input,
+body .content .form-split.form-split .form-group-card > div:has(> i) > select,
+body .content .form-split.form-split .form-group-card > div:has(> i) > textarea {
+  min-height: 36px;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body .content .form-split.form-split .form-group-card > div:has(> input[readonly]),
+body .content .form-split.form-split .form-group-card > div:has(> .readonly-input) {
+  border-color: #cfe8db;
+  background: #e8f3ed;
+}
+
+body.dark-mode .content .form-split.form-split .form-group-card > div:has(> i) {
+  border-color: var(--fs-field-border);
+  background: var(--fs-field-bg);
+}
+
+/* dark_mode.css mewarnai seluruh <i> dengan !important. */
+body.dark-mode .content .form-split.form-split .form-group-card > div:has(> i) > i,
+body.dark-mode .content .form-split.form-split .form-group-card > i {
+  border-right-color: var(--fs-field-border);
+  color: #6ee7b7 !important;
+}
+
+body.dark-mode .content .form-split.form-split .form-group-card > div:has(> i) > input,
+body.dark-mode .content .form-split.form-split .form-group-card > div:has(> i) > select,
+body.dark-mode .content .form-split.form-split .form-group-card > div:has(> i) > textarea {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.dark-mode .content .form-split.form-split .form-group-card > div:has(> input[readonly]),
+body.dark-mode .content .form-split.form-split .form-group-card > div:has(> .readonly-input) {
+  border-color: #33543f;
+  background: #1d2f24;
+}
+
+/* Ikon di dalam pembungkus itu membawa style sebaris (margin-top -13px
+   dan 4px) yang kini menjorok keluar kotak. Atribut style hanya bisa
+   dikalahkan oleh !important, jadi dua baris ini memakainya. */
+body .content .form-split.form-split .form-group-card > div:has(> i) > i {
+  margin-top: 0 !important;
+}
+
+body .content .form-split.form-split .form-group-card > div:has(> textarea) {
+  align-items: flex-start;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+body .content .form-split.form-split .form-group-card > div:has(> textarea) > i {
+  margin-top: 1px !important;
+}
+
+body .content .form-split.form-split .form-group-card > div:has(> i) > textarea {
+  min-height: 58px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Blok responsif ditutup di akhir berkas: aturan ikon versi besar
+   ditulis setelah media query pertama, jadi tanpa ini ia menang juga
+   di layar kecil. */
+@media (max-width: 860px) {
+  body .content .form-split.form-split .form-split__icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 0;
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    font-size: 1.0625rem;
+  }
+
+  body .content .form-split.form-split .form-split__icon::after {
+    right: -3px;
+    bottom: -3px;
+    width: 15px;
+    height: 15px;
+    border-width: 3px;
+    border-bottom-right-radius: 10px;
+  }
+
+  body .content .form-split.form-split .form-split__aside::after {
+    display: none;
+  }
+
+  body .content .form-split.form-split .form-split__title {
+    font-size: 1rem;
+  }
+}
+
+/* ============================================================
+   Gerak. Masuknya kartu sekali jalan; lapisan cahaya bernapas
+   sangat pelan dan hanya mengubah opacity, jadi hanya compositor
+   yang bekerja. Keduanya dimatikan bila pengguna meminta gerak
+   minimal.
+   ============================================================ */
+
+@keyframes fs-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fs-breathe {
+  0%, 100% { opacity: 0.86; }
+  50% { opacity: 1; }
+}
+
+body .content .form-split.form-split {
+  animation: fs-enter 260ms ease-out both;
+}
+
+body .content .form-split.form-split .form-split__aside::after {
+  animation: fs-breathe 9s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .content .form-split.form-split,
+  body .content .form-split.form-split .form-split__aside::after {
+    animation: none;
+  }
+
+  body .content .form-split.form-split *,
+  body .content .form-split.form-split *::before,
+  body .content .form-split.form-split *::after {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ============================================================
+   Perbaikan layar kecil. Mask lengkung itu dibuat untuk panel
+   tinggi dan sempit; pada header yang lebar dan pendek kurvanya
+   memotong sudut kanan dan menyisakan celah putih, jadi di sini
+   mask dimatikan dan headernya menjadi bilah penuh.
+   ============================================================ */
+
+@media (max-width: 860px) {
+  body .content .form-split.form-split .form-split__aside {
+    /* Blok responsif pertama sudah menyetel ini, tapi aturan panel versi
+       desktop ditulis sesudahnya, jadi perataannya disebut ulang di sini. */
+    justify-content: flex-start;
+    padding: 15px 16px;
+    border-radius: 16px 16px 0 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Garis diagonalnya dikecilkan supaya tidak ramai di bilah pendek. */
+  body .content .form-split.form-split .form-split__aside::before {
+    right: -20%;
+    bottom: -40%;
+    width: 90%;
+    height: 180%;
+    opacity: 0.7;
+  }
+
+  /* Aksen lemon mengikuti radius wadah ikon, bukan berdiri sendiri. */
+  body .content .form-split.form-split .form-split__icon::after {
+    right: -2px;
+    bottom: -2px;
+    width: 13px;
+    height: 13px;
+    border-width: 2.5px;
+    border-bottom-right-radius: 12px;
+  }
+
+  body .content .form-split.form-split .form-split__main {
+    padding: 18px 16px;
+  }
+
+  /* Tiga aksen parallelogram diberi ruang dari tombol. */
+  body .content .form-split.form-split > .form-split__main > form > .form-actions {
+    margin-top: 10px;
+    padding-top: 20px;
+  }
+}
+
+/* ------------------------------------------------------------
+   Awal teks disamakan 46px di semua keluarga markup. Tom Select
+   pada Manage Stok diatur operations-ui.css lewat pemilih tujuh
+   bagian ber-!important, jadi pemilih di sini dibuat setara
+   panjangnya; tanpa itu satu baris tetap 42px dan kolomnya
+   terlihat bergeser.
+   ------------------------------------------------------------ */
+
+body .content .form-split.form-split .input-wrapper > .icon + input,
+body .content .form-split.form-split .input-wrapper > .icon + select,
+body .content .form-split.form-split .form-tambah-stok .input-wrapper input,
+body .content .form-split.form-split .form-tambah-stok .input-wrapper select {
+  padding-left: 46px;
+}
+
+body .content .form-split.form-split .input-wrapper > .icon + select ~ .ts-wrapper .ts-control {
+  padding-left: 46px !important;
+}
+
+/* ------------------------------------------------------------
+   Skrip Tom Select menyalin ikon field ke dalam .ts-control,
+   sehingga ikon aslinya dan salinannya tampil bersamaan dengan
+   selisih 3px dan terlihat dobel. Salinannya disembunyikan;
+   ikon asli yang dipertahankan karena ia yang membawa garis
+   pemisah dan sudah sejajar dengan field lain. Elemennya tetap
+   ada di DOM, jadi skripnya tidak terganggu.
+   ------------------------------------------------------------ */
+
+body .content .form-split.form-split .form-group-card:has(> i) .ts-control > i,
+body .content .form-split.form-split .input-wrapper:has(> .icon) .ts-control > i {
+  display: none;
+}
+
+/* Beberapa field hanya punya ikon bawaan Tom Select tanpa ikon
+   sendiri di markup. Di sana salinannya justru satu-satunya ikon,
+   jadi ia dibiarkan tampil dan disamakan bentuknya dengan ikon
+   field lain supaya barisnya tetap sejajar. */
+body .content .form-split.form-split .form-group-card .ts-control > i,
+body .content .form-split.form-split .input-wrapper .ts-control > i {
+  position: absolute;
+  top: 50%;
+  /* Dipatok dari dalam .ts-control yang punya border 1px, jadi 12px
+     di sini sejajar dengan 13px milik ikon field biasa. */
+  left: 12px;
+  width: 21px;
+  height: 20px;
+  margin: 0;
+  transform: translateY(-50%);
+  border-right: 1px solid var(--fs-field-border);
+  color: #047857;
+  font-size: 0.8125rem;
+  line-height: 20px;
+  text-align: left;
+}
+
+/* ------------------------------------------------------------
+   .ts-control milik Tom Select memakai position relative dan
+   z-index 1 sama seperti ikon field, lalu digambar belakangan
+   sehingga latar putihnya menutupi ikon pada field yang latar
+   kontrolnya tidak transparan. Ikonnya dinaikkan satu tingkat
+   supaya selalu tampak.
+   ------------------------------------------------------------ */
+
+body .content .form-split.form-split .form-group-card > i,
+body .content .form-split.form-split .input-wrapper > .icon {
+  z-index: 3;
+}
+
+/* ------------------------------------------------------------
+   Setelah sebuah opsi dipilih, .ts-control berisi dua anak:
+   kotak nilai terpilih dan kolom ketik milik Tom Select. Karena
+   kontrolnya flex-wrap: wrap, kolom ketik turun ke baris kedua
+   dan tinggi field membengkak dari 38px menjadi 50px. Pada
+   select tunggal keduanya dijaga tetap satu baris; select ganda
+   sengaja tidak disentuh karena memang perlu membungkus.
+   ------------------------------------------------------------ */
+
+body .content .form-split.form-split .ts-wrapper.single .ts-control {
+  flex-wrap: nowrap;
+  height: 38px;
+  overflow: hidden;
+}
+
+body .content .form-split.form-split .ts-wrapper.single .ts-control > .item {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body .content .form-split.form-split .ts-wrapper.single .ts-control > input {
+  min-width: 0;
+  flex: 1 1 0;
+}

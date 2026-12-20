@@ -1,0 +1,121 @@
+/* Kepala halaman bersama: jejak navigasi, judul bergaris emas, dan kalimat
+   pengantar. Dipakai seluruh halaman supaya susunannya seragam. */
+
+.page-header {
+  display: block;
+  margin: 0 0 22px;
+}
+
+.page-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+  color: #7b8a81;
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-breadcrumb i {
+  font-size: 0.56rem;
+  opacity: 0.6;
+}
+
+.page-breadcrumb span:last-child {
+  color: #065f46;
+}
+
+.page-title {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 12px;
+  padding-bottom: 7px;
+  color: #17251d;
+  font-size: clamp(1.6rem, 2.6vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+/* Garis emas pendek sebagai penegas judul. */
+.page-title::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 52px;
+  height: 3px;
+  border-radius: 999px;
+  background: #d4a329;
+  content: "";
+}
+
+.page-lede {
+  max-width: 68ch;
+  margin: 0;
+  color: #5d6b63;
+  font-size: 0.92rem;
+}
+
+.page-lede strong {
+  /* Emas tema (#d4a329) hanya mencapai rasio 2.32 di atas putih; nada yang
+     lebih tua ini melewati ambang 3.0 tanpa kehilangan kesan emasnya. */
+  color: #a87a16;
+  font-weight: 700;
+}
+
+/* ---------- Tema gelap ---------- */
+
+body.dark-mode .page-title {
+  color: #e6efea;
+}
+
+body.dark-mode .page-lede {
+  color: #9fb0a9;
+}
+
+/* Di latar gelap emas terang justru yang kontrasnya baik, jadi nada tema
+   dipakai kembali. */
+body.dark-mode .page-lede strong {
+  color: #d4a329;
+}
+
+body.dark-mode .page-breadcrumb {
+  color: #8d9d95;
+}
+
+body.dark-mode .page-breadcrumb span:last-child {
+  color: #6ee7b7;
+}
+
+/* ---------- Layar sempit ---------- */
+
+@media (max-width: 575.98px) {
+  .page-header {
+    margin-bottom: 18px;
+  }
+
+  .page-breadcrumb {
+    font-size: 0.68rem;
+    gap: 6px;
+  }
+
+  .page-lede {
+    font-size: 0.88rem;
+  }
+}
+
+/* Sebagian halaman menaruh tombol aksi sebaris dengan kepala halaman. */
+.page-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  gap: 16px 20px;
+}
+
+.page-header-row > .page-header {
+  margin-bottom: 0;
+}

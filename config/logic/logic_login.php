@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (password_verify($password, $userData['password'])) {
             $_SESSION['user_id'] = $userData['id'];
             $_SESSION['username'] = $userData['username'];
+            $_SESSION['role'] = $userData['role'] ?? 'admin';
             $loginSuccess = true;
         } else {
             $error = "Password salah!";

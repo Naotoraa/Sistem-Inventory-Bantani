@@ -1,3 +1,4 @@
+/* Menata judul dan kolom pencarian pada halaman informasi stok. */
 .table-title {
   font-size: 20px;
   margin-top: 15px;
@@ -34,7 +35,7 @@
   padding-left: 40px;
   padding-right: 40px;
   font-size: 14px;
-  border: 2px solid #689f38;
+  border: 2px solid #065f46;
   border-radius: 20px;
   width: 100%;
   height: 36px;
@@ -70,22 +71,22 @@
   width: auto;
   line-height: 1;
 }
-/* Container Grid */
+/* Menyusun kartu stok dalam kisi yang menyesuaikan lebar layar. */
 .info-stok-section {
   display: grid;
   grid-template-columns: repeat(
     auto-fill,
     minmax(200px, 1fr)
-  ); /* Diperlebar sedikit agar proporsional */
+  ); /* Menjaga lebar kartu tetap seimbang. */
   gap: 24px;
   padding: 20px 25px 40px 25px;
   min-height: 50vh;
 }
 
-/* Card Utama */
+/* Menata kartu utama untuk setiap barang. */
 .stok-card {
   background: #ffffff;
-  border-radius: 20px; /* Lengkungan lebih halus ala UI 2024 */
+  border-radius: 20px; /* Membuat sudut kartu tampak lebih lembut. */
   overflow: hidden;
   box-shadow:
     0 4px 15px rgba(0, 0, 0, 0.03),
@@ -100,14 +101,14 @@
   position: relative;
 }
 
-/* Efek Hover (Mantul & Glow Tipis) */
+/* Memberi sorotan halus saat kartu ditunjuk. */
 .stok-card:hover {
   transform: translateY(-8px);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
-  border-color: #f59e0b; /* Aksen tepi warna amber/kuning saat disentuh */
+  border-color: #f59e0b; /* Memberi aksen kuning pada tepi kartu. */
 }
 
-/* Container Gambar */
+/* Menjaga area gambar tetap berukuran seragam. */
 .card-img-wrapper {
   position: relative;
   width: 100%;
@@ -116,20 +117,101 @@
   background: #f8fafc;
 }
 
-/* Gambar Full Width */
+/* Menyesuaikan gambar agar memenuhi area tanpa berubah bentuk. */
 .stok-card img {
   width: 100%;
   height: 100%;
-  object-fit: cover; /* Mencegah gambar gepeng, otomatis menyesuaikan frame */
+  object-fit: cover; /* Memotong gambar seperlunya agar tetap proporsional. */
   transition: transform 0.5s ease;
 }
 
-/* Efek Zoom in tipis pada gambar saat card di-hover */
+/* Memperbesar gambar sedikit saat kartu ditunjuk. */
 .stok-card:hover img {
   transform: scale(1.08);
 }
 
-/* Badge Kategori Melayang */
+.stock-image-trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.stock-image-trigger img {
+  display: block;
+}
+
+.stock-id-link {
+  align-self: flex-start;
+  margin-bottom: 7px;
+  font-size: 0.76rem;
+  letter-spacing: 0.025em;
+}
+
+.stock-info-modal .modal-content {
+  overflow: hidden;
+  border: 1px solid #e2e9df;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(21, 41, 24, 0.2);
+}
+
+.stock-info-modal .modal-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid #e8ede5;
+  background: #f8fbf6;
+}
+
+.stock-info-modal .modal-title {
+  color: #294521;
+  font-weight: 750;
+}
+
+.stock-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.stock-detail-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #f1f5ef;
+}
+
+.stock-detail-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.stock-detail-list > div {
+  padding: 11px 13px;
+  border: 1px solid #e7ece4;
+  border-radius: 11px;
+  background: #fbfcfa;
+}
+
+.stock-detail-list dt {
+  margin-bottom: 4px;
+  color: #687368;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.stock-detail-list dd {
+  margin: 0;
+  color: #263229;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Menempatkan label kategori di atas gambar. */
 .category-badge {
   position: absolute;
   top: 12px;
@@ -140,13 +222,13 @@
   border-radius: 20px;
   font-size: 11px;
   font-weight: 800;
-  color: #d97706; /* Teks kuning keemasan gelap */
+  color: #d97706; /* Menjaga teks tetap jelas di atas label terang. */
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-/* Area Info Teks */
+/* Menata nama barang dan informasi stok pada kartu. */
 .stok-info {
   padding: 20px;
   display: flex;
@@ -162,12 +244,12 @@
   font-weight: 700;
   line-height: 1.4;
   display: -webkit-box;
-  -webkit-line-clamp: 2; /* Maksimal 2 baris agar card tidak berantakan kalau judul panjang */
+  -webkit-line-clamp: 2; /* Membatasi nama panjang agar tinggi kartu tetap rapi. */
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-/* Pembatas Bawah (Footer Card) */
+/* Memisahkan informasi stok dari isi kartu lainnya. */
 .stok-footer {
   display: flex;
   justify-content: space-between;
@@ -183,21 +265,19 @@
   font-weight: 600;
 }
 
-/* Highlight Angka Stok */
+/* Menonjolkan jumlah stok yang tersedia. */
 .stok-quantity {
   font-weight: 800;
-  color: #d97706; /* Warna amber senada */
+  color: #d97706; /* Menyamakan warna angka dengan label kategori. */
   font-size: 13px;
   background: #fffbeb;
   padding: 6px 12px;
   border-radius: 8px;
 }
 
-/* ==========================================
-   DARK MODE - HALAMAN INFO STOK
-   ========================================== */
+/* Menyesuaikan halaman informasi stok saat tema gelap aktif. */
 
-/* 1. Judul dan Sub-judul */
+/* Menjaga judul halaman tetap terbaca. */
 body.dark-mode .table-title {
   color: #f8fafc;
 }
@@ -206,7 +286,7 @@ body.dark-mode .sub-title {
   color: #94a3b8;
 }
 
-/* 2. Kotak Pencarian (Search Bar) */
+/* Menyesuaikan kolom pencarian pada tema gelap. */
 body.dark-mode .search-container {
   background-color: #1a1a1a;
   border: 1px solid #333333;
@@ -226,7 +306,7 @@ body.dark-mode .search-bar::placeholder {
   color: #64748b;
 }
 
-/* 3. Card Info Stok */
+/* Menyesuaikan kartu informasi stok pada tema gelap. */
 body.dark-mode .stok-card {
   background-color: #1a1a1a;
   border: 1px solid #333333;
@@ -236,13 +316,13 @@ body.dark-mode .stok-card {
     border-color 0.2s ease;
 }
 
-/* Efek Hover Card di Dark Mode */
+/* Memberi sorotan hijau pada kartu yang ditunjuk. */
 body.dark-mode .stok-card:hover {
-  border-color: #689f38; /* Kasih highlight hijau Bantani pas di-hover */
+  border-color: #065f46; /* Menggunakan warna hijau Bantani sebagai sorotan. */
   transform: translateY(-4px);
 }
 
-/* Teks di dalam Card */
+/* Menjaga teks kartu tetap terbaca. */
 body.dark-mode .stok-info h3 {
   color: #f8fafc;
 }
@@ -250,21 +330,150 @@ body.dark-mode .stok-info h3 {
 body.dark-mode .stok-label {
   color: #94a3b8;
 }
-/* Fix untuk Kotak Kuantitas (Tersedia) di Dark Mode */
+/* Menonjolkan jumlah stok pada kartu bertema gelap. */
 body.dark-mode .stok-quantity {
   background-color: rgba(
     250,
     204,
     21,
     0.15
-  ); /* Latar kuning transparan (gelap) */
-  color: #fde047; /* Teks kuning terang biar jelas banget */
-  border: 1px solid rgba(250, 204, 21, 0.3); /* Garis tepi tipis biar estetik */
+  ); /* Memberi latar kuning transparan yang tetap nyaman dilihat. */
+  color: #fde047; /* Menggunakan teks kuning terang agar mudah dibaca. */
+  border: 1px solid rgba(250, 204, 21, 0.3); /* Memisahkan label dari latar kartu. */
 }
 
-/* Opsional: Bikin background badge kategori agak gelap biar gak nabrak */
+/* Menggelapkan label kategori agar selaras dengan tema. */
 body.dark-mode .category-badge {
   background-color: rgba(30, 41, 59, 0.9);
   color: #f8fafc;
   border: 1px solid #334155;
+}
+
+/* Menyelaraskan pencarian dan kartu stok dengan tata letak halaman bersama. */
+body .content-container .search-container {
+  width: min(100%, 360px);
+  margin: 0;
+}
+
+body .content-container .search-bar {
+  min-height: 42px;
+  height: auto;
+  padding: 9px 42px;
+  border: 1px solid #e4e9e2;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: none;
+  color: #202a23;
+}
+
+body .content-container .search-bar:focus {
+  border-color: #065f46;
+  box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.18);
+}
+
+body:not(.dark-mode) .content-container .stok-card {
+  border-color: #e4e9e2;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(30, 48, 34, 0.06);
+}
+
+body:not(.dark-mode) .content-container .stok-card:hover {
+  border-color: #c9daba;
+  box-shadow: 0 12px 28px rgba(30, 48, 34, 0.1);
+  transform: translateY(-3px);
+}
+
+body:not(.dark-mode) .content-container .stok-card:hover img {
+  transform: scale(1.02);
+}
+
+body:not(.dark-mode) .content-container .stok-info h3 {
+  color: #263229;
+}
+
+body:not(.dark-mode) .content-container .category-badge {
+  color: #426d27;
+  box-shadow: 0 3px 10px rgba(30, 48, 34, 0.08);
+}
+
+body:not(.dark-mode) .content-container .stok-quantity {
+  border: 1px solid #dce8d3;
+  background: #edf6f2;
+  color: #426d27;
+}
+
+body.dark-mode .content-container .search-bar {
+  border-color: #414d42;
+  background: #202820;
+  color: #edf3ed;
+}
+
+body.dark-mode .content-container .stok-card {
+  border-color: #303a31;
+  background: #1b211c;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+body.dark-mode .content-container .stok-card:hover img {
+  transform: scale(1.02);
+}
+
+body.dark-mode .content-container .stok-info h3,
+body.dark-mode .content-container .stok-label {
+  color: #e1eae1 !important;
+}
+
+body.dark-mode .content-container .category-badge {
+  border-color: #414d42;
+  background: #202820;
+  color: #d7e8ce;
+}
+
+body.dark-mode .content-container .stok-quantity {
+  border: 1px solid #3b4a38;
+  background: #283425;
+  color: #c8e3b5;
+}
+
+body.dark-mode .stock-id-link,
+body.dark-mode .item-id-link {
+  color: #b7d99e;
+}
+
+body.dark-mode .stock-info-modal .modal-content {
+  border-color: #39453a;
+  background: #1b211c;
+}
+
+body.dark-mode .stock-info-modal .modal-header {
+  border-color: #39453a;
+  background: #202820;
+}
+
+body.dark-mode .stock-info-modal .modal-title,
+body.dark-mode .stock-detail-list dd {
+  color: #e1eae1;
+}
+
+body.dark-mode .stock-detail-image {
+  background: #252e25;
+}
+
+body.dark-mode .stock-detail-list > div {
+  border-color: #39453a;
+  background: #202820;
+}
+
+body.dark-mode .stock-detail-list dt {
+  color: #aab8a9;
+}
+
+@media (max-width: 575.98px) {
+  .stock-detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .stock-detail-image {
+    max-height: 260px;
+  }
 }

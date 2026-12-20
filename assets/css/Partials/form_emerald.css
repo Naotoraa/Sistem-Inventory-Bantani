@@ -1,0 +1,280 @@
+/* ============================================================
+   Emerald Signature — gaya form global
+   ------------------------------------------------------------
+   Satu berkas untuk seluruh form aplikasi, ditautkan sekali lewat
+   partials/navbar.php. Menyasar dua keluarga markup yang dipakai
+   proyek ini: kelas Bootstrap (.form-control/.form-select) pada
+   halaman Buat Akun, Pengaturan, Privilege, dan modal; serta
+   .form-group-card / .input-with-icon pada halaman operasi.
+
+   Hanya tampilan yang diatur di sini. Validasi, nama field, event,
+   dan alur submit tetap milik berkas masing-masing.
+   ============================================================ */
+
+:root {
+  --fm-font: "Plus Jakarta Sans", Manrope, "Sora", Inter, "Segoe UI", sans-serif;
+  --fm-field-bg: #ffffff;
+  --fm-field-border: #dfe7e1;
+  --fm-field-ink: #475569;
+  --fm-placeholder: #94a3b8;
+  --fm-label: #1f2d26;
+  --fm-section: #065f46;
+  --fm-section-bg: #eaf5ee;
+  --fm-divider: #e8eee9;
+  --fm-green: #0b8a5e;
+  --fm-green-deep: #04543b;
+}
+
+body.dark-mode {
+  --fm-field-bg: #1b211c;
+  --fm-field-border: #39453a;
+  --fm-field-ink: #c9d6cb;
+  --fm-placeholder: #7d8c81;
+  --fm-label: #e6eee6;
+  --fm-section: #86efac;
+  --fm-section-bg: #233026;
+  --fm-divider: #2b352d;
+}
+
+/* ---------- Kolom isian ---------- */
+
+body .form-control,
+body .form-select,
+body .modal .form-control,
+body .modal .form-select,
+body .content .form-group-card input,
+body .content .form-group-card select,
+body .content .form-group-card textarea,
+body .content .input-with-icon input,
+body.operations-page .content .form-group-card input,
+body.operations-page .content .form-group-card select,
+body.operations-page .content .form-group-card textarea {
+  min-height: 40px;
+  border: 1px solid var(--fm-field-border);
+  border-radius: 8px;
+  background-color: var(--fm-field-bg);
+  box-shadow: none;
+  color: var(--fm-field-ink);
+  font-family: var(--fm-font);
+  /* Spesifikasi meminta teks di dalam kolom 11–12px bobot 400, lebih kecil
+     dari labelnya, supaya isian terbaca sebagai data bukan judul. */
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+body textarea.form-control,
+body .content .form-group-card textarea {
+  min-height: 92px;
+  padding-top: 10px;
+  resize: vertical;
+}
+
+body .form-control::placeholder,
+body .content .form-group-card input::placeholder,
+body .content .form-group-card textarea::placeholder,
+body .content .input-with-icon input::placeholder {
+  color: var(--fm-placeholder);
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 1;
+}
+
+body .form-select,
+body .content .form-group-card select {
+  padding-right: 34px;
+}
+
+body .form-control:focus,
+body .form-select:focus,
+body .content .form-group-card input:focus,
+body .content .form-group-card select:focus,
+body .content .form-group-card textarea:focus,
+body .content .input-with-icon input:focus {
+  border-color: var(--fm-green);
+  box-shadow: 0 0 0 3px rgba(11, 138, 94, 0.14);
+  outline: 0;
+}
+
+/* Select2 dan Tom Select menggambar kotaknya sendiri; ukurannya disamakan
+   agar tidak berdiri sendiri di antara kolom biasa. */
+body .select2-container .select2-selection--single,
+body .ts-wrapper .ts-control {
+  min-height: 40px;
+  border: 1px solid var(--fm-field-border);
+  border-radius: 8px;
+  background-color: var(--fm-field-bg);
+  color: var(--fm-field-ink);
+  font-family: var(--fm-font);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+body .select2-container .select2-selection__rendered,
+body .select2-container .select2-selection__placeholder,
+body .select2-results__option,
+body .ts-dropdown .option {
+  color: var(--fm-field-ink);
+  font-family: var(--fm-font);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* ---------- Label ---------- */
+
+body .form-label,
+body .content .form-group-card > label,
+body .content .form-group-card label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--fm-label);
+  font-family: var(--fm-font);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* ---------- Ikon di dalam kolom ---------- */
+
+/* Pembungkus opsional: kolom tanpa ikon tetap tampil benar karena padding
+   tambahan hanya berlaku di dalam pembungkus ini. */
+.field-icon {
+  position: relative;
+  display: block;
+}
+
+.field-icon > i {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  color: #7f9488;
+  font-size: 0.8125rem;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+body .field-icon > .form-control,
+body .field-icon > .form-select {
+  padding-left: 38px;
+}
+
+body.dark-mode .field-icon > i {
+  color: #8ca294;
+}
+
+/* ---------- Penanda bagian ---------- */
+
+/* Judul kelompok field: chip hijau dengan garis tipis memanjang ke kanan,
+   dipakai sebagai pemisah antarbagian tanpa menumpuk kartu. */
+.form-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 14px;
+}
+
+.form-section:first-child {
+  margin-top: 6px;
+}
+
+.form-section__label {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border-radius: 7px;
+  background: var(--fm-section-bg);
+  color: var(--fm-section);
+  font-family: var(--fm-font);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* dark_mode.css memutihkan teks lewat daftar pemilih yang menaungi span,
+   jadi warna aksen chip disebut ulang dengan kekhususan setara. */
+body.dark-mode .form-section__label {
+  color: var(--fm-section);
+}
+
+.form-section__rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--fm-divider);
+}
+
+/* Catatan pembuka di atas bagian pertama. */
+.form-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 4px;
+  color: var(--fm-field-ink);
+  font-family: var(--fm-font);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.form-note > i {
+  color: var(--fm-green);
+}
+
+/* ---------- Tombol kirim ---------- */
+
+body .form-actions-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fm-divider);
+}
+
+body .btn-emerald,
+body .content .btn-emerald {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(122deg, var(--fm-green) 0%, var(--fm-green-deep) 100%);
+  box-shadow: 0 4px 14px rgba(4, 84, 59, 0.22);
+  color: #ffffff;
+  font-family: var(--fm-font);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    filter 160ms ease;
+}
+
+body .btn-emerald:hover,
+body .content .btn-emerald:hover {
+  box-shadow: 0 6px 18px rgba(4, 84, 59, 0.28);
+  color: #ffffff;
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+body .btn-emerald:active,
+body .content .btn-emerald:active {
+  transform: none;
+}
+
+/* ---------- Layar kecil ---------- */
+
+@media (max-width: 575.98px) {
+  .form-section {
+    margin: 18px 0 12px;
+  }
+
+  body .form-actions-bar {
+    justify-content: stretch;
+  }
+
+  body .form-actions-bar .btn-emerald {
+    width: 100%;
+    justify-content: center;
+  }
+}

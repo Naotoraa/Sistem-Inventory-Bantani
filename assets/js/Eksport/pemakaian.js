@@ -2,23 +2,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const pdfBtn = document.querySelector("#pemakaian");
 
   pdfBtn.addEventListener("click", async function () {
-    const bulanInput = document.getElementById("bulan");
-    const mingguInput = document.getElementById("minggu");
-
-    const bulanValue = bulanInput?.value;
-    const mingguValue = mingguInput?.value;
-
-    // CEK BULAN
-    if (!bulanValue) {
-      Swal.fire({
-        icon: "warning",
-        title: "Periode belum dipilih",
-        text: "Silakan pilih bulan terlebih dahulu sebelum export.",
-        confirmButtonText: "OK",
-      });
-      bulanInput.focus();
-      return;
-    }
+    const periode = bantaniPeriodeLaporan();
+    // Penyaring mingguan sudah dihapus dari halaman; nilainya dibiarkan
+    // kosong supaya bagian keterangan di bawah tetap berjalan apa adanya.
+    const mingguValue = "";
 
     // CEK DATA VALID
     const dataRows = Array.from(document.querySelectorAll("#tabel-data tr"));
@@ -72,22 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     // PERIODE
-    const [tahun, bulan] = bulanValue.split("-");
-    const namaBulan = [
-      "Januari",
-      "Februari",
-      "Maret",
-      "April",
-      "Mei",
-      "Juni",
-      "Juli",
-      "Agustus",
-      "September",
-      "Oktober",
-      "November",
-      "Desember",
-    ];
-    const bulanText = namaBulan[parseInt(bulan) - 1];
+    const bulanText = periode.teks;
 
     // Mapping minggu ke tanggal
     const mingguMap = {
@@ -100,9 +72,9 @@ document.addEventListener("DOMContentLoaded", function () {
     let periodeText;
     if (mingguValue) {
       const tanggalRange = mingguMap[mingguValue] || "";
-      periodeText = `Periode: Minggu ${mingguValue} (${tanggalRange}) ${bulanText} ${tahun}`;
+      periodeText = `Periode: Minggu ${mingguValue} (${tanggalRange}) ${bulanText}`;
     } else {
-      periodeText = `Periode: ${bulanText} ${tahun}`;
+      periodeText = `Periode: ${bulanText}`;
     }
 
     doc.text(periodeText, 40, 100);

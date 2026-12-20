@@ -1,6 +1,4 @@
-/* =================================
-   DARK MODE GLOBAL
-================================= */
+/* Menyesuaikan warna dasar seluruh halaman saat tema gelap aktif. */
 
 body.dark-mode {
   background-color: #121212;
@@ -14,50 +12,7 @@ body.dark-mode section {
   color: #ffffff;
 }
 
-/* =================================
-   NAVBAR
-================================= */
-
-body.dark-mode .navbar,
-body.dark-mode .navbar-container {
-  background-color: #1e1e1e !important;
-  border-bottom: 1px solid #2a2a2a;
-}
-
-body.dark-mode .navbar a {
-  color: #ffffff !important;
-}
-
-body.dark-mode .navbar a:hover {
-  color: #6faa3f !important;
-}
-
-/* =================================
-   SIDEBAR
-================================= */
-
-body.dark-mode .sidebar {
-  background-color: #1a1a1a !important;
-  border-right: 1px solid #2a2a2a;
-}
-
-body.dark-mode .sidebar a {
-  color: #e4e4e4 !important;
-}
-
-body.dark-mode .sidebar a:hover {
-  background-color: #2a2a2a;
-  color: #6faa3f !important;
-}
-
-body.dark-mode .sidebar .active {
-  background-color: #6faa3f !important;
-  color: #ffffff !important;
-}
-
-/* =================================
-   CARD / PANEL / BOX
-================================= */
+/* Menyesuaikan latar kartu dan panel. */
 
 body.dark-mode .card,
 body.dark-mode .card-setting,
@@ -70,49 +25,8 @@ body.dark-mode .section {
   color: #ffffff;
 }
 
-/* =================================
-   FORM
-================================= */
-
-body.dark-mode input,
-body.dark-mode select,
-body.dark-mode textarea {
-  background-color: #2a2a2a;
-  border: 1px solid #444;
-  color: #ffffff;
-}
-
-body.dark-mode input::placeholder {
-  color: #aaaaaa;
-}
-
-/* =================================
-   TABLE
-================================= */
-
-body.dark-mode table {
-  background-color: #1e1e1e;
-  color: #ffffff;
-  border-color: #444;
-}
-
-body.dark-mode th {
-  background-color: #2a2a2a;
-  color: #ffffff;
-  border-color: #444;
-}
-
-body.dark-mode td {
-  border-color: #444;
-}
-
-body.dark-mode tr:nth-child(even) {
-  background-color: #1a1a1a;
-}
-
-/* =================================
-   TEXT HITAM → PUTIH
-================================= */
+/* Warna dasar teks tema gelap. Tanpa !important agar aturan komponen
+   yang lebih khusus tetap bisa menentukan warnanya sendiri. */
 
 body.dark-mode h1,
 body.dark-mode h2,
@@ -122,16 +36,46 @@ body.dark-mode h5,
 body.dark-mode h6,
 body.dark-mode p,
 body.dark-mode span,
-body.dark-mode label,
 body.dark-mode strong,
 body.dark-mode small,
 body.dark-mode div {
-  color: #ffffff !important;
+  color: #ffffff;
 }
 
-/* =================================
-   GARIS HITAM → TERANG
-================================= */
+/* Halaman operasional memakai token sendiri, jadi cukup tokennya yang
+   ditimpa alih-alih setiap elemennya. */
+
+body.dark-mode.operations-page {
+  --operation-text: #e6efea;
+  --operation-muted: #9fb0a9;
+  --operation-border: #2c3a34;
+}
+
+/* Komponen yang menetapkan warna teks terang sendiri dan kalah
+   kekhususan dari aturan dasar di atas. */
+
+body.dark-mode main.setting-container,
+body.dark-mode .stock-info-modal .modal-title,
+body.dark-mode .content-container .search-bar,
+body.dark-mode.operations-page .content > .table-title,
+body.dark-mode.operations-page .operation-card .table-title {
+  color: #ffffff;
+}
+
+/* Komponen yang memakai !important sendiri sehingga perlu dilawan setara. */
+
+body.dark-mode .activity-detail {
+  color: #c3cfd9 !important;
+}
+
+body.dark-mode .card-setting .text-white,
+body.dark-mode .card-setting > .d-flex .text-white,
+body.dark-mode .card-setting .row h6.text-white,
+body.dark-mode .card-setting .row small.text-white {
+  color: #9fb0a9 !important;
+}
+
+/* Mencerahkan garis pembatas pada tema gelap. */
 
 body.dark-mode hr {
   border-color: #444;
@@ -145,39 +89,43 @@ body.dark-mode .border-right {
   border-color: #444 !important;
 }
 
-/* =================================
-   SCROLLBAR DARK MODE
-================================= */
+/* Menyesuaikan warna bilah gulir. */
 
-body.dark-mode {
-  scrollbar-color: #ffffff #1a1a1a;
+/* Pemilih semesta di style.css menetapkan warna ini pada tiap elemen,
+   jadi penimpaannya juga perlu menjangkau seluruh keturunan. */
+body.dark-mode,
+body.dark-mode * {
+  scrollbar-color: var(--gold) #1d211b;
 }
 
-/* Chrome Edge Safari */
+/* Menerapkan warna bilah gulir pada Chrome, Edge, dan Safari. */
 
 body.dark-mode ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 body.dark-mode ::-webkit-scrollbar-track {
-  background: #1a1a1a;
+  border-radius: 999px;
+  background: #1d211b;
 }
 
 body.dark-mode ::-webkit-scrollbar-thumb {
-  background-color: #ffffff;
-  border-radius: 10px;
-  border: 2px solid #1a1a1a;
+  border-radius: 999px;
+  background-color: var(--gold);
 }
 
 body.dark-mode ::-webkit-scrollbar-thumb:hover {
-  background-color: #e4e4e4;
+  background-color: var(--gold-soft);
 }
 
-/* =================================
-   FOOTER
-================================= */
+body.dark-mode ::-webkit-scrollbar-corner {
+  background: #1d211b;
+}
 
-body.dark-mode footer,
+/* Menyesuaikan tampilan bagian bawah halaman. */
+
+body.dark-mode footer:not(.footer),
 body.dark-mode .footer-container {
   background-color: #1a1a1a !important;
   color: #ffffff !important;
@@ -189,18 +137,11 @@ body.dark-mode .footer-container * {
 }
 
 body.dark-mode .footer-container a:hover {
-  color: #6faa3f !important;
+  color: #047857 !important;
 }
-/* =================================
-   FORCE DARK MODE (CARD + TABLE)
-================================= */
+/* Memastikan kartu dan tabel memakai warna tema gelap. */
 
-/* =================================
-   CARD DARK MODE (SEMUA CARD)
-================================= */
-/* =================================
-   FORM GROUP CARD DARK MODE
-================================= */
+/* Menyesuaikan kartu kelompok formulir. */
 
 body.dark-mode .form-group-card {
   background-color: #1e1e1e;
@@ -208,209 +149,98 @@ body.dark-mode .form-group-card {
   color: #e4e4e4;
 }
 
-/* label */
+/* Menjaga label formulir tetap terbaca. */
 body.dark-mode .form-group-card label {
   color: #e4e4e4 !important;
 }
 
-/* icon */
+/* Menyamakan warna ikon di dalam kartu formulir. */
 body.dark-mode .form-group-card i {
   color: #e4e4e4 !important;
 }
 
-/* input */
+/* Menyesuaikan kolom teks di dalam kartu formulir. */
 body.dark-mode .form-group-card input {
   background-color: #2a2a2a !important;
   border: 1px solid #444 !important;
   color: #ffffff !important;
 }
 
-/* select */
+/* Menyesuaikan daftar pilihan di dalam kartu formulir. */
 body.dark-mode .form-group-card select {
   background-color: #2a2a2a !important;
   border: 1px solid #444 !important;
   color: #ffffff !important;
 }
 
-/* textarea */
+/* Menyesuaikan area teks di dalam kartu formulir. */
 body.dark-mode .form-group-card textarea {
   background-color: #2a2a2a !important;
   border: 1px solid #444 !important;
   color: #ffffff !important;
 }
-
-/* placeholder */
-body.dark-mode input::placeholder,
-body.dark-mode textarea::placeholder {
-  color: #b5b5b5;
+/* style.css sudah memasang `color-scheme: dark` di tema gelap, jadi ikon
+   kalender bawaan peramban memang sudah putih. Membaliknya lagi justru
+   menjadikannya hitam di atas latar gelap, alias lenyap. */
+body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator,
+body.dark-mode input[type="month"]::-webkit-calendar-picker-indicator {
+  filter: none;
 }
 
-/* date input icon */
-body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
-}
-
-/* TABLE */
-body.dark-mode table,
-body.dark-mode .table {
-  background-color: #1e1e1e !important;
-  color: #ffffff !important;
-  border-color: #444 !important;
-}
-
-body.dark-mode table th,
-body.dark-mode table td,
-body.dark-mode .table th,
-body.dark-mode .table td {
-  background-color: #1e1e1e !important;
-  color: #ffffff !important;
-  border-color: #444 !important;
-}
-
-/* header table */
-body.dark-mode thead th {
-  background-color: #2a2a2a !important;
-  color: #ffffff !important;
-}
-
-/* zebra table */
-body.dark-mode tbody tr:nth-child(even) {
-  background-color: #242424 !important;
-}
-
-body.dark-mode tbody tr:nth-child(odd) {
-  background-color: #1e1e1e !important;
-}
-
-/* hover row */
-body.dark-mode tbody tr:hover {
-  background-color: #2f2f2f !important;
-}
-/* =================================
-   FORM COMPONENT DARK MODE
-================================= */
+/* Menyesuaikan komponen formulir pada tema gelap. */
 
 body.dark-mode input,
 body.dark-mode textarea,
 body.dark-mode select,
 body.dark-mode .form-control,
 body.dark-mode .form-select {
-  background-color: #2a2a2a !important;
-  color: #ffffff !important;
-  border: 1px solid #444 !important;
+  background-color: var(--fm-field-bg, #1b211c) !important;
+  color: var(--fm-field-ink, #c9d6cb) !important;
+  border: 1px solid var(--fm-field-border, #39453a) !important;
 }
-
-/* placeholder */
-body.dark-mode input::placeholder,
-body.dark-mode textarea::placeholder {
-  color: #bbbbbb !important;
-}
-
-/* focus */
+/* Menandai kolom formulir yang sedang dipilih. */
 body.dark-mode input:focus,
 body.dark-mode textarea:focus,
 body.dark-mode select:focus,
 body.dark-mode .form-control:focus,
 body.dark-mode .form-select:focus {
-  background-color: #2a2a2a !important;
-  color: #ffffff !important;
-  border-color: #6faa3f !important;
+  background-color: var(--fm-field-bg, #1b211c) !important;
+  color: var(--fm-field-ink, #c9d6cb) !important;
+  border-color: var(--fm-green, #0b8a5e) !important;
   box-shadow: 0 0 0 0.2rem rgba(111, 170, 63, 0.25);
 }
 
-/* option dropdown */
+/* Menyesuaikan pilihan pada daftar turun. */
 body.dark-mode select option {
   background-color: #1e1e1e;
-  color: #ffffff;
+  color: var(--fm-field-ink, #c9d6cb);
 }
 
-/* input date */
+/* Menyesuaikan kolom tanggal. */
 body.dark-mode input[type="date"] {
-  background-color: #2a2a2a !important;
-  color: #ffffff !important;
+  background-color: var(--fm-field-bg, #1b211c) !important;
+  color: var(--fm-field-ink, #c9d6cb) !important;
 }
 
-/* input number */
+/* Menyesuaikan kolom angka. */
 body.dark-mode input[type="number"] {
-  background-color: #2a2a2a !important;
-  color: #ffffff !important;
+  background-color: var(--fm-field-bg, #1b211c) !important;
+  color: var(--fm-field-ink, #c9d6cb) !important;
 }
 
-/* input group (icon kanan kiri) */
+/* Menyatukan warna kolom isian dan ikon pendampingnya. */
 body.dark-mode .input-group-text {
   background-color: #2a2a2a !important;
   border: 1px solid #444 !important;
   color: #ffffff !important;
 }
 
-/* label */
+/* Mencerahkan label formulir. */
 body.dark-mode label,
 body.dark-mode .form-label {
   color: #ffffff !important;
 }
-/* =================================
-   SIDEBAR MENU & SUBMENU DARK MODE
-================================= */
-
-body.dark-mode .sidebar {
-  background-color: #1a1a1a !important;
-  border-right: 1px solid #2a2a2a;
-}
-
-/* menu utama */
-body.dark-mode .sidebar .nav-link {
-  color: #e4e4e4 !important;
-}
-
-body.dark-mode .sidebar .nav-link i {
-  color: #e4e4e4 !important;
-}
-
-body.dark-mode .sidebar .nav-link:hover {
-  background-color: #2a2a2a !important;
-  color: #6faa3f !important;
-}
-
-/* nav item */
-body.dark-mode .sidebar .nav-item {
-  background-color: transparent;
-}
-
-/* submenu container */
-body.dark-mode .sidebar .submenu {
-  background-color: #1a1a1a !important;
-  border-left: 2px solid #2a2a2a;
-}
-
-/* submenu item */
-body.dark-mode .sidebar .submenu-item {
-  color: #d4d4d4 !important;
-  background-color: transparent !important;
-}
-
-/* hover submenu */
-body.dark-mode .sidebar .submenu-item:hover {
-  background-color: #2a2a2a !important;
-  color: #6faa3f !important;
-}
-
-/* icon submenu */
-body.dark-mode .sidebar .submenu-item i {
-  color: #d4d4d4 !important;
-}
-
-/* active menu */
-body.dark-mode .sidebar .active {
-  background-color: #6faa3f !important;
-  color: #ffffff !important;
-}
-
-body.dark-mode .sidebar .active i {
-  color: #ffffff !important;
-}
-/* =================================
-   TOM SELECT DARK MODE
-================================= */
+/* Menyesuaikan daftar pilihan Tom Select pada tema gelap. */
 
 body.dark-mode .ts-control {
   background-color: #2a2a2a !important;
@@ -439,62 +269,18 @@ body.dark-mode .ts-dropdown .option {
 body.dark-mode .ts-dropdown .option:hover,
 body.dark-mode .ts-dropdown .active {
   background-color: #2a2a2a !important;
-  color: #6faa3f !important;
+  color: #047857 !important;
 }
 
 body.dark-mode .ts-dropdown .selected {
-  background-color: #6faa3f !important;
+  background-color: #047857 !important;
   color: #ffffff !important;
 }
 
 body.dark-mode .ts-control.single .ts-control {
   background-color: #2a2a2a !important;
 }
-/* =================================
-   NAVBAR PROFILE DROPDOWN DARK MODE
-================================= */
-
-body.dark-mode .navbar-icons {
-  color: #ffffff;
-}
-
-/* dropdown panel */
-body.dark-mode .profile-dropdown {
-  background-color: #1e1e1e !important;
-  border: 1px solid #2a2a2a;
-  color: #ffffff;
-}
-
-/* info user */
-body.dark-mode .profile-info {
-  border-bottom: 1px solid #2a2a2a;
-}
-
-body.dark-mode .profile-info strong {
-  color: #ffffff !important;
-}
-
-body.dark-mode .profile-info small {
-  color: #cfcfcf !important;
-}
-
-/* menu action */
-body.dark-mode .profile-actions a {
-  color: #e4e4e4 !important;
-}
-
-body.dark-mode .profile-actions a:hover {
-  background-color: #2a2a2a;
-  color: #6faa3f !important;
-}
-
-/* icon */
-body.dark-mode .profile-actions i {
-  color: #ffffff;
-}
-/* =================================
-   FORM TAMBAH STOK DARK MODE
-================================= */
+/* Menyesuaikan formulir tambah stok pada tema gelap. */
 
 body.dark-mode .barang,
 body.dark-mode .tambah-stok {
@@ -503,44 +289,29 @@ body.dark-mode .tambah-stok {
   color: #ffffff;
 }
 
-/* judul */
+/* Mencerahkan judul formulir. */
 body.dark-mode .input-title,
 body.dark-mode .sub-input-title {
   color: #ffffff !important;
 }
 
-/* label */
+/* Mencerahkan label formulir. */
 body.dark-mode label {
   color: #ffffff !important;
 }
 
-/* input wrapper */
+/* Menata wadah kolom isian. */
 body.dark-mode .input-wrapper {
   background-color: #2a2a2a;
   border: 1px solid #444;
 }
 
-/* icon input */
+/* Menyamakan warna ikon kolom isian. */
 body.dark-mode .input-wrapper i {
   color: #ffffff;
 }
 
-/* input */
-body.dark-mode input,
-body.dark-mode select,
-body.dark-mode textarea {
-  background-color: #2a2a2a;
-  border: 1px solid #444;
-  color: #ffffff;
-}
-
-/* placeholder */
-body.dark-mode input::placeholder,
-body.dark-mode textarea::placeholder {
-  color: #bfbfbf;
-}
-
-/* upload file */
+/* Menyesuaikan tombol unggah berkas. */
 body.dark-mode .custom-file-upload {
   background-color: #2a2a2a;
   border: 1px dashed #444;
@@ -551,7 +322,7 @@ body.dark-mode .custom-file-upload:hover {
   background-color: #333;
 }
 
-/* button */
+/* Menyamakan tampilan tombol simpan dan batal. */
 body.dark-mode .cancel-btn {
   background-color: #333;
   color: #ffffff;
@@ -559,14 +330,14 @@ body.dark-mode .cancel-btn {
 }
 
 body.dark-mode .save-btn {
-  background-color: #6faa3f;
+  background-color: #047857;
   color: #ffffff;
 }
 
 body.dark-mode .save-btn:hover {
   background-color: #5a9335;
 }
-/* SWEETALERT DARK MODE */
+/* Menyesuaikan dialog SweetAlert pada tema gelap. */
 
 body.dark-mode .swal2-popup {
   background: #1e1e1e !important;
@@ -581,11 +352,11 @@ body.dark-mode .swal2-html-container {
   color: #d1d1d1 !important;
 }
 
-body.dark-mode .swal2-confirm {
-  background-color: #6faa3f !important;
+body.dark-mode .swal2-confirm:not([style*="background"]) {
+  background-color: #047857 !important;
 }
 
-body.dark-mode .swal2-cancel {
+body.dark-mode .swal2-cancel:not([style*="background"]) {
   background-color: #444 !important;
   color: #fff !important;
 }
@@ -593,7 +364,7 @@ body.dark-mode .swal2-cancel {
 body.dark-mode .swal2-icon {
   border-color: #666 !important;
 }
-/* DARK MODE PAGINATION */
+/* Menyesuaikan navigasi halaman pada tema gelap. */
 
 body.dark-mode .pag-link {
   background: #1f1f1f;
@@ -606,44 +377,49 @@ body.dark-mode .pag-link:hover {
 }
 
 body.dark-mode .pag-link.active {
-  background-color: #689f38;
+  background-color: #065f46;
   color: #fff;
-  border-color: #689f38;
+  border-color: #065f46;
 }
 
-/* icon tangan */
+/* Menyamakan warna ikon petunjuk. */
 body.dark-mode #hand-icon {
   color: #fff;
 }
-/* SweetAlert Dark Mode */
+
+
+
+
+/* Menata tampilan dasar SweetAlert tanpa menimpa warna khusus tiap dialog. */
 .swal2-popup {
-  background: #1e1e2f !important;
-  color: #fff !important;
-  border-radius: 12px;
+  border-radius: 16px;
 }
 
-.swal2-title {
-  color: #fff !important;
+.swal2-confirm:not([style*="background"]) {
+  border: 0;
+  background: #065f46;
 }
 
-.swal2-html-container {
-  color: #cfcfcf !important;
+.swal2-confirm:not([style*="background"]):hover {
+  background: #064e3b;
 }
 
-.swal2-confirm {
-  background: linear-gradient(135deg, #4f46e5, #9333ea) !important;
-  border: none !important;
+.swal2-cancel:not([style*="background"]) {
+  border: 0;
+  background: #e9ede7;
+  color: #465349;
 }
 
-.swal2-confirm:hover {
-  background: linear-gradient(135deg, #4338ca, #7e22ce) !important;
+body.dark-mode .swal2-confirm:not([style*="background"]) {
+  background: #047857;
 }
 
-.swal2-icon {
-  border-color: transparent !important;
+body.dark-mode .swal2-cancel:not([style*="background"]) {
+  background: #444;
+  color: #fff;
 }
 
-/* MODAL DARK MODE */
+/* Menyesuaikan jendela dialog pada tema gelap. */
 body.dark-mode .modal-content {
   background: #1e1e1e;
   color: #fff;
@@ -658,7 +434,7 @@ body.dark-mode .modal-footer {
   border-top: 1px solid #333;
 }
 
-/* input di modal */
+/* Menyesuaikan kolom isian di dalam jendela dialog. */
 body.dark-mode .modal-content input,
 body.dark-mode .modal-content select,
 body.dark-mode .modal-content textarea {
@@ -667,39 +443,39 @@ body.dark-mode .modal-content textarea {
   border: 1px solid #555;
 }
 
-/* focus */
+/* Menandai kolom yang sedang dipilih di dalam dialog. */
 body.dark-mode .modal-content input:focus,
 body.dark-mode .modal-content select:focus,
 body.dark-mode .modal-content textarea:focus {
   background: #333;
   color: #fff;
-  border-color: #689f38;
+  border-color: #065f46;
   box-shadow: none;
 }
 
-/* label */
+/* Mencerahkan label di dalam dialog. */
 body.dark-mode .modal-content label {
   color: #ccc;
 }
 
-/* tombol close */
+/* Mencerahkan tombol tutup dialog. */
 body.dark-mode .modal-header .btn-close {
   filter: invert(1);
 }
 
-/* SECTION INFO STOK DARK */
+/* Menyesuaikan bagian informasi stok pada tema gelap. */
 body.dark-mode .info-stok-section {
   background: transparent;
 }
 
-/* CARD STOK */
+/* Menata kartu stok. */
 body.dark-mode .stok-card {
   background: #1e1e1e;
   border: 1px solid #333;
   color: #fff;
 }
 
-/* TEXT DI CARD */
+/* Mencerahkan teks pada kartu stok. */
 body.dark-mode .stok-card h3 {
   color: #ffffff;
 }
@@ -708,14 +484,12 @@ body.dark-mode .stok-card p {
   color: #cccccc;
 }
 
-/* hover biar enak */
+/* Menyorot kartu stok saat ditunjuk. */
 body.dark-mode .stok-card:hover {
   background: #252525;
-  border-color: #689f38;
+  border-color: #065f46;
 }
-/* =========================
-   DARK MODE - INFO STOK CARD
-========================= */
+/* Menyesuaikan isi, gambar, dan sorotan kartu informasi stok. */
 
 body.dark-mode .stok-card {
   background: #1e1e1e;
@@ -723,36 +497,303 @@ body.dark-mode .stok-card {
   color: #ffffff;
 }
 
-/* isi card */
+/* Menata isi kartu stok. */
 body.dark-mode .stok-card .stok-info {
   background: transparent !important;
   color: #e4e4e4;
 }
 
-/* judul barang */
+/* Mencerahkan nama barang. */
 body.dark-mode .stok-card .stok-info h3 {
   color: #ffffff;
 }
 
-/* text kategori */
+/* Mencerahkan kategori barang. */
 body.dark-mode .stok-card .stok-info p {
   color: #bdbdbd;
 }
 
-/* strong text */
+/* Menegaskan teks penting. */
 body.dark-mode .stok-card .stok-info strong {
   color: #ffffff;
 }
 
-/* gambar biar nyatu sama dark */
+/* Menyamakan latar gambar dengan tema gelap. */
 body.dark-mode .stok-card img {
   background: #2a2a2a;
   border-radius: 6px;
 }
 
-/* hover effect biar lebih hidup */
+/* Memberi sorotan halus saat kartu ditunjuk. */
 body.dark-mode .stok-card:hover {
-  border-color: #689f38;
+  border-color: #065f46;
   transform: translateY(-3px);
   transition: 0.3s ease;
+}
+
+body.dark-mode .modal .modal-content {
+  border-color: #39453a;
+  background: #1b211c;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.54);
+}
+
+body.dark-mode .modal .modal-header {
+  border-bottom-color: #39453a;
+  background: linear-gradient(125deg, #174b31, #397c35);
+}
+
+body.dark-mode .modal .modal-footer,
+body.dark-mode .stock-modal-details > div {
+  border-color: #39453a;
+  background: #202820;
+}
+
+body.dark-mode .stock-modal-id {
+  border-color: #39453a;
+  background: #263426;
+}
+
+body.dark-mode .stock-modal-id span,
+body.dark-mode .stock-modal-details dt {
+  color: #aab8a9;
+}
+
+body.dark-mode .stock-modal-id strong,
+body.dark-mode .stock-modal-details dd {
+  color: #e1eae1;
+}
+
+body.dark-mode .swal2-popup {
+  border-color: #39453a !important;
+  background: #1b211c !important;
+}
+
+body.dark-mode .swal2-title {
+  color: #e1eae1 !important;
+}
+
+body.dark-mode .swal2-html-container {
+  color: #aab8a9 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+}
+
+/* Filter stok (info_stok & manage_stok). Komponennya ditulis inline di
+   halaman dan hanya punya palet terang, jadi versi gelapnya ditaruh di sini
+   agar tidak jadi pulau putih di atas latar gelap. */
+body.dark-mode .bantani-stock-filter .bsf-trigger {
+  border-color: #2f6b55;
+  background: #1b2a24;
+  color: #a9e3cc;
+}
+body.dark-mode .bantani-stock-filter .bsf-trigger:hover {
+  background: #233a31;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
+}
+body.dark-mode .bantani-stock-filter .bsf-label {
+  color: inherit;
+}
+body.dark-mode .bantani-stock-filter .bsf-icon,
+body.dark-mode .bantani-stock-filter .bsf-chevron {
+  color: #6fa992;
+}
+body.dark-mode .bantani-stock-filter .bsf-menu {
+  border-color: #2c3a34;
+  background: #16211d;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+body.dark-mode .bantani-stock-filter .bsf-option {
+  color: #dce6e1;
+}
+body.dark-mode .bantani-stock-filter .bsf-option:hover,
+body.dark-mode .bantani-stock-filter .bsf-option.is-active {
+  background: rgba(22, 107, 82, 0.22);
+  color: #a9e3cc;
+}
+body.dark-mode .bantani-stock-filter .bsf-check {
+  color: #34d399;
+}
+
+/* Utilitas .text-muted dari Bootstrap memakai warna nyaris hitam dengan
+   !important, jadi perlu dilawan setara di tema gelap. */
+body.dark-mode .text-muted {
+  color: #9fb0a9 !important;
+}
+
+/* Panel terang di dalam kartu setting (dipakai halaman import excel). */
+body.dark-mode .card-setting .row > div > .p-3,
+body.dark-mode .bg-light {
+  border-color: #2c3a34 !important;
+  background: #16211d !important;
+}
+
+/* ==========================================================
+   Modal detail barang (.modal-estetik) dalam tema gelap.
+   Semua permukaannya ditulis inline di halaman dengan palet
+   terang dan sebagian memakai !important, jadi ditimpa setara.
+   ========================================================== */
+body.dark-mode .modal-estetik .modal-content {
+  border-color: #2c3a34 !important;
+  background: #16211d !important;
+  color: #dce6e1 !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55) !important;
+}
+body.dark-mode .modal-estetik .v2-photo-box {
+  border-color: #2c3a34;
+  background: #1b2a24;
+}
+body.dark-mode .modal-estetik .v2-section-title {
+  color: #e6efea;
+}
+body.dark-mode .modal-estetik .v2-field-label {
+  color: #9fb0a9;
+}
+body.dark-mode .modal-estetik .v2-field-box {
+  border-color: #2c3a34;
+  background: #1b2a24;
+}
+body.dark-mode .modal-estetik .v2-field-box:hover {
+  border-color: #2f6b55;
+}
+body.dark-mode .modal-estetik .v2-field-box input {
+  border: none !important;
+  background: transparent !important;
+  color: #e6efea !important;
+}
+body.dark-mode .modal-estetik .v2-stat-slate {
+  border-color: #33413a;
+  background: #1b2a24;
+  color: #cbd8d2;
+}
+body.dark-mode .modal-estetik .v2-stat-emerald {
+  border-color: #2f6b55;
+  background: #152f26;
+  color: #6ee7b7;
+}
+body.dark-mode .modal-estetik .v2-stat-blue {
+  border-color: #2b4a6b;
+  background: #14222f;
+  color: #7dd3fc;
+}
+body.dark-mode .modal-estetik .v2-stat-amber {
+  border-color: #6b5222;
+  background: #2b2312;
+  color: #fcd34d;
+}
+body.dark-mode .modal-estetik .v2-stat-rose {
+  border-color: #6b2b36;
+  background: #2b151a;
+  color: #fda4af;
+}
+body.dark-mode .modal-estetik .v2-danger-zone {
+  border-color: #6b2b36;
+  background: #2b151a;
+}
+body.dark-mode .modal-estetik .v2-danger-zone,
+body.dark-mode .modal-estetik .v2-danger-zone :is(div, span, small, strong) {
+  color: #fda4af;
+}
+body.dark-mode .modal-estetik .btn-outline-secondary {
+  border-color: #3a4a43 !important;
+  background: #1b2a24 !important;
+  color: #dce6e1 !important;
+}
+body.dark-mode .modal-estetik .btn-outline-secondary:hover {
+  background: #233a31 !important;
+}
+body.dark-mode .modal-estetik :is(.text-muted, .v2-stat-lbl) {
+  color: inherit !important;
+  opacity: 0.78;
+}
+
+/* ==========================================================
+   Modal import excel (#excelImportModal) dalam tema gelap.
+   Beberapa teksnya memakai atribut style langsung di HTML,
+   jadi warnanya perlu !important agar bisa ditimpa.
+   ========================================================== */
+body.dark-mode #excelImportModal .modal-content {
+  border-color: #2c3a34 !important;
+  background: #16211d !important;
+  color: #dce6e1 !important;
+}
+body.dark-mode #excelImportModal .modal-header.bantani-modal-header,
+body.dark-mode #excelImportModal .modal-footer {
+  border-color: #2c3a34 !important;
+  background: #16211d !important;
+  color: #dce6e1 !important;
+}
+body.dark-mode #excelImportModal :is(.modal-title, .bantani-modal-title) {
+  color: #e6efea !important;
+}
+body.dark-mode #excelImportModal :is(.bantani-modal-subtitle, .bantani-stat-pill .stat-lbl) {
+  color: #9fb0a9 !important;
+}
+body.dark-mode #excelImportModal :is(label, .form-label) {
+  color: #cbd8d2 !important;
+}
+body.dark-mode #excelImportModal :is(.bantani-template-card, .bantani-stat-pill) {
+  border-color: #2c3a34;
+  background: #1b2a24;
+}
+body.dark-mode #excelImportModal :is(.bantani-template-card, .bantani-import-dropzone) div[style] {
+  color: #dce6e1 !important;
+}
+body.dark-mode #excelImportModal .bantani-header-icon {
+  background: #152f26;
+  color: #6ee7b7;
+}
+body.dark-mode #excelImportModal .bantani-import-dropzone {
+  border-color: #2f6b55;
+  background: #15241f;
+}
+body.dark-mode #excelImportModal .bantani-import-dropzone:hover,
+body.dark-mode #excelImportModal .bantani-import-dropzone.dragover {
+  border-color: #34d399;
+  background: #1a2f27;
+}
+body.dark-mode #excelImportModal .bantani-drop-icon {
+  background: #152f26;
+  color: #6ee7b7;
+}
+body.dark-mode #excelImportModal :is(.bantani-btn-outline-emerald, .bantani-btn-close-outline) {
+  border-color: #2f6b55;
+  background: #1b2a24;
+}
+body.dark-mode #excelImportModal .bantani-btn-outline-emerald {
+  color: #6ee7b7 !important;
+}
+body.dark-mode #excelImportModal .bantani-btn-close-outline {
+  border-color: #3a4a43;
+  color: #dce6e1 !important;
+}
+body.dark-mode #excelImportModal :is(.bantani-btn-outline-emerald, .bantani-btn-close-outline):hover {
+  background: #233a31;
+}
+body.dark-mode #excelImportModal .btn-close {
+  filter: invert(1) grayscale(100%) brightness(1.8) !important;
+}
+body.dark-mode #excelImportModal .stat-val.text-dark {
+  color: #e6efea !important;
+}
+body.dark-mode #excelImportModal code[style] {
+  color: #6ee7b7 !important;
+}
+body.dark-mode #excelImportModal .text-muted {
+  color: #9fb0a9 !important;
+}
+
+
+/* Saat tema berganti, semua transisi dimatikan sesaat supaya warnanya
+   berpindah seketika, bukan memudar satu per satu. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+body.dark-mode #excelImportModal .bantani-stat-pill .stat-val.text-warning {
+  color: #fbbf24 !important;
 }

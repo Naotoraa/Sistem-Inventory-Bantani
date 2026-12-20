@@ -1,0 +1,521 @@
+/* ==========================================================================
+   Bantani Filter Toolbar - Emerald Gold
+   Dipakai bersama oleh Manage Stok, Item, dan Expenses. Semua ukuran dan
+   warna diambil dari variabel supaya satu perubahan berlaku di semua modul.
+   ========================================================================== */
+.bantani-toolbar-wrap {
+  --ftb-emerald: var(--emerald, #065f46);
+  --ftb-emerald-deep: var(--emerald-deep, #064e3b);
+  --ftb-gold: var(--gold, #d4a329);
+  --ftb-mint: #ecfdf5;
+  --ftb-surface: #ffffff;
+  --ftb-border: #d9e6df;
+  --ftb-text: #1f2937;
+  --ftb-muted: #6b7280;
+  --ftb-h: 40px;
+  --ftb-radius: 10px;
+
+  margin-bottom: 14px;
+}
+
+.bantani-toolbar {
+  display: flex;
+  /* Arahnya ditulis tegas: expenses.css memberi flex-direction: column ke
+     setiap <form>, dan toolbar ini sendiri sebuah form. */
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+/* ---------- Kolom pencarian ---------- */
+.bantani-tb-search {
+  display: flex;
+  width: 290px;
+  max-width: 100%;
+  height: var(--ftb-h);
+  align-items: center;
+  padding: 0 12px 0 5px;
+  border: 1px solid var(--ftb-border);
+  border-radius: var(--ftb-radius);
+  background: var(--ftb-surface);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.bantani-tb-search:focus-within {
+  border-color: var(--ftb-emerald);
+  box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.1);
+}
+
+.bantani-tb-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 0 9px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ftb-text);
+  font-size: 13px;
+}
+
+.bantani-tb-search img {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* ---------- Pil ikon kecil di depan tiap kontrol ---------- */
+.bantani-tb-icon-pill {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--ftb-mint);
+  color: var(--ftb-emerald);
+  font-size: 12.5px;
+}
+
+/* ---------- Kontrol select dan tanggal ---------- */
+.bantani-tb-control {
+  display: inline-flex;
+  height: var(--ftb-h);
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px 0 5px;
+  border: 1px solid var(--ftb-border);
+  border-radius: var(--ftb-radius);
+  background: var(--ftb-surface);
+  color: var(--ftb-text);
+  font-size: 13px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.bantani-tb-control:hover,
+.bantani-tb-control:focus-within {
+  border-color: var(--ftb-emerald);
+}
+
+.bantani-tb-control:focus-within {
+  box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.1);
+}
+
+.bantani-tb-control.is-active {
+  border-color: var(--ftb-emerald);
+  background: var(--ftb-mint);
+}
+
+.bantani-tb-control select,
+.bantani-tb-control input {
+  max-width: 190px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------- Tombol ---------- */
+.bantani-tb-btn-emerald {
+  display: inline-flex;
+  height: var(--ftb-h);
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--ftb-emerald);
+  border-radius: var(--ftb-radius);
+  background: var(--ftb-emerald);
+  color: #fff !important;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.bantani-tb-btn-emerald:hover {
+  background: var(--ftb-emerald-deep);
+}
+
+.bantani-tb-btn-emerald .ftb-count {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ftb-gold);
+  color: #3f2d05;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bantani-tb-btn-reset {
+  display: inline-flex;
+  height: var(--ftb-h);
+  min-width: var(--ftb-h);
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid var(--ftb-border);
+  border-radius: var(--ftb-radius);
+  background: var(--ftb-surface);
+  color: var(--ftb-emerald) !important;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.bantani-tb-btn-reset:hover {
+  border-color: var(--ftb-emerald);
+  background: var(--ftb-mint);
+}
+
+/* ---------- Popover ---------- */
+.bantani-tb-popover-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.bantani-tb-popover {
+  position: absolute;
+  z-index: 1060;
+  top: calc(100% + 10px);
+  right: 0;
+  display: none;
+  width: 440px;
+  max-width: calc(100vw - 28px);
+  overflow: hidden;
+  border: 1px solid var(--ftb-border);
+  border-radius: 14px;
+  background: var(--ftb-surface);
+  box-shadow: 0 18px 40px rgba(6, 78, 59, 0.18);
+}
+
+.bantani-tb-popover.is-open {
+  display: block;
+}
+
+/* Ekor kecil yang menunjuk ke tombol pemicunya. */
+.bantani-tb-popover::before {
+  position: absolute;
+  top: -6px;
+  right: 26px;
+  width: 11px;
+  height: 11px;
+  border-top: 1px solid var(--ftb-border);
+  border-left: 1px solid var(--ftb-border);
+  background: var(--ftb-emerald);
+  border-color: var(--ftb-emerald);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.bantani-tb-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  /* Garis emas tipis sebagai pemisah kepala popover. */
+  border-bottom: 2px solid var(--ftb-gold);
+  background: var(--ftb-emerald);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bantani-tb-pop-head .btn-close {
+  filter: invert(1) grayscale(100%) brightness(2);
+}
+
+.bantani-tb-pop-body {
+  display: grid;
+  padding: 16px;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bantani-tb-pop-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.bantani-tb-pop-input {
+  display: flex;
+  height: var(--ftb-h);
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px 0 5px;
+  border: 1px solid var(--ftb-border);
+  border-radius: var(--ftb-radius);
+  background: var(--ftb-surface);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.bantani-tb-pop-input:focus-within {
+  border-color: var(--ftb-emerald);
+}
+
+.bantani-tb-pop-input.is-active {
+  border-color: var(--ftb-emerald);
+  background: var(--ftb-mint);
+}
+
+.bantani-tb-pop-input select,
+.bantani-tb-pop-input input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ftb-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.bantani-tb-pop-input.is-active select,
+.bantani-tb-pop-input.is-active input {
+  color: var(--ftb-emerald);
+  font-weight: 600;
+}
+
+/* Satu kolom penuh untuk pasangan tanggal. */
+.bantani-tb-pop-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.bantani-tb-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bantani-tb-range .bantani-tb-pop-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.bantani-tb-range-sep {
+  flex-shrink: 0;
+  color: var(--ftb-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bantani-tb-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid #eef2f0;
+}
+
+.bantani-tb-pop-count {
+  flex: 1;
+  color: var(--ftb-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+/* ---------- Cip filter aktif ---------- */
+.bantani-tb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  gap: 7px;
+}
+
+.bantani-tb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px;
+  border: 1px solid var(--ftb-border);
+  border-radius: 999px;
+  background: var(--ftb-mint);
+  color: var(--ftb-emerald);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bantani-tb-chip button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ftb-emerald);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   Tema gelap
+   ========================================================================== */
+body.dark-mode .bantani-toolbar-wrap {
+  --ftb-mint: #152f26;
+  --ftb-surface: #1b2a24;
+  --ftb-border: #2c3a34;
+  --ftb-text: #e6efea;
+  --ftb-muted: #9fb0a9;
+}
+
+body.dark-mode .bantani-tb-icon-pill {
+  color: #6ee7b7;
+}
+
+body.dark-mode .bantani-tb-control.is-active,
+body.dark-mode .bantani-tb-pop-input.is-active {
+  border-color: #2f6b55;
+  /* Latar mint terlihat menyala di tema gelap dan membuat kontrol aktif
+     seperti tombol lain; penanda aktif cukup lewat garis tepi dan teks. */
+  background: var(--ftb-surface);
+}
+
+/* Logo berwarna penuh menonjol janggal di dalam kolom pencarian gelap. */
+body.dark-mode .bantani-tb-search img {
+  display: none;
+}
+
+body.dark-mode .bantani-tb-popover {
+  background: #16211d;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .bantani-tb-pop-field label {
+  color: #cbd8d2;
+}
+
+body.dark-mode .bantani-tb-pop-foot {
+  border-top-color: #2c3a34;
+}
+
+body.dark-mode .bantani-tb-btn-reset {
+  color: #6ee7b7 !important;
+}
+
+body.dark-mode .bantani-tb-chip {
+  color: #6ee7b7;
+}
+
+body.dark-mode .bantani-tb-chip button {
+  color: #6ee7b7;
+}
+
+/* dark_mode.css memberi semua input latar #2a2a2a dan garis tepi #444 dengan
+   !important, sehingga muncul kotak di dalam pil toolbar. `!important` hanya
+   bisa dikalahkan oleh `!important` lain, jadi penimpaan ini memakainya pula,
+   dibatasi ketat pada kontrol milik toolbar. */
+body.dark-mode .bantani-tb-search input,
+body.dark-mode .bantani-tb-control select,
+body.dark-mode .bantani-tb-control input,
+body.dark-mode .bantani-tb-pop-input select,
+body.dark-mode .bantani-tb-pop-input input {
+  border: 0 !important;
+  background-color: transparent !important;
+  color: var(--ftb-text) !important;
+}
+
+body.dark-mode .bantani-tb-control.is-active select,
+body.dark-mode .bantani-tb-control.is-active input,
+body.dark-mode .bantani-tb-pop-input.is-active select,
+body.dark-mode .bantani-tb-pop-input.is-active input {
+  color: #6ee7b7 !important;
+}
+
+/* ==========================================================================
+   Responsif
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  .bantani-toolbar {
+    gap: 8px;
+  }
+
+  .bantani-tb-search {
+    width: 100%;
+  }
+
+  .bantani-tb-control,
+  .bantani-tb-control select {
+    max-width: 100%;
+  }
+
+  /* minmax(0, 1fr) dipakai lagi: 1fr saja tidak mau menyusut di bawah lebar
+     isinya, sehingga kolomnya melebihi popover. */
+  .bantani-tb-pop-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Di layar sempit popover menempel ke bawah layar sebagai lembar. Dengan
+     position: fixed, top: calc(100% + 10px) jatuh di luar layar, jadi
+     penempatannya diukur dari bawah. */
+  .bantani-tb-popover {
+    position: fixed;
+    top: auto;
+    right: 14px;
+    bottom: 14px;
+    left: 14px;
+    width: auto;
+    max-width: none;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .bantani-tb-popover::before {
+    display: none;
+  }
+
+  /* Pasangan tanggal turun ke dua baris supaya tidak terjepit. */
+  .bantani-tb-range {
+    flex-wrap: wrap;
+  }
+
+  .bantani-tb-range .bantani-tb-pop-input {
+    flex: 1 1 100%;
+  }
+
+  .bantani-tb-range-sep {
+    display: none;
+  }
+
+  .bantani-tb-pop-foot {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* --------------------------------------------------------------
+   Peramban memberi kolom pencarian latar isian otomatis (kotak
+   terang di tengah bilah) begitu kata kunci pernah dikirim lewat
+   form GET. Atribut autocomplete="off" sudah mematikan sarannya;
+   dua aturan di bawah ini membereskan sisa warnanya pada mesin
+   WebKit, yang mengabaikan background biasa pada field terisi.
+   -------------------------------------------------------------- */
+
+.bantani-tb-search input:-webkit-autofill,
+.bantani-tb-search input:-webkit-autofill:hover,
+.bantani-tb-search input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ftb-text);
+  box-shadow: 0 0 0 1000px var(--ftb-surface) inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Tombol silang bawaan pada kolom pencarian WebKit ikut dimatikan
+   supaya isinya hanya teks dan ikon milik toolbar sendiri. */
+.bantani-tb-search input::-webkit-search-cancel-button,
+.bantani-tb-search input::-webkit-search-decoration {
+  display: none;
+}
