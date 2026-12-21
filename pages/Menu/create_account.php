@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../config/session_boot.php';
 require_once '../../settings.php';
 require_once '../../config/conn.php';
 require_once '../../config/access_control.php';

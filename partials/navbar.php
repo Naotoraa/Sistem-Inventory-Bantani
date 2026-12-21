@@ -1,8 +1,6 @@
 <?php
 // Memulai sesi dan mengambil profil pengguna untuk ditampilkan di bilah atas.
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/../config/session_boot.php';
 
 require '../../config/conn.php';
 

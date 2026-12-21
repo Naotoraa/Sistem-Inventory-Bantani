@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../config/session_boot.php';
 require '../../config/conn.php';
 require_once '../../config/access_control.php';
 app_require_permission($conn, 'settings', 'update');

@@ -1,6 +1,6 @@
 <?php require_once '../../settings.php'; ?>
 <?php
-session_start();
+require_once __DIR__ . '/../../config/session_boot.php';
 
 if (!isset($_SESSION['username'])) {
     header("Location: ../Menu/login.php?expired=1");

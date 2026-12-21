@@ -5,9 +5,7 @@ require_once __DIR__ . '/../access_control.php';
 require_once __DIR__ . '/../search.php';
 app_require_permission($conn, 'inventory', 'view');
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/../session_boot.php';
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }

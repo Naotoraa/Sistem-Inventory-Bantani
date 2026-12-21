@@ -4,7 +4,7 @@ header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
 header("Expires: 0");
 
-session_start();
+require_once __DIR__ . '/../../config/session_boot.php';
 // Menjalankan pemeriksaan login yang sudah digunakan aplikasi.
 require_once '../../config/conn.php';
 include '../../config/logic/logic_login.php';
@@ -25,7 +25,7 @@ include '../../config/logic/logic_login.php';
     <title>Login Inventory Bantani</title>
 
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
-    <link rel="stylesheet" href="../../assets/css/Menu/login_style.css?v=7">
+    <link rel="stylesheet" href="../../assets/css/Menu/login_style.css?v=8">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
 </head>
 
@@ -71,20 +71,30 @@ include '../../config/logic/logic_login.php';
 
             <!-- Nama field dan metode POST dipertahankan untuk kompatibilitas backend. -->
             <form class="form" method="POST">
+                <?php $usernameDiingat = app_username_diingat(); ?>
                 <div class="Input_grup">
                     <i class="fa fa-user"></i>
+                    <!-- autocomplete diisi sesuai perannya supaya pengelola kata
+                         sandi peramban mau melengkapi kolomnya. Kata sandi tidak
+                         pernah disimpan aplikasi ini. -->
                     <input type="text" name="username" placeholder="Masukan Username" class="Input_text"
-                        autocomplete="off" required>
+                        autocomplete="username" required
+                        value="<?= htmlspecialchars($usernameDiingat, ENT_QUOTES, 'UTF-8') ?>">
                 </div>
 
                 <div class="Input_grup" style="position: relative;">
                     <i class="fa fa-lock"></i>
                     <input type="password" id="password" name="password" placeholder="Masukan password"
-                        class="Input_text" autocomplete="off" required>
+                        class="Input_text" autocomplete="current-password" required
+                        <?= $usernameDiingat !== '' ? 'autofocus' : '' ?>>
                     <i class="fa fa-eye-slash toggle-password" onclick="togglePasswordVisibility()"></i>
                 </div>
 
-                <div class="forgot-password-row">
+                <div class="login-options-row">
+                    <label class="remember-me">
+                        <input type="checkbox" name="ingat_saya" value="1" <?= $ingatSaya ? 'checked' : '' ?>>
+                        <span>Ingat saya</span>
+                    </label>
                     <a href="forgot_password.php">Lupa kata sandi?</a>
                 </div>
 

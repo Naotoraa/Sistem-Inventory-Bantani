@@ -3,7 +3,7 @@ header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
 header("Expires: 0");
 
-session_start();
+require_once __DIR__ . '/../../config/session_boot.php';
 require_once '../../settings.php';
 require_once '../../config/conn.php';
 require_once '../../config/mailer.php';

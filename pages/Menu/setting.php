@@ -1,6 +1,6 @@
 <?php
 // Memeriksa sesi akun dan memuat konfigurasi yang dipakai halaman pengaturan.
-session_start();
+require_once __DIR__ . '/../../config/session_boot.php';
 
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Cache-Control: post-check=0, pre-check=0", false);

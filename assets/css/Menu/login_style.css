@@ -322,6 +322,51 @@ body {
   color: var(--lg-emerald);
 }
 
+/* Baris "Ingat saya" dan tautan lupa sandi berbagi satu baris, menggantikan
+   .forgot-password-row yang dulu hanya memuat tautannya saja. */
+.login-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.remember-me {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lg-muted);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  user-select: none;
+}
+
+.remember-me input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--lg-emerald);
+  cursor: pointer;
+  margin: 0;
+}
+
+.remember-me:hover {
+  color: var(--lg-emerald);
+}
+
+.login-options-row a {
+  color: var(--lg-emerald);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.login-options-row a:hover {
+  color: var(--lg-emerald-deep);
+}
+
 .forgot-password-row {
   margin-top: 12px;
   text-align: right;
