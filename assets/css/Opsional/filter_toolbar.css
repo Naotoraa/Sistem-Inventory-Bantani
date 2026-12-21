@@ -505,12 +505,32 @@ body.dark-mode .bantani-tb-pop-input.is-active input {
    WebKit, yang mengabaikan background biasa pada field terisi.
    -------------------------------------------------------------- */
 
-.bantani-tb-search input:-webkit-autofill,
-.bantani-tb-search input:-webkit-autofill:hover,
-.bantani-tb-search input:-webkit-autofill:focus {
+.bantani-toolbar :-webkit-autofill,
+.bantani-toolbar :-webkit-autofill:hover,
+.bantani-toolbar :-webkit-autofill:focus,
+.bantani-toolbar :-webkit-autofill:active {
   -webkit-text-fill-color: var(--ftb-text);
+  /* Latar isian otomatis hanya bisa ditutup dengan bayangan dalam, bukan
+     background biasa; warnanya mengikuti pil yang melingkupinya. */
   box-shadow: 0 0 0 1000px var(--ftb-surface) inset;
+  caret-color: var(--ftb-text);
   transition: background-color 5000s ease-in-out 0s;
+}
+
+.bantani-tb-control.is-active :-webkit-autofill,
+.bantani-tb-pop-input.is-active :-webkit-autofill {
+  box-shadow: 0 0 0 1000px var(--ftb-mint) inset;
+}
+
+/* Seluruh pil kategori kini sebuah <label>, jadi penunjuknya ikut berubah
+   dan ikon di dalamnya tidak menelan klik yang seharusnya membuka daftar. */
+label.bantani-tb-control {
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+label.bantani-tb-control .bantani-tb-icon-pill {
+  pointer-events: none;
 }
 
 /* Tombol silang bawaan pada kolom pencarian WebKit ikut dimatikan

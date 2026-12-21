@@ -1,139 +1,53 @@
+/* Export PDF Laporan Barang Eror.
+ *
+ * Isinya hanya pengumpulan baris dari tabel yang sedang tampil; seluruh
+ * tata letak Aurora Letterhead ada di assets/js/Eksport/laporan_template.js
+ * supaya semua laporan seragam dan tidak ada gaya yang diulang di sini.
+ */
 document.addEventListener("DOMContentLoaded", function () {
-  document.querySelector(".pdf").addEventListener("click", async function () {
+  const tombol = document.querySelector(".pdf");
+  if (!tombol) return;
+
+  tombol.addEventListener("click", function () {
     const periode = bantaniPeriodeLaporan();
-
-    // CEK DATA VALID (baris dengan minimal 1 isi selain nomor urut)
     const dataRows = Array.from(document.querySelectorAll("table tbody tr"));
-    const hasValidData = dataRows.some((row) => {
-      const cells = Array.from(row.querySelectorAll("td"));
-      return (
-        cells.length > 1 &&
-        cells.some((td, i) => i > 0 && td.innerText.trim() !== "")
-      );
-    });
 
-    if (!hasValidData) {
-      Swal.fire({
-        icon: "info",
-        title: "Tidak ada data",
-        text: "Data untuk periode ini kosong, tidak bisa diexport.",
-        confirmButtonText: "OK",
-      });
-      return;
-    }
-
-    // ======== LANJUT EXPORT PDF ========
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF("l", "pt", "a4");
-
-    // Logo
-    const logo = new Image();
-    logo.src = "../../assets/img/Bantani 1.png";
-    await new Promise((resolve) => {
-      logo.onload = resolve;
-    });
-    doc.addImage(logo, "PNG", 40, 25, 60, 60);
-
-    // Header
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(16);
-    doc.text("LAPORAN BARANG EROR", doc.internal.pageSize.getWidth() / 2, 40, {
-      align: "center",
-    });
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.text(
-      "Sistem Inventory PT Bantani Media Utama",
-      doc.internal.pageSize.getWidth() / 2,
-      60,
-      { align: "center" }
-    );
-
-    // Periode
-    const bulanText = periode.teks;
-    doc.text(`Periode: ${bulanText}`, 40, 100);
-
-    // Table
-    const headers = [
-      [
-        "No",
-        "ID Barang",
-        "Nama Barang",
-        "Kategori",
-        "QTY",
-        "Satuan",
-        "Keterangan",
-        "Tanggal",
-      ],
-    ];
-    const rows = [];
-
+    const baris = [];
     dataRows.forEach((tr) => {
-      const cells = tr.querySelectorAll("td");
-      if (cells.length >= 7) {
-        rows.push([
-          cells[0].innerText.trim(),
-          cells[1].innerText.trim(),
-          cells[2].innerText.trim(),
-          cells[3].innerText.trim(),
-          cells[4].innerText.trim(),
-          cells[5].innerText.trim(),
-          cells[6].innerText.trim(),
-          cells[7].innerText.trim(), // Keteranga
+      const sel = tr.querySelectorAll("td");
+      if (sel.length >= 8) {
+        baris.push([
+          sel[0].innerText.trim(),
+          sel[1].innerText.trim(),
+          sel[2].innerText.trim(),
+          sel[3].innerText.trim(),
+          sel[4].innerText.trim(),
+          sel[5].innerText.trim(),
+          sel[6].innerText.trim(),
+          sel[7].innerText.trim(),
         ]);
       }
     });
 
-    doc.autoTable({
-      head: headers,
-      body: rows,
-      startY: 120,
-      theme: "striped",
-      margin: { bottom: 120 },
-      headStyles: {
-        fillColor: [104, 159, 56],
-        textColor: 255,
-        fontStyle: "bold",
-        halign: "center",
-      },
-      alternateRowStyles: {
-        fillColor: [240, 240, 240],
-      },
-      styles: {
-        fontSize: 11,
-        cellPadding: 7,
-        halign: "center",
-      },
+    if (!bantaniAdaData(baris)) return;
+
+    bantaniCetakLaporan({
+      judul: "LAPORAN BARANG EROR",
+      berkas: "Laporan Barang Eror",
+      periode: periode.teks,
+      berkasPeriode: periode.berkas,
+      kolom: [
+        { label: "No", lebar: 34 },
+        { label: "ID Barang", lebar: 88 },
+        { label: "Nama Barang", rata: "left" },
+        { label: "Kategori", lebar: 100 },
+        { label: "QTY", lebar: 44 },
+        { label: "Satuan", lebar: 52 },
+        { label: "Keterangan", lebar: 130, rata: "left" },
+        { label: "Tanggal", lebar: 84 },
+      ],
+      baris: baris,
+      total: null,
     });
-
-    // Footer & tanda tangan
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    doc.setFontSize(10);
-    doc.text(
-      "Exported: " + new Date().toLocaleDateString("id-ID"),
-      40,
-      pageHeight - 40
-    );
-
-    const rightMargin = 80;
-    const baseY = pageHeight - 100;
-    doc.text("Disetujui oleh,", pageWidth - rightMargin - 120, baseY);
-    doc.text(
-      "________________________",
-      pageWidth - rightMargin - 160,
-      baseY + 45
-    );
-    doc.setFont("helvetica", "bold");
-    doc.text("Dede Irfan", pageWidth - rightMargin - 115, baseY + 60);
-    doc.setFont("helvetica", "normal");
-    doc.text("Manager Gudang", pageWidth - rightMargin - 130, baseY + 73);
-
-    const fileName = `Laporan Barang Eror - ${bulanText.replace(
-      /\s+/g,
-      "_"
-    )}.pdf`;
-    doc.save(fileName);
   });
 });

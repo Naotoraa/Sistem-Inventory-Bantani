@@ -377,3 +377,23 @@ body.dark-mode table.table {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------
+   Di tema gelap kerangka tabel masih memakai latar putih dan garis
+   tepi terang bawaan halaman, sehingga tampak garis putih di sekeliling
+   dan di sela barisnya. Kerangkanya disamakan dengan warna permukaan
+   gelap; isinya sendiri sudah memakai variabel yang benar.
+   ------------------------------------------------------------ */
+
+body.dark-mode table,
+body.dark-mode table.table,
+body.dark-mode .table-responsive > table {
+  border-color: var(--tbl-divider) !important;
+  background: var(--tbl-surface) !important;
+}
+
+body.dark-mode table thead th,
+body.dark-mode table tbody td {
+  border-left-color: var(--tbl-divider);
+  border-right-color: var(--tbl-divider);
+}

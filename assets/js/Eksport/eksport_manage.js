@@ -1,137 +1,47 @@
+/* Export PDF Stok Barang.
+ *
+ * Isinya hanya pengumpulan baris dari tabel yang sedang tampil; seluruh
+ * tata letak Aurora Letterhead ada di assets/js/Eksport/laporan_template.js
+ * supaya semua laporan seragam dan tidak ada gaya yang diulang di sini.
+ */
 document.addEventListener("DOMContentLoaded", function () {
-  document.querySelector(".pdf").addEventListener("click", async function () {
+  const tombol = document.querySelector(".pdf");
+  if (!tombol) return;
+
+  tombol.addEventListener("click", function () {
     const periode = bantaniPeriodeLaporan();
+    const dataRows = Array.from(document.querySelectorAll("#tabel-data tr"));
 
-    // === CEK APAKAH ADA DATA ===
-    const tbody = document.getElementById("tabel-data");
-    const dataRows = Array.from(tbody.querySelectorAll("tr"));
-
-    const hasValidData = dataRows.some((row) => {
-      const cells = Array.from(row.querySelectorAll("td"));
-
-      // Skip baris yang kurang dari 11 kolom (bukan baris data nyata)
-      if (cells.length < 11) return false;
-
-      // Cek apakah ada kolom selain 'No' yang berisi nilai nyata
-      return cells.slice(1).some((td) => {
-        const text = td.innerText.trim().toLowerCase();
-        return text !== "" && text !== "-" && text !== "0";
-      });
-    });
-
-    if (!hasValidData) {
-      Swal.fire({
-        icon: "info",
-        title: "Tidak ada data",
-        text: "Data stok barang untuk periode ini kosong.",
-        confirmButtonText: "OK",
-      });
-      return;
-    }
-
-    // === SIAPKAN PDF ===
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF("l", "pt", "a4");
-
-    const logo = new Image();
-    logo.src = "../../assets/img/Bantani 1.png";
-    await new Promise((resolve) => (logo.onload = resolve));
-    doc.addImage(logo, "PNG", 40, 25, 60, 60);
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(16);
-    doc.text("LAPORAN STOK BARANG", doc.internal.pageSize.getWidth() / 2, 40, {
-      align: "center",
-    });
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.text(
-      "Sistem Inventory PT Bantani Media Utama",
-      doc.internal.pageSize.getWidth() / 2,
-      60,
-      { align: "center" }
-    );
-
-    const bulanText = periode.teks;
-    doc.text(`Periode: ${bulanText}`, 40, 100);
-
-    // === AMBIL DATA TABEL ===
-    const headers = [
-      [
-        "No",
-        "ID Barang",
-        "Nama Barang",
-        "Kategori",
-        "Stok Awal",
-        "Barang Masuk",
-        "Barang Keluar",
-        "Barang Migrasi",
-        "Barang Eror",
-        "Stok Akhir",
-        "Satuan",
-      ],
-    ];
-
-    const rows = [];
+    const baris = [];
     dataRows.forEach((tr) => {
-      const cells = Array.from(tr.querySelectorAll("td"));
-      if (cells.length >= 11) {
-        rows.push(cells.map((td) => td.innerText.trim()));
+      const sel = Array.from(tr.querySelectorAll("td"));
+      if (sel.length >= 11) {
+        baris.push(sel.map((td) => td.innerText.trim()));
       }
     });
 
-    doc.autoTable({
-      head: headers,
-      body: rows,
-      startY: 120,
-      theme: "striped",
-      margin: { bottom: 120 },
-      headStyles: {
-        fillColor: [104, 159, 56],
-        textColor: 255,
-        fontStyle: "bold",
-        halign: "center",
-      },
-      alternateRowStyles: {
-        fillColor: [240, 240, 240],
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 6,
-        halign: "center",
-      },
+    if (!bantaniAdaData(baris)) return;
+
+    bantaniCetakLaporan({
+      judul: "LAPORAN STOK BARANG",
+      berkas: "Laporan Stok Barang",
+      periode: periode.teks,
+      berkasPeriode: periode.berkas,
+      kolom: [
+        { label: "No", lebar: 30 },
+        { label: "ID Barang", lebar: 78 },
+        { label: "Nama Barang", rata: "left" },
+        { label: "Kategori", lebar: 92 },
+        { label: "Stok Awal", lebar: 54 },
+        { label: "Barang Masuk", lebar: 58 },
+        { label: "Barang Keluar", lebar: 60 },
+        { label: "Barang Migrasi", lebar: 62 },
+        { label: "Barang Eror", lebar: 56 },
+        { label: "Stok Akhir", lebar: 56 },
+        { label: "Satuan", lebar: 50 },
+      ],
+      baris: baris,
+      total: null,
     });
-
-    // === FOOTER ===
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const pageWidth = doc.internal.pageSize.getWidth();
-
-    doc.setFontSize(10);
-    doc.text(
-      "Exported: " + new Date().toLocaleDateString("id-ID"),
-      40,
-      pageHeight - 40
-    );
-
-    const baseY = pageHeight - 100;
-    const rightMargin = 80;
-    doc.text("Disetujui oleh,", pageWidth - rightMargin - 120, baseY);
-    doc.text(
-      "________________________",
-      pageWidth - rightMargin - 160,
-      baseY + 45
-    );
-    doc.setFont("helvetica", "bold");
-    doc.text("Dede Irfan", pageWidth - rightMargin - 115, baseY + 60);
-    doc.setFont("helvetica", "normal");
-    doc.text("Manager Gudang", pageWidth - rightMargin - 130, baseY + 73);
-
-    // === SIMPAN FILE ===
-    const fileName = `Laporan Stok Barang - ${bulanText.replace(
-      /\s+/g,
-      "_"
-    )}.pdf`;
-    doc.save(fileName);
   });
 });

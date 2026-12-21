@@ -102,6 +102,7 @@ $ftbId = 'ftb' . substr(md5($ftbAction . count($ftbAdv)), 0, 6);
 ?>
 <div class="bantani-toolbar-wrap">
     <form method="get" action="<?= $ftbEsc($ftbAction) ?>" class="bantani-toolbar" id="<?= $ftbId ?>Form"
+        autocomplete="off"
         <?php if ($ftbLive): ?>data-live-search data-search-results="<?= $ftbEsc($ftbLiveResults) ?>"
         data-search-pagination="<?= $ftbEsc($ftbLivePaging) ?>" data-search-status-selector="<?= $ftbEsc($ftbLiveStatus) ?>"
         <?= $ftbLiveModals !== '' ? 'data-search-modals="' . $ftbEsc($ftbLiveModals) . '"' : '' ?><?php endif; ?>>
@@ -119,7 +120,7 @@ $ftbId = 'ftb' . substr(md5($ftbAction . count($ftbAdv)), 0, 6);
         </div>
 
         <?php if (!empty($ftbCats)): ?>
-            <div class="bantani-tb-control <?= $ftbCatVal !== '' ? 'is-active' : '' ?>">
+            <label class="bantani-tb-control <?= $ftbCatVal !== '' ? 'is-active' : '' ?>">
                 <span class="bantani-tb-icon-pill"><i class="fas fa-layer-group"></i></span>
                 <select name="<?= $ftbEsc($ftbCatName) ?>" aria-label="<?= $ftbEsc($ftbCatLabel) ?>"
                     onchange="this.form.requestSubmit()">
@@ -131,7 +132,7 @@ $ftbId = 'ftb' . substr(md5($ftbAction . count($ftbAdv)), 0, 6);
                         </option>
                     <?php endforeach; ?>
                 </select>
-            </div>
+            </label>
         <?php endif; ?>
 
         <?php if ($ftbHasPopover): ?>

@@ -1,158 +1,56 @@
+/* Export PDF Cicilan.
+ *
+ * Isinya hanya pengumpulan baris dari tabel yang sedang tampil; seluruh
+ * tata letak Aurora Letterhead ada di assets/js/Eksport/laporan_template.js
+ * supaya semua laporan seragam dan tidak ada gaya yang diulang di sini.
+ */
 document.addEventListener("DOMContentLoaded", function () {
-  document.querySelector(".pdf").addEventListener("click", async function () {
+  const tombol = document.querySelector(".pdf");
+  if (!tombol) return;
+
+  tombol.addEventListener("click", function () {
     const periode = bantaniPeriodeLaporan();
-
-
     const dataRows = Array.from(document.querySelectorAll("#tabel-data tr"));
-    const hasValidData = dataRows.some((row) => {
-      const cells = Array.from(row.querySelectorAll("td"));
-      return (
-        cells.length > 1 &&
-        cells.some((td, i) => i > 0 && td.innerText.trim() !== "")
-      );
-    });
 
-    if (!hasValidData) {
-      Swal.fire({
-        icon: "info",
-        title: "Tidak ada data",
-        text: "Data untuk periode ini kosong, tidak bisa diexport.",
-        confirmButtonText: "OK",
-      });
-      return;
-    }
-
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF("l", "pt", "a4");
-
-    // LOGO
-    const logo = new Image();
-    logo.src = "../../assets/img/Bantani 1.png";
-    await new Promise((resolve) => (logo.onload = resolve));
-    doc.addImage(logo, "PNG", 40, 25, 60, 60);
-
-    // HEADER PDF
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(16);
-    doc.text(
-      "LAPORAN CICILAN ASET / KENDARAAN",
-      doc.internal.pageSize.getWidth() / 2,
-      40,
-      { align: "center" }
-    );
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.text(
-      "Sistem Inventory PT Bantani Media Utama",
-      doc.internal.pageSize.getWidth() / 2,
-      60,
-      { align: "center" }
-    );
-
-    // PERIODE
-    const bulanText = periode.teks;
-    doc.text(`Periode: ${bulanText}`, 40, 100);
-
-    // HEADER TABEL
-    const headers = [
-      [
-        "No",
-        "No Cicilan",
-        "Nama Barang",
-        "Tanggal",
-        "Pokok",
-        "Bunga",
-        "Total",
-        "Keterangan",
-      ],
-    ];
-    const rows = [];
+    const baris = [];
     let totalSemua = 0;
-
     dataRows.forEach((tr) => {
-      const cells = tr.querySelectorAll("td");
-      if (cells.length >= 8) {
-        const total =
-          parseInt(cells[6].innerText.trim().replace(/[^0-9]/g, "")) || 0;
+      const sel = tr.querySelectorAll("td");
+      if (sel.length >= 8) {
+        const total = parseInt(sel[6].innerText.replace(/[^0-9]/g, ""), 10) || 0;
         totalSemua += total;
-
-        rows.push([
-          cells[0].innerText.trim(),
-          cells[1].innerText.trim(),
-          cells[2].innerText.trim(),
-          cells[3].innerText.trim(),
-          cells[4].innerText.trim(),
-          cells[5].innerText.trim(),
+        baris.push([
+          sel[0].innerText.trim(),
+          sel[1].innerText.trim(),
+          sel[2].innerText.trim(),
+          sel[3].innerText.trim(),
+          sel[4].innerText.trim(),
+          sel[5].innerText.trim(),
           "Rp. " + total.toLocaleString("id-ID"),
-          cells[7].innerText.trim(),
+          sel[7].innerText.trim(),
         ]);
       }
     });
 
-    const totalSemuaFmt = "Rp. " + totalSemua.toLocaleString("id-ID");
+    if (!bantaniAdaData(baris)) return;
 
-    // AUTO TABLE
-    doc.autoTable({
-      head: headers,
-      body: rows,
-      startY: 120,
-      theme: "plain",
-      headStyles: {
-        fillColor: [0, 102, 102],
-        textColor: 255,
-        fontStyle: "bold",
-        halign: "center",
-      },
-      bodyStyles: { halign: "center", fontSize: 10, cellPadding: 6 },
-      alternateRowStyles: { fillColor: [230, 245, 233] },
-      foot: [
-        [
-          {
-            content: "TOTAL",
-            colSpan: 6,
-            styles: { halign: "center", fontStyle: "bold" },
-          },
-          {
-            content: totalSemuaFmt,
-            styles: { halign: "center", fontStyle: "bold" },
-          },
-          { content: "", styles: {} },
-        ],
+    bantaniCetakLaporan({
+      judul: "LAPORAN CICILAN",
+      berkas: "Laporan Cicilan",
+      periode: periode.teks,
+      berkasPeriode: periode.berkas,
+      kolom: [
+        { label: "No", lebar: 30 },
+        { label: "No Cicilan", lebar: 84 },
+        { label: "Nama Barang", rata: "left" },
+        { label: "Tanggal", lebar: 80 },
+        { label: "Pokok", lebar: 84 },
+        { label: "Bunga", lebar: 80 },
+        { label: "Total", lebar: 104 },
+        { label: "Keterangan", lebar: 120, rata: "left" },
       ],
-      footStyles: {
-        fillColor: [0, 102, 102],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      margin: { bottom: 120 },
+      baris: baris,
+      total: { span: 6, nilai: "Rp. " + totalSemua.toLocaleString("id-ID") },
     });
-
-    // FOOTER & TTD
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    doc.setFontSize(10);
-    doc.text(
-      "Exported: " + new Date().toLocaleDateString("id-ID"),
-      40,
-      pageHeight - 40
-    );
-
-    const rightMargin = 80;
-    const baseY = pageHeight - 100;
-    doc.text("Disetujui oleh,", pageWidth - rightMargin - 120, baseY);
-    doc.text(
-      "________________________",
-      pageWidth - rightMargin - 160,
-      baseY + 45
-    );
-    doc.setFont("helvetica", "bold");
-    doc.text("Dede Irfan", pageWidth - rightMargin - 115, baseY + 60);
-    doc.setFont("helvetica", "normal");
-    doc.text("Manager Keuangan", pageWidth - rightMargin - 130, baseY + 73);
-
-    // SIMPAN FILE
-    const fileName = `Laporan_Cicilan_${bulanText.replace(/\s+/g, "_")}.pdf`;
-    doc.save(fileName);
   });
 });

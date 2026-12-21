@@ -95,9 +95,9 @@ $fotoUrl = is_file($fotoPath)
     </div>
 </header>
 <!-- Skrip ini menghubungkan tombol menu dan profil dengan kendali papan ketik. -->
-<link rel="stylesheet" href="/Gudang/assets/css/Opsional/filter_toolbar.css?v=9">
+<link rel="stylesheet" href="/Gudang/assets/css/Opsional/filter_toolbar.css?v=10">
 <link rel="stylesheet" href="/Gudang/assets/css/Partials/page_header.css?v=4">
-    <link rel="stylesheet" href="/Gudang/assets/css/Partials/table_emerald.css?v=12">
+    <link rel="stylesheet" href="/Gudang/assets/css/Partials/table_emerald.css?v=13">
     <link rel="stylesheet" href="/Gudang/assets/css/Partials/detail_modal.css?v=3">
     <link rel="stylesheet" href="/Gudang/assets/css/Partials/form_emerald.css?v=3">
     <link rel="stylesheet" href="/Gudang/assets/css/Partials/form_split.css?v=26">
@@ -105,3 +105,4 @@ $fotoUrl = is_file($fotoPath)
 <script src="../../assets/js/Opsional/sound.js?v=2" defer></script>
 <script src="/Gudang/assets/js/bantani_toast.js?v=3"></script>
 <script src="/Gudang/assets/js/Eksport/periode_laporan.js?v=1"></script>
+<script src="/Gudang/assets/js/Eksport/laporan_template.js?v=3"></script>

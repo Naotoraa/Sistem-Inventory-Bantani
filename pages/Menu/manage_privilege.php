@@ -210,7 +210,7 @@ $status = $_GET['status'] ?? '';
 
         <section class="card-setting privilege-card">
             <div class="setting-section-heading">
-                <span class="setting-icon" aria-hidden="true"><i class="fas fa-shield-halved"></i></span>
+                <span class="setting-icon" aria-hidden="true"><i class="fas fa-shield-alt"></i></span>
                 <div class="setting-section-copy">
                     <h2>Hak Akses Warehouse Staff</h2>
                     <p>Hak akses berlaku untuk semua akun dengan role Warehouse Staff.</p>

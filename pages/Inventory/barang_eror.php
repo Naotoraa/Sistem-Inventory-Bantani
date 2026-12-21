@@ -371,7 +371,7 @@ if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
     <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
     <script src="../../assets/js/Opsional/tom_select.js"></script>
     <script src="../../assets/js/Generate/generate_Item.js"></script>
-    <script src="../../assets/js/Eksport/eksport_eror.js?v=2"></script>
+    <script src="../../assets/js/Eksport/eksport_eror.js?v=3"></script>
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Setting/change_theme.js?v=2"></script>
 
