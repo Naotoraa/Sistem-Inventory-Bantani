@@ -8,6 +8,17 @@ app_require_admin($conn);
 $koneksi = $conn;
 
 if (isset($_POST['backup_excel'])) {
+    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+        http_response_code(400);
+        exit('Token keamanan tidak valid.');
+    }
+
+    // Buffer apa pun yang sudah terbentuk dibuang agar tidak ikut ke berkas unduhan.
+    @set_time_limit(0);
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+
     // Mengekspor tabel transaksi persediaan yang tersedia pada aplikasi.
     $tabel_list = ['barang', 'barang_masuk', 'barang_keluar', 'barang_migrasi', 'barang_eror'];
 
@@ -30,9 +41,12 @@ if (isset($_POST['backup_excel'])) {
                     echo implode("\t", array_keys($row)) . "\r\n";
                     $flag = true;
                 }
-                $cleaned_row = array_map(function ($str) {
-                    $str = preg_replace("/\t/", "\\t", $str);
-                    $str = preg_replace("/\r?\n/", "\\n", $str);
+                // Kolom kosong bernilai NULL; tanpa penyesuaian ini preg_replace
+                // menerima null dan memicu peringatan Deprecated yang ikut tercetak
+                // ke dalam berkas hasil ekspor.
+                $cleaned_row = array_map(static function ($str) {
+                    $str = (string) ($str ?? '');
+                    $str = str_replace(["\t", "\r\n", "\r", "\n"], ['\t', '\n', '\n', '\n'], $str);
                     return $str;
                 }, array_values($row));
                 echo implode("\t", $cleaned_row) . "\r\n";
@@ -42,6 +56,6 @@ if (isset($_POST['backup_excel'])) {
     }
     exit;
 } else {
-    header("Location: ../Setting/");
+    header("Location: ../Menu/setting.php");
     exit;
 }

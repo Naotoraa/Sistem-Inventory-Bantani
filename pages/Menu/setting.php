@@ -23,6 +23,11 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+// Hasil rinci proses restore dititipkan lewat sesi agar pesannya tidak perlu
+// lewat alamat dan hanya tampil sekali.
+$pesanRestore = (string) ($_SESSION['restore_pesan'] ?? '');
+unset($_SESSION['restore_pesan']);
+
 $user_id = intval($session_id);
 // Mengambil data akun dan daftar barang yang dipakai oleh formulir pengaturan.
 $query = mysqli_query($conn, "SELECT * FROM users WHERE id=$user_id");
@@ -321,6 +326,7 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
                             aria-labelledby="btnBackupCustom" hidden>
                             <li>
                                 <form action="../Setting/backup.php" method="POST">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                     <button type="submit" name="backup" class="dropdown-item">
                                         <i class="fas fa-file-code" aria-hidden="true"></i> Format SQL
                                     </button>
@@ -329,6 +335,7 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form action="../Setting/backup_csv.php" method="POST">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                     <button type="submit" name="backup_csv" class="dropdown-item">
                                         <i class="fas fa-file-csv" aria-hidden="true"></i> Format CSV
                                     </button>
@@ -336,6 +343,7 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
                             </li>
                             <li>
                                 <form action="../Setting/backup_excel.php" method="POST">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                     <button type="submit" name="backup_excel" class="dropdown-item">
                                         <i class="fas fa-file-excel" aria-hidden="true"></i> Format Excel (.xls)
                                     </button>
@@ -436,6 +444,9 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
             // Menghapus penanda status dari alamat setelah pemberitahuan ditampilkan.
             const status = urlParams.get('status');
 
+            // Pesan rinci dari pemroses restore, supaya kegagalannya bisa ditindaklanjuti.
+            const pesanRestore = <?= json_encode($pesanRestore, JSON_UNESCAPED_UNICODE) ?>;
+
             if (status === 'updated' || status === 'restored') {
                 if (window.playAppSound) {
                     window.playAppSound('save');
@@ -445,7 +456,9 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
                     icon: 'success',
                     title: 'Berhasil!',
                     text: status === 'restored'
-                        ? 'Backup database berhasil dipulihkan.'
+                        ? (pesanRestore
+                            ? 'Backup database berhasil dipulihkan. ' + pesanRestore
+                            : 'Backup database berhasil dipulihkan.')
                         : 'Data profil berhasil diperbarui.',
                     confirmButtonColor: '#047857' // Menggunakan hijau Bantani agar tetap selaras.
                 });
@@ -454,7 +467,9 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
                 Swal.fire({
                     icon: 'error',
                     title: status === 'restore_invalid' ? 'Berkas tidak valid' : 'Pemulihan gagal',
-                    text: status === 'restore_invalid'
+                    text: pesanRestore
+                        ? pesanRestore
+                        : status === 'restore_invalid'
                         ? 'Pilih berkas SQL yang valid untuk dipulihkan.'
                         : 'Database tidak berhasil dipulihkan.',
                     confirmButtonColor: '#047857'

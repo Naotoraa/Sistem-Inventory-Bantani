@@ -8,6 +8,17 @@ app_require_admin($conn);
 $koneksi = $conn;
 
 if (isset($_POST['backup_csv'])) {
+    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+        http_response_code(400);
+        exit('Token keamanan tidak valid.');
+    }
+
+    // Buffer apa pun yang sudah terbentuk dibuang agar tidak ikut ke berkas unduhan.
+    @set_time_limit(0);
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+
     // Mengekspor tabel transaksi persediaan yang tersedia pada aplikasi.
     $tabel_list = ['barang', 'barang_masuk', 'barang_keluar', 'barang_migrasi', 'barang_eror'];
 
@@ -35,9 +46,10 @@ if (isset($_POST['backup_csv'])) {
             }
             fputcsv($output, $header);
 
-            // Isi data
+            // Isi data. NULL ditulis kosong supaya tidak memicu peringatan
+            // Deprecated pada PHP 8.4 sekaligus terbaca rapi di Excel.
             while ($row = mysqli_fetch_assoc($query)) {
-                fputcsv($output, $row);
+                fputcsv($output, array_map(static fn($nilai) => $nilai ?? '', $row));
             }
 
             // Baris kosong sebagai jarak ke tabel berikutnya
@@ -48,6 +60,6 @@ if (isset($_POST['backup_csv'])) {
     fclose($output);
     exit;
 } else {
-    header("Location: ../Setting/");
+    header("Location: ../Menu/setting.php");
     exit;
 }
