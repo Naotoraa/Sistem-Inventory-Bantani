@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS `barang` (
   `satuan` VARCHAR(50) NOT NULL,
   `foto` VARCHAR(255) DEFAULT NULL,
   `deleted_at` DATETIME(6) DEFAULT NULL,
+  `deleted_by` VARCHAR(50) DEFAULT NULL,
   PRIMARY KEY (`id_barang`),
   KEY `idx_barang_nama` (`nama_barang`),
   KEY `idx_barang_kategori` (`kategori`)
@@ -71,6 +72,7 @@ CREATE TABLE IF NOT EXISTS `barang_masuk` (
   `tanggal_masuk` DATE NOT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted_at` DATETIME(6) DEFAULT NULL,
+  `deleted_by` VARCHAR(50) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_barang_masuk_barang_tanggal` (`id_barang`, `tanggal_masuk`),
   CONSTRAINT `fk_barang_masuk_barang`
@@ -87,6 +89,7 @@ CREATE TABLE IF NOT EXISTS `barang_keluar` (
   `tanggal_keluar` DATE NOT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted_at` DATETIME(6) DEFAULT NULL,
+  `deleted_by` VARCHAR(50) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_barang_keluar_barang_tanggal` (`id_barang`, `tanggal_keluar`),
   CONSTRAINT `fk_barang_keluar_barang`
@@ -104,6 +107,7 @@ CREATE TABLE IF NOT EXISTS `barang_migrasi` (
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `keterangan` TEXT DEFAULT NULL,
   `deleted_at` DATETIME(6) DEFAULT NULL,
+  `deleted_by` VARCHAR(50) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_barang_migrasi_barang_tanggal` (`id_barang`, `tanggal`),
   CONSTRAINT `fk_barang_migrasi_barang`
@@ -121,6 +125,7 @@ CREATE TABLE IF NOT EXISTS `barang_eror` (
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `keterangan` TEXT DEFAULT NULL,
   `deleted_at` DATETIME(6) DEFAULT NULL,
+  `deleted_by` VARCHAR(50) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_barang_eror_barang_tanggal` (`id_barang`, `tanggal`),
   CONSTRAINT `fk_barang_eror_barang`
@@ -139,6 +144,7 @@ CREATE TABLE IF NOT EXISTS `operasional` (
   `jumlah` BIGINT NOT NULL DEFAULT 0,
   `keterangan` TEXT DEFAULT NULL,
   `deleted_at` DATETIME(6) DEFAULT NULL,
+  `deleted_by` VARCHAR(50) DEFAULT NULL,
   PRIMARY KEY (`sku`),
   KEY `idx_operasional_tanggal` (`tanggal`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -151,6 +157,7 @@ CREATE TABLE IF NOT EXISTS `service` (
   `keterangan` TEXT DEFAULT NULL,
   `biaya_service` BIGINT DEFAULT NULL,
   `deleted_at` DATETIME(6) DEFAULT NULL,
+  `deleted_by` VARCHAR(50) DEFAULT NULL,
   PRIMARY KEY (`id_service`),
   KEY `idx_service_tanggal` (`tanggal_service`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -166,6 +173,7 @@ CREATE TABLE IF NOT EXISTS `cicilan` (
   `total_cicilan` BIGINT NOT NULL DEFAULT 0,
   `keterangan` TEXT DEFAULT NULL,
   `deleted_at` DATETIME(6) DEFAULT NULL,
+  `deleted_by` VARCHAR(50) DEFAULT NULL,
   PRIMARY KEY (`id_cicilan`),
   UNIQUE KEY `uq_cicilan_no_cicilan` (`no_cicilan`),
   KEY `idx_cicilan_tanggal` (`tanggal_cicilan`)
@@ -179,6 +187,7 @@ CREATE TABLE IF NOT EXISTS `utilitas` (
   `biaya` BIGINT NOT NULL DEFAULT 0,
   `keterangan` TEXT DEFAULT NULL,
   `deleted_at` DATETIME(6) DEFAULT NULL,
+  `deleted_by` VARCHAR(50) DEFAULT NULL,
   PRIMARY KEY (`id_utilitas`),
   KEY `idx_utilitas_tanggal` (`tanggal`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -220,3 +229,29 @@ CREATE TABLE IF NOT EXISTS `password_resets` (
     FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
     ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- Pembersihan Trash otomatis: baris yang sudah lebih dari 30 hari berada di
+-- Trash dihapus permanen sekali sehari. Tabel anak dibereskan lebih dulu agar
+-- riwayat barang tidak tertinggal tanpa induknya. Perlu event_scheduler aktif
+-- (bawaan MySQL 8 sudah ON).
+-- ---------------------------------------------------------------------------
+DROP EVENT IF EXISTS `bersihkan_trash_30_hari`;
+DELIMITER $$
+CREATE EVENT `bersihkan_trash_30_hari`
+ON SCHEDULE EVERY 1 DAY
+STARTS (CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 2 HOUR)
+ON COMPLETION PRESERVE
+COMMENT 'Hapus permanen isi Trash yang lebih tua dari 30 hari'
+DO BEGIN
+  DELETE FROM `barang_masuk`   WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY;
+  DELETE FROM `barang_keluar`  WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY;
+  DELETE FROM `barang_migrasi` WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY;
+  DELETE FROM `barang_eror`    WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY;
+  DELETE FROM `barang`         WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY;
+  DELETE FROM `operasional`    WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY;
+  DELETE FROM `service`        WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY;
+  DELETE FROM `cicilan`        WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY;
+  DELETE FROM `utilitas`       WHERE deleted_at IS NOT NULL AND deleted_at < NOW() - INTERVAL 30 DAY;
+END$$
+DELIMITER ;

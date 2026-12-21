@@ -17,7 +17,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const proceed = function (confirmed) {
       if (confirmed) {
-        window.location.href = targetUrl;
+        window.location.href =
+          typeof appGabungTautanAksi === "function"
+            ? appGabungTautanAksi(targetUrl)
+            : targetUrl;
       }
     };
 

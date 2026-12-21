@@ -45,6 +45,38 @@ document.addEventListener("DOMContentLoaded", function () {
       return url;
     };
 
+    // Cip filter aktif digambar oleh PHP di dalam pembungkus toolbar. Karena
+    // pencarian langsung hanya menukar isi tabel, cipnya ikut diperbarui di
+    // sini supaya tidak tertinggal menampilkan filter yang sudah diganti.
+    const replaceChips = (documentFragment) => {
+      const wrap = form.closest(".bantani-toolbar-wrap");
+      if (!wrap) {
+        return;
+      }
+
+      const baru = documentFragment.querySelector(".bantani-toolbar-wrap .bantani-tb-chips");
+      const lama = wrap.querySelector(".bantani-tb-chips");
+      if (baru && lama) {
+        lama.innerHTML = baru.innerHTML;
+      } else if (baru) {
+        wrap.appendChild(baru);
+      } else if (lama) {
+        lama.remove();
+      }
+    };
+
+    // Form aksi di luar tabel menitipkan penyaring aktif lewat kolom "kembali".
+    // Isinya diperbarui setiap kali hasil berganti, supaya setelah menyimpan
+    // halaman pulang ke tampilan yang sedang dilihat, bukan ke daftar penuh.
+    const replaceKembali = (url) => {
+      const nilai = new URLSearchParams(url.search);
+      nilai.delete("ajax");
+      const query = nilai.toString();
+      document.querySelectorAll('input[name="kembali"]').forEach((input) => {
+        input.value = query;
+      });
+    };
+
     const replaceModals = (documentFragment) => {
       if (!modalsSelector) {
         return;
@@ -111,6 +143,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         replaceModals(parsedDocument);
+        replaceChips(parsedDocument);
+        replaceKembali(url);
         results.innerHTML = updatedResults.innerHTML;
         pagination.innerHTML = updatedPagination.innerHTML;
         setStatus(updatedStatus.textContent.trim(), "");

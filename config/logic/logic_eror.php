@@ -83,7 +83,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         $lookup->bind_result($id_barang, $qty_lama);
         if (!$lookup->fetch()) {
             $lookup->close();
-            header("Location: ../../pages/Inventory/barang_eror.php?status=error");
+            header('Location: ' . app_filter_url("../../pages/Inventory/barang_eror.php", ['status' => 'error']));
             exit;
         }
         $lookup->close();
@@ -91,7 +91,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         $stok_sekarang = getStokSaatIni($conn, $id_barang) + (int) $qty_lama;
 
         if ($qty > $stok_sekarang) {
-            header("Location: ../../pages/Inventory/barang_eror.php?error=overstock&stok=$stok_sekarang");
+            header('Location: ' . app_filter_url("../../pages/Inventory/barang_eror.php", ['error' => 'overstock', 'stok' => $stok_sekarang]));
             exit;
         }
 
@@ -101,7 +101,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         if ($stmt) {
             $stmt->bind_param("isi", $qty, $tanggal, $id);
             if ($stmt->execute()) {
-                echo "<script>window.location.href='../../pages/Inventory/barang_eror.php?status=updated';</script>";
+                echo "<script>window.location.href='" . app_filter_url("../../pages/Inventory/barang_eror.php", ['status' => 'updated']) . "';</script>";
             } else {
                 echo "<script>alert('Gagal Update: " . addslashes($stmt->error) . "');</script>";
             }
@@ -121,7 +121,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         $stok_sekarang = max(0, getStokSaatIni($conn, $id_barang));
 
         if ($qty > $stok_sekarang) {
-            header("Location: ../../pages/Inventory/barang_eror.php?error=overstock&stok=$stok_sekarang");
+            header('Location: ' . app_filter_url("../../pages/Inventory/barang_eror.php", ['error' => 'overstock', 'stok' => $stok_sekarang]));
             exit;
         }
 
@@ -142,7 +142,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         if ($stmt) {
             $stmt->bind_param("sssissss", $id_barang, $nama_barang, $kategori, $qty, $satuan, $tanggal, $keterangan, $created_by);
             if ($stmt->execute()) {
-                echo "<script>window.location.href='../../pages/Inventory/barang_eror.php?status=inserted';</script>";
+                echo "<script>window.location.href='" . app_filter_url("../../pages/Inventory/barang_eror.php", ['status' => 'inserted']) . "';</script>";
             } else {
                 echo "<script>alert('Gagal menyimpan data: " . addslashes($stmt->error) . "'); window.history.back();</script>";
             }
@@ -157,14 +157,17 @@ if (isset($_GET['hapus_data'])) {
     $id = $_GET['hapus_data'];
 
     app_require_permission($conn, 'inventory', 'delete');
-    $sql = "UPDATE barang_eror SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND deleted_at IS NULL";
+    // Nama penghapusnya ikut dicatat supaya Trash bisa menampilkan
+    // riwayat siapa yang membuang data ini.
+    $deleted_by = $_SESSION['username'] ?? null;
+    $sql = "UPDATE barang_eror SET deleted_at = CURRENT_TIMESTAMP(6), deleted_by = ? WHERE id = ? AND deleted_at IS NULL";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("i", $id);
+    $stmt->bind_param("si", $deleted_by, $id);
 
     if ($stmt->execute() && $stmt->affected_rows > 0) {
-        echo "<script>window.location.href='barang_eror.php?status=deleted';</script>";
+        echo "<script>window.location.href='" . app_filter_url("barang_eror.php", ['status' => 'deleted']) . "';</script>";
     } else {
-        echo "<script>window.location.href='barang_eror.php?status=error';</script>";
+        echo "<script>window.location.href='" . app_filter_url("barang_eror.php", ['status' => 'error']) . "';</script>";
     }
 
     $stmt->close();

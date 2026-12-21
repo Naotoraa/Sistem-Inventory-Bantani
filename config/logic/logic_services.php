@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Validasi khusus untuk update (id_service wajib ada)
     if ($action === 'update' && empty($id_service)) {
-        header("Location: ../../pages/Expenses/services.php?status=$status");
+        header('Location: ' . app_filter_url("../../pages/Expenses/services.php", ['status' => $status]));
         exit();
     }
 
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Validasi ID service wajib
     if (empty($id_service)) {
-        header("Location: ../../pages/Expenses/services.php?status=error_idservice_kosong");
+        header('Location: ' . app_filter_url("../../pages/Expenses/services.php", ['status' => 'error_idservice_kosong']));
         exit();
     }
 
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_check->close();
     }
 
-    header("Location: ../../pages/Expenses/services.php?status=$status");
+    header('Location: ' . app_filter_url("../../pages/Expenses/services.php", ['status' => $status]));
     exit();
 }
 
@@ -79,11 +79,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (isset($_GET['hapus_data'])) {
     app_require_permission($conn, 'expenses', 'delete');
     $id_service = $_GET['hapus_data'];
-    $stmt = $conn->prepare("UPDATE service SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id_service = ? AND deleted_at IS NULL");
-    $stmt->bind_param("s", $id_service);
+    // Nama penghapusnya ikut dicatat supaya Trash bisa menampilkan
+    // riwayat siapa yang membuang data ini.
+    $deleted_by = $_SESSION['username'] ?? null;
+    $stmt = $conn->prepare("UPDATE service SET deleted_at = CURRENT_TIMESTAMP(6), deleted_by = ? WHERE id_service = ? AND deleted_at IS NULL");
+    $stmt->bind_param("ss", $deleted_by, $id_service);
     $deleted = $stmt->execute() && $stmt->affected_rows > 0;
     $stmt->close();
-    header("Location: ../../pages/Expenses/services.php?status=" . ($deleted ? "deleted" : "error"));
+    header('Location: ' . app_filter_url("../../pages/Expenses/services.php", ['status' => ($deleted ? "deleted" : "error")]));
     exit();
 }
 

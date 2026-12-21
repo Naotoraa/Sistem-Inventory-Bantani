@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_check->close();
     }
 
-    header("Location: ../../pages/Expenses/utilitas.php?status=$status");
+    header('Location: ' . app_filter_url("../../pages/Expenses/utilitas.php", ['status' => $status]));
     exit();
 }
 
@@ -81,12 +81,15 @@ if (isset($_GET['hapus_data'])) {
     app_require_permission($conn, 'expenses', 'delete');
     $id_utilitas = $_GET['hapus_data'];
 
-    $stmt = $conn->prepare("UPDATE utilitas SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id_utilitas = ? AND deleted_at IS NULL");
-    $stmt->bind_param("s", $id_utilitas);
+    // Nama penghapusnya ikut dicatat supaya Trash bisa menampilkan
+    // riwayat siapa yang membuang data ini.
+    $deleted_by = $_SESSION['username'] ?? null;
+    $stmt = $conn->prepare("UPDATE utilitas SET deleted_at = CURRENT_TIMESTAMP(6), deleted_by = ? WHERE id_utilitas = ? AND deleted_at IS NULL");
+    $stmt->bind_param("ss", $deleted_by, $id_utilitas);
     $deleted = $stmt->execute() && $stmt->affected_rows > 0;
     $stmt->close();
 
-    header("Location: ../../pages/Expenses/utilitas.php?status=" . ($deleted ? "deleted" : "error"));
+    header('Location: ' . app_filter_url("../../pages/Expenses/utilitas.php", ['status' => ($deleted ? "deleted" : "error")]));
     exit();
 }
 

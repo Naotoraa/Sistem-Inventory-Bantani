@@ -64,7 +64,12 @@ $fotoUrl = is_file($fotoPath)
                 <button type="button" class="profile-pentagon" id="profile-menu-toggle"
                     aria-label="Open profile menu" aria-controls="profile-dropdown" aria-expanded="false">
                     <span class="profile-avatar">
-                        <img src="../../assets/img/user.png" alt="" />
+                        <!-- Foto penggunanya sempat ditulis mati ke user.png di sini,
+                             sehingga tombol profil selalu menampilkan siluet bawaan
+                             walau fotonya sudah diunggah. Sumbernya kini sama dengan
+                             yang dipakai di dalam menu profil. -->
+                        <img src="<?= htmlspecialchars($fotoUrl, ENT_QUOTES, 'UTF-8') ?>"
+                            onerror="this.onerror=null;this.src='../../assets/img/user.png';" alt="" />
                     </span>
                     <i class="fa-solid fa-chevron-down profile-chevron" aria-hidden="true"></i>
                 </button>
@@ -95,7 +100,7 @@ $fotoUrl = is_file($fotoPath)
     </div>
 </header>
 <!-- Skrip ini menghubungkan tombol menu dan profil dengan kendali papan ketik. -->
-<link rel="stylesheet" href="/Gudang/assets/css/Opsional/filter_toolbar.css?v=10">
+<link rel="stylesheet" href="/Gudang/assets/css/Opsional/filter_toolbar.css?v=15">
 <link rel="stylesheet" href="/Gudang/assets/css/Partials/page_header.css?v=4">
     <link rel="stylesheet" href="/Gudang/assets/css/Partials/table_emerald.css?v=13">
     <link rel="stylesheet" href="/Gudang/assets/css/Partials/detail_modal.css?v=3">
@@ -104,5 +109,5 @@ $fotoUrl = is_file($fotoPath)
 <script src="../../assets/js/Menu/navigation.js" defer></script>
 <script src="../../assets/js/Opsional/sound.js?v=2" defer></script>
 <script src="/Gudang/assets/js/bantani_toast.js?v=3"></script>
-<script src="/Gudang/assets/js/Eksport/periode_laporan.js?v=1"></script>
+<script src="/Gudang/assets/js/Eksport/periode_laporan.js?v=2"></script>
 <script src="/Gudang/assets/js/Eksport/laporan_template.js?v=5"></script>

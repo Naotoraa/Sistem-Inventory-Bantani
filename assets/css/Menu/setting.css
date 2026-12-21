@@ -1610,3 +1610,39 @@ body.dark-mode .setting-container .restore-form .form-label {
 .setting-duo:has(#passwordForm:not([hidden])) .theme-setting .theme-control {
   margin-top: 18px;
 }
+
+/* ==========================================================================
+   Trash - penanda masa hangus
+   Satu pil kecil berisi sisa hari sebelum data dihapus permanen. Warnanya
+   berubah merah saat tinggal seminggu, supaya yang hampir hangus terlihat
+   lebih dulu tanpa perlu membaca tanggalnya.
+   ========================================================================== */
+.trash-expiry {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid #d9e6df;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.trash-expiry.is-urgent {
+  border-color: #f3c7c2;
+  background: #fdecea;
+  color: #a23b2d;
+}
+
+body.dark-mode .trash-expiry {
+  border-color: #2c3a34;
+  background: #152f26;
+  color: #6ee7b7;
+}
+
+body.dark-mode .trash-expiry.is-urgent {
+  border-color: #5a2f28;
+  background: #33201d;
+  color: #f0a79a;
+}

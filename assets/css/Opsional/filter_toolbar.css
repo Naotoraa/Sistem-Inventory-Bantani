@@ -36,7 +36,10 @@
   max-width: 100%;
   height: var(--ftb-h);
   align-items: center;
-  padding: 0 12px 0 5px;
+  /* Jarak kiri dan kanan dibuat sama supaya pil ikon dan logo duduk
+     seimbang; sebelumnya 5px di kiri dan 12px di kanan sehingga isinya
+     terlihat miring ke satu sisi. */
+  padding: 0 9px;
   border: 1px solid var(--ftb-border);
   border-radius: var(--ftb-radius);
   background: var(--ftb-surface);
@@ -64,6 +67,35 @@
   height: 20px;
   flex-shrink: 0;
   object-fit: contain;
+}
+
+/* Kolom pencarian harus terlihat sebagai satu pil utuh: kotak bawaan milik
+   <input> tidak boleh muncul di dalamnya pada keadaan apa pun. Beberapa berkas
+   gaya lama (style.css, dark_mode.css, manajemen_barang.css, expenses.css)
+   masih memberi garis tepi, latar, atau cincin fokus kepada setiap input, dan
+   sebagiannya memakai !important. Penimpaan di bawah ini menutup semuanya
+   sekaligus, untuk input pencarian maupun input di dalam popover. */
+.bantani-toolbar .bantani-tb-search input,
+.bantani-toolbar .bantani-tb-search input:hover,
+.bantani-toolbar .bantani-tb-search input:focus,
+.bantani-toolbar .bantani-tb-search input:focus-visible,
+.bantani-toolbar .bantani-tb-search input:active,
+.bantani-toolbar .bantani-tb-pop-input input,
+.bantani-toolbar .bantani-tb-pop-input input:focus,
+.bantani-toolbar .bantani-tb-pop-input select,
+.bantani-toolbar .bantani-tb-pop-input select:focus {
+  border: 0 !important;
+  outline: 0 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  min-height: 0;
+  border-radius: 0;
+}
+
+/* Garis tepi dan cincin fokusnya milik pil, bukan milik input di dalamnya. */
+.bantani-tb-search:focus-within {
+  border-color: var(--ftb-emerald);
 }
 
 /* ---------- Pil ikon kecil di depan tiap kontrol ---------- */
@@ -331,6 +363,147 @@
   text-align: center;
 }
 
+/* ---------- Menu tombol (kategori dan status) ----------
+   Penyaring pilihan tunggal dipakai sebagai tombol, bukan <select>, supaya
+   bentuknya sama di semua peramban. Gayanya tetap meminjam .bantani-tb-control
+   agar sewarna dan setinggi kontrol lain di bilah ini. */
+.bantani-tb-menu-btn {
+  max-width: 100%;
+  padding-right: 11px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.bantani-tb-menu-text {
+  overflow: hidden;
+  max-width: 170px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bantani-tb-menu-caret {
+  flex-shrink: 0;
+  margin-left: 2px;
+  color: var(--ftb-muted);
+  font-size: 10px;
+  transition: transform 150ms ease;
+}
+
+.bantani-tb-menu-btn[aria-expanded="true"] .bantani-tb-menu-caret {
+  transform: rotate(180deg);
+}
+
+.bantani-tb-menu-btn.is-active .bantani-tb-menu-text {
+  color: var(--ftb-emerald);
+  font-weight: 600;
+}
+
+/* Daftar pilihannya memakai kerangka popover yang sudah ada, hanya lebih
+   sempit, rata kiri dengan tombolnya, dan tanpa kepala. */
+.bantani-tb-popover.bantani-tb-menu {
+  right: auto;
+  left: 0;
+  width: auto;
+  min-width: 100%;
+  max-height: 290px;
+  padding: 6px;
+  overflow-y: auto;
+  border-radius: 12px;
+}
+
+.bantani-tb-popover.bantani-tb-menu::before {
+  right: auto;
+  left: 20px;
+  border-color: var(--ftb-border);
+  background: var(--ftb-surface);
+}
+
+.bantani-tb-menu-item {
+  display: flex;
+  width: 100%;
+  min-width: 180px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ftb-text);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 150ms ease;
+}
+
+.bantani-tb-menu-item:hover {
+  background: var(--ftb-mint);
+}
+
+.bantani-tb-menu-item.is-selected {
+  background: var(--ftb-mint);
+  color: var(--ftb-emerald);
+  font-weight: 600;
+}
+
+.bantani-tb-menu-item i {
+  flex-shrink: 0;
+  color: var(--ftb-emerald);
+  font-size: 11px;
+}
+
+/* manajemen_barang.css dan expenses.css masih memberi SETIAP <button> latar
+   biru lewat `button` dan `form button`, lengkap dengan `button:hover` biru
+   tua dan efek membesar. Dulu kontrol kategori berupa <label> sehingga aturan
+   itu tidak menyentuhnya; begitu bentuknya jadi tombol, aturan lama ikut
+   menang saat disorot. Penimpaan di bawah ini mengunci warnanya kembali ke
+   palet toolbar, dengan bobot pemilih yang cukup tanpa perlu !important. */
+.bantani-toolbar-wrap button.bantani-tb-menu-btn,
+.bantani-toolbar-wrap button.bantani-tb-menu-btn:hover,
+.bantani-toolbar-wrap button.bantani-tb-menu-btn:focus {
+  background-color: var(--ftb-surface);
+  color: var(--ftb-text);
+}
+
+.bantani-toolbar-wrap button.bantani-tb-menu-btn.is-active,
+.bantani-toolbar-wrap button.bantani-tb-menu-btn.is-active:hover {
+  border-color: var(--ftb-emerald);
+  background-color: var(--ftb-mint);
+}
+
+.bantani-toolbar-wrap button.bantani-tb-menu-item,
+.bantani-toolbar-wrap button.bantani-tb-menu-item:focus {
+  background-color: transparent;
+  color: var(--ftb-text);
+  /* `button:hover { transform: scale(1.05) }` membuat baris daftar ikut
+     membesar dan terlihat melompat; daftar pilihan harus tenang. */
+  transform: none;
+}
+
+.bantani-toolbar-wrap button.bantani-tb-menu-item:hover,
+.bantani-toolbar-wrap button.bantani-tb-menu-item.is-selected {
+  background-color: var(--ftb-mint);
+  color: var(--ftb-emerald);
+  transform: none;
+}
+
+/* operations-ui.css mengangkat setiap tombol 1px saat disorot. Untuk baris
+   daftar efek itu terasa melompat, jadi khusus di sini dimatikan. */
+body.operations-page .content .bantani-toolbar-wrap button.bantani-tb-menu-item,
+body.operations-page .content .bantani-toolbar-wrap button.bantani-tb-menu-item:hover {
+  transform: none;
+}
+
+/* Tombol silang pada cip kena aturan yang sama. */
+.bantani-toolbar-wrap .bantani-tb-chip button,
+.bantani-toolbar-wrap .bantani-tb-chip button:hover {
+  background-color: transparent;
+  color: var(--ftb-emerald);
+  transform: none;
+}
+
 /* ---------- Cip filter aktif ---------- */
 .bantani-tb-chips {
   display: flex;
@@ -407,6 +580,41 @@ body.dark-mode .bantani-tb-btn-reset {
   color: #6ee7b7 !important;
 }
 
+/* Di tema gelap kontrol aktif ditandai garis tepi saja, bukan latar mint. */
+body.dark-mode .bantani-toolbar-wrap button.bantani-tb-menu-btn,
+body.dark-mode .bantani-toolbar-wrap button.bantani-tb-menu-btn:hover,
+body.dark-mode .bantani-toolbar-wrap button.bantani-tb-menu-btn.is-active,
+body.dark-mode .bantani-toolbar-wrap button.bantani-tb-menu-btn.is-active:hover {
+  background-color: var(--ftb-surface);
+  color: var(--ftb-text);
+}
+
+body.dark-mode .bantani-toolbar-wrap button.bantani-tb-menu-item:hover,
+body.dark-mode .bantani-toolbar-wrap button.bantani-tb-menu-item.is-selected {
+  background-color: var(--ftb-mint);
+  color: #6ee7b7;
+}
+
+body.dark-mode .bantani-toolbar-wrap .bantani-tb-chip button,
+body.dark-mode .bantani-toolbar-wrap .bantani-tb-chip button:hover {
+  color: #6ee7b7;
+}
+
+body.dark-mode .bantani-tb-menu-item {
+  color: var(--ftb-text);
+}
+
+body.dark-mode .bantani-tb-menu-item.is-selected,
+body.dark-mode .bantani-tb-menu-btn.is-active .bantani-tb-menu-text,
+body.dark-mode .bantani-tb-menu-item i {
+  color: #6ee7b7;
+}
+
+body.dark-mode .bantani-tb-popover.bantani-tb-menu::before {
+  background: #16211d;
+  border-color: #2c3a34;
+}
+
 body.dark-mode .bantani-tb-chip {
   color: #6ee7b7;
 }
@@ -459,6 +667,21 @@ body.dark-mode .bantani-tb-pop-input.is-active input {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Menu pilihan tetap menempel di bawah tombolnya, tidak ikut menjadi
+     lembar bawah layar seperti popover periode: isinya pendek. */
+  .bantani-tb-menu-btn {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .bantani-tb-menu-btn .bantani-tb-menu-caret {
+    margin-left: auto;
+  }
+
+  .bantani-tb-popover-wrap:has(.bantani-tb-menu) {
+    width: 100%;
+  }
+
   /* Di layar sempit popover menempel ke bawah layar sebagai lembar. Dengan
      position: fixed, top: calc(100% + 10px) jatuh di luar layar, jadi
      penempatannya diukur dari bawah. */
@@ -472,6 +695,16 @@ body.dark-mode .bantani-tb-pop-input.is-active input {
     max-width: none;
     max-height: 80vh;
     overflow-y: auto;
+  }
+
+  .bantani-tb-popover.bantani-tb-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: auto;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    max-height: 260px;
   }
 
   .bantani-tb-popover::before {

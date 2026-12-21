@@ -10,6 +10,11 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+// Isi Trash dihapus permanen oleh event MySQL `bersihkan_trash_30_hari`
+// setelah melewati batas ini. Angkanya dipakai ulang untuk hitungan mundur
+// yang ditampilkan di tabel, jadi keduanya tidak bisa berbeda.
+const APP_TRASH_RETENTION_DAYS = 30;
+
 $trashSources = [
     'barang' => [
         'label' => 'Barang',
@@ -92,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'resto
 
         if ($table === 'barang') {
             foreach (['barang_masuk', 'barang_keluar', 'barang_migrasi', 'barang_eror'] as $linkedTable) {
-                $restoreLinked = $conn->prepare("UPDATE `$linkedTable` SET deleted_at = NULL WHERE id_barang = ? AND deleted_at = ?");
+                $restoreLinked = $conn->prepare("UPDATE `$linkedTable` SET deleted_at = NULL, deleted_by = NULL WHERE id_barang = ? AND deleted_at = ?");
                 $restoreLinked->bind_param('ss', $recordKey, $deletedAt);
                 $restoreLinked->execute();
                 $restoreLinked->close();
@@ -109,7 +114,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'resto
             }
         }
 
-        $restore = $conn->prepare("UPDATE `$table` SET deleted_at = NULL WHERE `$keyColumn` = ? AND deleted_at IS NOT NULL");
+        // deleted_by ikut dikosongkan: setelah dipulihkan, datanya bukan lagi
+        // data terhapus, jadi catatan penghapusnya tidak boleh tertinggal.
+        $restore = $conn->prepare("UPDATE `$table` SET deleted_at = NULL, deleted_by = NULL WHERE `$keyColumn` = ? AND deleted_at IS NOT NULL");
         $restore->bind_param('s', $recordKey);
         $restore->execute();
         if ($restore->affected_rows !== 1) {
@@ -130,15 +137,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'resto
 }
 
 $search = app_search_text($_GET['cari'] ?? '');
+// Penyaring modul: isinya mengikuti daftar sumber di atas, jadi tidak ada
+// pilihan yang tidak punya tabelnya.
+$moduleOptions = ['' => 'Semua Modul'];
+foreach ($trashSources as $table => $source) {
+    $moduleOptions[$table] = $source['label'];
+}
+$selectedModule = app_search_text($_GET['modul'] ?? '', 30);
+if (!isset($trashSources[$selectedModule])) {
+    $selectedModule = '';
+}
+
 $unionQueries = [];
 $queryTypes = '';
 $queryValues = [];
 foreach ($trashSources as $table => $source) {
+    if ($selectedModule !== '' && $selectedModule !== $table) {
+        continue;
+    }
     $tableName = $conn->real_escape_string($table);
     $label = $conn->real_escape_string($source['label']);
     $keyColumn = $conn->real_escape_string($source['key']);
     $sql = "SELECT '{$tableName}' AS entity, '{$label}' AS label,
-                   CAST(`{$keyColumn}` AS CHAR) AS record_key, deleted_at,
+                   CAST(`{$keyColumn}` AS CHAR) AS record_key, deleted_at, deleted_by,
+                   DATEDIFF(DATE(deleted_at) + INTERVAL " . APP_TRASH_RETENTION_DAYS . " DAY, CURDATE()) AS sisa_hari,
                    {$source['summary']} AS summary
             FROM `{$tableName}` WHERE deleted_at IS NOT NULL";
     if (!empty($source['linked'])) {
@@ -149,8 +171,10 @@ foreach ($trashSources as $table => $source) {
                   )";
     }
     if ($search !== '') {
-        $sql .= " AND LOWER({$source['summary']}) LIKE LOWER(?)";
-        $queryTypes .= 's';
+        // Nama penghapus ikut dicari supaya riwayatnya bisa disaring per orang.
+        $sql .= " AND (LOWER({$source['summary']}) LIKE LOWER(?) OR LOWER(COALESCE(deleted_by, '')) LIKE LOWER(?))";
+        $queryTypes .= 'ss';
+        $queryValues[] = '%' . $search . '%';
         $queryValues[] = '%' . $search . '%';
     }
     $unionQueries[] = $sql;
@@ -165,7 +189,7 @@ $searchPage = app_search_paginate(
     app_search_page_number($_GET['page'] ?? 1)
 );
 $trashRows = $searchPage['result'];
-$searchStatusMessage = app_search_result_message($searchPage['total'], $search !== '');
+$searchStatusMessage = app_search_result_message($searchPage['total'], $search !== '' || $selectedModule !== '');
 
 $statusMessages = [
     'restored' => ['success', 'Data berhasil dipulihkan.'],
@@ -182,8 +206,8 @@ $status = $_GET['status'] ?? '';
     <title>Inventory Bantani - Trash</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
     <link rel="stylesheet" href="../../assets/css/style.css?v=11">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
-    <link rel="stylesheet" href="../../assets/css/Menu/setting.css?v=14">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
+    <link rel="stylesheet" href="../../assets/css/Menu/setting.css?v=15">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
     <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
     <link rel="stylesheet" href="../../assets/css/Partials/footer.css?v=7">
@@ -203,7 +227,7 @@ $status = $_GET['status'] ?? '';
             'trail' => ['Bantani Inventory', 'Trash'],
             'title' => 'Trash',
             'strong' => 'Pulihkan',
-            'lede' => 'data yang terhapus; penghapusan permanen tidak pernah dilakukan.',
+            'lede' => 'data yang terhapus sebelum hangus; isi Trash dihapus permanen setelah ' . APP_TRASH_RETENTION_DAYS . ' hari.',
         ];
         include __DIR__ . '/../../partials/page_header.php';
         ?>
@@ -225,31 +249,62 @@ $status = $_GET['status'] ?? '';
                 </div>
             </div>
 
-            <form method="get" class="search mb-3" data-live-search
-                data-search-results="#trash-results" data-search-pagination="#trash-pagination"
-                data-search-status-selector="#search-status">
-                <label class="visually-hidden" for="trash-search">Cari data Trash</label>
-                <div class="search-container">
-                    <i class="fas fa-search" aria-hidden="true"></i>
-                    <input id="trash-search" type="search" class="search-bar" name="cari"
-                        value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Cari data terhapus...">
-                </div>
-            </form>
+            <?php
+            // Toolbar yang sama dengan halaman lain: satu gaya, satu perilaku.
+            // Halaman ini tidak punya penyaring periode, jadi hanya kolom
+            // pencarian dan penyaring modulnya yang tampil.
+            $filterConfig = [
+                'action' => 'trash.php',
+                'search_value' => $search,
+                'search_placeholder' => 'Cari data terhapus...',
+                'live_results' => '#trash-results',
+                'live_pagination' => '#trash-pagination',
+                'live_status' => '#search-status',
+                'inline_filters' => [
+                    [
+                        'name' => 'modul',
+                        'label' => 'Modul',
+                        'value' => $selectedModule,
+                        'icon' => 'fa-layer-group',
+                        'placeholder' => 'Semua Modul',
+                        'options' => $moduleOptions,
+                    ],
+                ],
+            ];
+            include __DIR__ . '/../../partials/filter_toolbar.php';
+            ?>
 
             <h2 class="table-heading">Data Terhapus</h2>
 
             <div class="table-responsive">
                 <table class="table trash-table align-middle">
-                    <thead><tr><th>Modul</th><th>Data</th><th>Dihapus pada</th><th>Aksi</th></tr></thead>
+                    <thead><tr><th>Modul</th><th>Data</th><th>Dihapus pada</th><th>Dihapus oleh</th><th>Hangus dalam</th><th>Aksi</th></tr></thead>
                     <tbody id="trash-results">
                     <?php if ($trashRows->num_rows === 0): ?>
-                        <tr><td colspan="4" class="text-center py-4">Trash kosong.</td></tr>
+                        <tr><td colspan="6" class="text-center py-4">Trash kosong.</td></tr>
                     <?php else: ?>
                         <?php while ($row = $trashRows->fetch_assoc()): ?>
                             <tr>
                                 <td><?= htmlspecialchars($row['label'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($row['summary'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($row['deleted_at'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td>
+                                    <?php if (($row['deleted_by'] ?? '') !== ''): ?>
+                                        <?= htmlspecialchars($row['deleted_by'], ENT_QUOTES, 'UTF-8') ?>
+                                    <?php else: ?>
+                                        <span class="text-muted">Tidak tercatat</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php $sisa = (int) $row['sisa_hari']; ?>
+                                    <?php if ($sisa <= 0): ?>
+                                        <span class="trash-expiry is-urgent">Hari ini</span>
+                                    <?php else: ?>
+                                        <span class="trash-expiry <?= $sisa <= 7 ? 'is-urgent' : '' ?>">
+                                            <?= $sisa ?> hari
+                                        </span>
+                                    <?php endif; ?>
+                                </td>
                                 <td>
                                     <?php if (app_user_can($conn, 'trash', 'restore')): ?>
                                         <form method="post">
@@ -280,7 +335,7 @@ $status = $_GET['status'] ?? '';
     <footer class="footer-container py-20 px-4 text-white">
         <div id="footer-placeholder"><?php include __DIR__ . '/../../partials/footer.html'; ?></div>
     </footer>
-    <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
+    <script src="../../assets/js/Opsional/live_search.js?v=6"></script>
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Setting/change_theme.js?v=2"></script>
 </body>

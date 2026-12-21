@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sku = $_POST['sku'] ?? '';
 
     if (empty($sku)) {
-        header("Location: ../../pages/Expenses/operasional.php?status=$status");
+        header('Location: ' . app_filter_url("../../pages/Expenses/operasional.php", ['status' => $status]));
         exit();
     }
 
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_check->close();
     }
 
-    header("Location: ../../pages/Expenses/operasional.php?status=$status");
+    header('Location: ' . app_filter_url("../../pages/Expenses/operasional.php", ['status' => $status]));
     exit();
 }
 
@@ -71,11 +71,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (isset($_GET['hapus_data'])) {
     app_require_permission($conn, 'expenses', 'delete');
     $sku = $_GET['hapus_data'];
-    $stmt = $conn->prepare("UPDATE operasional SET deleted_at = CURRENT_TIMESTAMP(6) WHERE sku = ? AND deleted_at IS NULL");
-    $stmt->bind_param("s", $sku);
+    // Nama penghapusnya ikut dicatat supaya Trash bisa menampilkan
+    // riwayat siapa yang membuang data ini.
+    $deleted_by = $_SESSION['username'] ?? null;
+    $stmt = $conn->prepare("UPDATE operasional SET deleted_at = CURRENT_TIMESTAMP(6), deleted_by = ? WHERE sku = ? AND deleted_at IS NULL");
+    $stmt->bind_param("ss", $deleted_by, $sku);
     $deleted = $stmt->execute() && $stmt->affected_rows > 0;
     $stmt->close();
-    header("Location: ../../pages/Expenses/operasional.php?status=" . ($deleted ? "deleted" : "error"));
+    header('Location: ' . app_filter_url("../../pages/Expenses/operasional.php", ['status' => ($deleted ? "deleted" : "error")]));
     exit();
 }
 

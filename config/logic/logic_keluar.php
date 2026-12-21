@@ -136,14 +136,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         $existing->close();
 
         if (!$recordFound) {
-            header("Location: ../../pages/Inventory/barang_keluar.php?status=error");
+            header('Location: ' . app_filter_url("../../pages/Inventory/barang_keluar.php", ['status' => 'error']));
             exit;
         }
 
         $stok = max(0, getStokSaatIni($conn, $id_barang_old) + (int) $qty_lama);
 
         if ($qty > $stok) {
-            header("Location: ../../pages/Inventory/barang_keluar.php?error=overstock&stok=$stok");
+            header('Location: ' . app_filter_url("../../pages/Inventory/barang_keluar.php", ['error' => 'overstock', 'stok' => $stok]));
             exit;
         }
 
@@ -159,7 +159,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
 
             if (!$deleted) {
                 $conn->rollback();
-                header("Location: ../../pages/Inventory/barang_keluar.php?status=error");
+                header('Location: ' . app_filter_url("../../pages/Inventory/barang_keluar.php", ['status' => 'error']));
                 exit;
             }
 
@@ -183,16 +183,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
 
             if (!$saved) {
                 $conn->rollback();
-                header("Location: ../../pages/Inventory/barang_keluar.php?status=error");
+                header('Location: ' . app_filter_url("../../pages/Inventory/barang_keluar.php", ['status' => 'error']));
                 exit;
             }
 
             $conn->commit();
-            header("Location: ../../pages/Inventory/barang_keluar.php?status=updated");
+            header('Location: ' . app_filter_url("../../pages/Inventory/barang_keluar.php", ['status' => 'updated']));
         } catch (mysqli_sql_exception $exception) {
             $conn->rollback();
             error_log("Failed to update outgoing stock record: " . $exception->getMessage());
-            header("Location: ../../pages/Inventory/barang_keluar.php?status=error");
+            header('Location: ' . app_filter_url("../../pages/Inventory/barang_keluar.php", ['status' => 'error']));
         }
         exit;
     } elseif ($_POST['action'] == 'insert') {
@@ -211,7 +211,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         $stok = max(0, getStokSaatIni($conn, $id_barang));
 
         if ($qty > $stok) {
-            header("Location: ../../pages/Inventory/barang_keluar.php?error=overstock&stok=$stok");
+            header('Location: ' . app_filter_url("../../pages/Inventory/barang_keluar.php", ['error' => 'overstock', 'stok' => $stok]));
             exit;
         }
 
@@ -232,7 +232,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         $stmt->bind_param("sssisss", $id_barang, $nama_barang, $kategori, $qty, $satuan, $tanggal_keluar, $created_by);
 
         if ($stmt->execute()) {
-            echo "<script>window.location.href='../../pages/Inventory/barang_keluar.php?status=inserted';</script>";
+            echo "<script>window.location.href='" . app_filter_url("../../pages/Inventory/barang_keluar.php", ['status' => 'inserted']) . "';</script>";
         } else {
             echo "<script>alert('Gagal simpan: " . addslashes($stmt->error) . "'); window.history.back();</script>";
         }
@@ -248,19 +248,22 @@ if (isset($_GET['hapus_data']) && isset($_GET['tgl'])) {
     $tanggal = $conn->real_escape_string($_GET['tgl']);
 
     app_require_permission($conn, 'inventory', 'delete');
-    $sql = "UPDATE barang_keluar SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id_barang = ? AND tanggal_keluar = ? AND deleted_at IS NULL";
+    // Nama penghapusnya ikut dicatat supaya Trash bisa menampilkan
+    // riwayat siapa yang membuang data ini.
+    $deleted_by = $_SESSION['username'] ?? null;
+    $sql = "UPDATE barang_keluar SET deleted_at = CURRENT_TIMESTAMP(6), deleted_by = ? WHERE id_barang = ? AND tanggal_keluar = ? AND deleted_at IS NULL";
     $stmt = $conn->prepare($sql);
 
     if (!$stmt) {
         die("Prepare gagal: " . $conn->error);
     }
 
-    $stmt->bind_param("ss", $id_barang, $tanggal);
+    $stmt->bind_param("sss", $deleted_by, $id_barang, $tanggal);
 
     if ($stmt->execute() && $stmt->affected_rows > 0) {
-        echo "<script>window.location.href='barang_keluar.php?status=deleted';</script>";
+        echo "<script>window.location.href='" . app_filter_url("barang_keluar.php", ['status' => 'deleted']) . "';</script>";
     } else {
-        echo "<script>window.location.href='barang_keluar.php?status=error';</script>";
+        echo "<script>window.location.href='" . app_filter_url("barang_keluar.php", ['status' => 'error']) . "';</script>";
     }
     $stmt->close();
     $conn->close();

@@ -27,13 +27,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         if ($stmt) {
             $stmt->bind_param("isi", $qty, $tanggal, $id);
             if ($stmt->execute()) {
-                echo "<script>window.location.href='../../pages/Inventory/barang_masuk.php?status=updated';</script>";
+                echo "<script>window.location.href='" . app_filter_url("../../pages/Inventory/barang_masuk.php", ['status' => 'updated']) . "';</script>";
             } else {
                 echo "<script>alert('Gagal Update: " . addslashes($stmt->error) . "'); window.history.back();</script>";
             }
             $stmt->close();
         } else {
-            echo "<script>window.location.href='../../pages/Inventory/barang_masuk.php?status=error';</script>";
+            echo "<script>window.location.href='" . app_filter_url("../../pages/Inventory/barang_masuk.php", ['status' => 'error']) . "';</script>";
         }
     } elseif ($_POST['action'] == 'insert') {
 
@@ -44,13 +44,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
         if ($stmt) {
             $stmt->bind_param("ssiss", $id_barang, $kategori, $qty, $tanggal, $created_by);
             if ($stmt->execute()) {
-                echo "<script>window.location.href='../../pages/Inventory/barang_masuk.php?status=inserted';</script>";
+                echo "<script>window.location.href='" . app_filter_url("../../pages/Inventory/barang_masuk.php", ['status' => 'inserted']) . "';</script>";
             } else {
                 echo "<script>alert('Gagal menyimpan data: " . addslashes($stmt->error) . "'); window.history.back();</script>";
             }
             $stmt->close();
         } else {
-            echo "<script>window.location.href='../../pages/Inventory/barang_masuk.php?status=error';</script>";
+            echo "<script>window.location.href='" . app_filter_url("../../pages/Inventory/barang_masuk.php", ['status' => 'error']) . "';</script>";
         }
     }
     $conn->close();
@@ -61,14 +61,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action'])) {
 if (isset($_GET['hapus_data'])) {
     $id = $_GET['hapus_data'];
     app_require_permission($conn, 'inventory', 'delete');
-    $sql = "UPDATE barang_masuk SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND deleted_at IS NULL";
+    // Nama penghapusnya ikut dicatat supaya Trash bisa menampilkan
+    // riwayat siapa yang membuang data ini.
+    $deleted_by = $_SESSION['username'] ?? null;
+    $sql = "UPDATE barang_masuk SET deleted_at = CURRENT_TIMESTAMP(6), deleted_by = ? WHERE id = ? AND deleted_at IS NULL";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("i", $id);
+    $stmt->bind_param("si", $deleted_by, $id);
 
     if ($stmt->execute() && $stmt->affected_rows > 0) {
-        echo "<script>window.location.href='barang_masuk.php?status=deleted';</script>";
+        echo "<script>window.location.href='" . app_filter_url("barang_masuk.php", ['status' => 'deleted']) . "';</script>";
     } else {
-        echo "<script>window.location.href='barang_masuk.php?status=error';</script>";
+        echo "<script>window.location.href='" . app_filter_url("barang_masuk.php", ['status' => 'error']) . "';</script>";
     }
     $stmt->close();
     $conn->close();

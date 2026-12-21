@@ -39,7 +39,7 @@ if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
     <title>Inventory Bantani - Barang Error</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
     <link rel="stylesheet" href="../../assets/css/style.css?v=11">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
     <link rel="stylesheet" href="../../assets/css/Menu/manajemen_barang.css?v=4">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
     <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
@@ -237,6 +237,9 @@ if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
             </aside>
             <div class="form-split__main">
             <form action="barang_eror.php" method="POST">
+                <!-- Penyaring yang sedang aktif ikut dikirim supaya halaman kembali ke
+                     tampilan yang sama setelah data disimpan, bukan ke daftar penuh. -->
+                <input type="hidden" name="kembali" value="<?= htmlspecialchars(http_build_query(app_filter_params()), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="action" value="<?= isset($data_update) ? 'update' : 'insert' ?>">
                 <input type="hidden" name="id" value="<?= isset($data_update) ? $data_update['id'] : '0' ?>">
 
@@ -364,11 +367,11 @@ if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/Inventory/table_stock_info_modal.js?v=2"></script>
-    <script src="../../assets/js/Button/button.js?v=3"></script>
+    <script src="../../assets/js/Button/button.js?v=4"></script>
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
-    <script src="../../assets/js/Button/button_delete.js?v=2"></script>
-    <script src="../../assets/js/Button/button_save.js?v=3"></script>
-    <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
+    <script src="../../assets/js/Button/button_delete.js?v=3"></script>
+    <script src="../../assets/js/Button/button_save.js?v=4"></script>
+    <script src="../../assets/js/Opsional/live_search.js?v=6"></script>
     <script src="../../assets/js/Opsional/tom_select.js"></script>
     <script src="../../assets/js/Generate/generate_Item.js"></script>
     <script src="../../assets/js/Eksport/eksport_eror.js?v=5"></script>

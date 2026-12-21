@@ -331,3 +331,41 @@ function app_search_pagination_html(int $page, int $totalPages): string
 
     return $html . '</nav>';
 }
+
+/**
+ * Parameter penyaring yang sedang berlaku pada permintaan ini.
+ *
+ * Tombol aksi (edit, hapus, simpan) dulu memulangkan halaman ke alamat polos,
+ * sehingga penyaring yang dipasang pengguna hilang dan baris yang baru diubah
+ * seolah lenyap. Nilainya diambil dari kolom tersembunyi "kembali" kalau
+ * aksinya lewat POST, atau dari alamat halaman kalau lewat tautan GET. Hanya
+ * nama parameter yang dikenali yang diteruskan supaya alamatnya tidak bisa
+ * disisipi dari luar.
+ */
+function app_filter_params(): array
+{
+    $izin = ['cari', 'bulan', 'minggu', 'tgl_dari', 'tgl_sampai', 'kategori', 'page'];
+    if (isset($_POST['kembali']) && is_string($_POST['kembali']) && $_POST['kembali'] !== '') {
+        $sumber = [];
+        parse_str($_POST['kembali'], $sumber);
+    } else {
+        $sumber = $_GET;
+    }
+
+    $hasil = [];
+    foreach ($izin as $kunci) {
+        if (isset($sumber[$kunci]) && is_string($sumber[$kunci]) && $sumber[$kunci] !== '') {
+            $hasil[$kunci] = $sumber[$kunci];
+        }
+    }
+
+    return $hasil;
+}
+
+/** Alamat halaman yang sudah membawa kembali penyaringnya. */
+function app_filter_url(string $halaman, array $tambahan = []): string
+{
+    $query = array_merge(app_filter_params(), $tambahan);
+
+    return $query === [] ? $halaman : $halaman . '?' . http_build_query($query);
+}

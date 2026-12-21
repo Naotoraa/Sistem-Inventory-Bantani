@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_check->close();
     }
 
-    header("Location: ../../pages/Expenses/cicilan.php?status=$status");
+    header('Location: ' . app_filter_url("../../pages/Expenses/cicilan.php", ['status' => $status]));
     exit();
 }
 
@@ -81,11 +81,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (isset($_GET['hapus_data'])) {
     app_require_permission($conn, 'expenses', 'delete');
     $id_cicilan = $_GET['hapus_data'];
-    $stmt = $conn->prepare("UPDATE cicilan SET deleted_at = CURRENT_TIMESTAMP(6) WHERE id_cicilan = ? AND deleted_at IS NULL");
-    $stmt->bind_param("i", $id_cicilan);
+    // Nama penghapusnya ikut dicatat supaya Trash bisa menampilkan
+    // riwayat siapa yang membuang data ini.
+    $deleted_by = $_SESSION['username'] ?? null;
+    $stmt = $conn->prepare("UPDATE cicilan SET deleted_at = CURRENT_TIMESTAMP(6), deleted_by = ? WHERE id_cicilan = ? AND deleted_at IS NULL");
+    $stmt->bind_param("si", $deleted_by, $id_cicilan);
     $deleted = $stmt->execute() && $stmt->affected_rows > 0;
     $stmt->close();
-    header("Location: ../../pages/Expenses/cicilan.php?status=" . ($deleted ? "deleted" : "error"));
+    header('Location: ' . app_filter_url("../../pages/Expenses/cicilan.php", ['status' => ($deleted ? "deleted" : "error")]));
     exit();
 }
 

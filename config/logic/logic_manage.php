@@ -26,7 +26,33 @@ $stockStatus = app_search_text($_GET['status'] ?? '', 20);
 if (!in_array($stockStatus, ['available', 'low', 'out'], true)) {
   $stockStatus = '';
 }
+// Daftar kategori untuk penyaring di toolbar, diambil dari data barang yang
+// masih hidup supaya pilihannya selalu mengikuti isi gudang.
+$categoryOptions = [];
+$categoryResult = $conn->query("SELECT DISTINCT kategori FROM barang WHERE deleted_at IS NULL AND kategori IS NOT NULL AND TRIM(kategori) <> '' ORDER BY kategori");
+if ($categoryResult) {
+  while ($row = $categoryResult->fetch_assoc()) {
+    $categoryOptions[] = $row['kategori'];
+  }
+}
+$selectedCategory = app_search_text($_GET['kategori'] ?? '', 150);
+if ($selectedCategory !== '' && !in_array($selectedCategory, $categoryOptions, true)) {
+  $selectedCategory = '';
+}
 $currentPage = app_search_page_number($_GET['page'] ?? 1);
+
+// Rangkuman penyaring yang sedang berlaku, dititipkan ke form di dalam modal
+// supaya halaman kembali ke tampilan yang sama setelah aksinya selesai.
+$filterAktif = http_build_query(array_filter([
+  'cari' => $cari,
+  'tgl_dari' => $tglDari,
+  'tgl_sampai' => $tglSampai,
+  'kategori' => $selectedCategory,
+  'status' => $stockStatus,
+  'page' => $currentPage > 1 ? (string) $currentPage : '',
+], static function ($nilai) {
+  return $nilai !== '' && $nilai !== null;
+}));
 
 $stockQuery = app_inventory_stock_query($monthRange);
 $baseSql = $stockQuery['sql'];
@@ -39,22 +65,59 @@ if ($cari !== '') {
   array_push($queryValues, $searchPattern, $searchPattern, $searchPattern);
 }
 
+if ($selectedCategory !== '') {
+  $baseSql .= ' AND b.kategori = ?';
+  $queryTypes .= 's';
+  $queryValues[] = $selectedCategory;
+}
+
 $baseSql = 'SELECT stock_rows.* FROM (' . $baseSql . ') AS stock_rows';
+// Syarat di lapisan luar dikumpulkan dulu supaya penyaring status bisa
+// berdampingan dengan penyaring lain tanpa saling menimpa WHERE-nya.
+$outerWhere = [];
 if ($stockStatus === 'available') {
-  $baseSql .= ' WHERE stock_rows.stok_akhir > ?';
+  $outerWhere[] = 'stock_rows.stok_akhir > ?';
   $queryTypes .= 'i';
   $queryValues[] = APP_LOW_STOCK_THRESHOLD;
 } elseif ($stockStatus === 'low') {
-  $baseSql .= ' WHERE stock_rows.stok_akhir > 0 AND stock_rows.stok_akhir <= ?';
+  $outerWhere[] = 'stock_rows.stok_akhir > 0 AND stock_rows.stok_akhir <= ?';
   $queryTypes .= 'i';
   $queryValues[] = APP_LOW_STOCK_THRESHOLD;
 } elseif ($stockStatus === 'out') {
-  $baseSql .= ' WHERE stock_rows.stok_akhir <= 0';
+  $outerWhere[] = 'stock_rows.stok_akhir <= 0';
+}
+if (!empty($outerWhere)) {
+  $baseSql .= ' WHERE ' . implode(' AND ', $outerWhere);
 }
 
 $searchPage = app_search_paginate($conn, $baseSql, 'ORDER BY stock_rows.id_barang ASC', $queryTypes, $queryValues, $currentPage);
 $result = $searchPage['result'];
-$searchStatusMessage = app_search_result_message($searchPage['total'], $cari !== '' || $stockStatus !== '');
+$searchStatusMessage = app_search_result_message($searchPage['total'], $cari !== '' || $stockStatus !== '' || $selectedCategory !== '');
+
+// Aksi di modal (ubah nama, ganti foto, hapus) mengirim kembali penyaring yang
+// sedang aktif lewat kolom tersembunyi "kembali". Tanpa itu, halaman selalu
+// pulang ke daftar penuh sehingga barang yang baru diubah seolah hilang dan
+// suntingannya terlihat gagal. Pesan hasilnya dikirim lewat "notif", bukan
+// "status", karena di halaman ini "status" sudah dipakai penyaring stok.
+function app_manage_kembali(): string
+{
+  $izin = ['cari', 'tgl_dari', 'tgl_sampai', 'kategori', 'status', 'page'];
+  parse_str((string) ($_POST['kembali'] ?? ''), $asal);
+  $hasil = [];
+  foreach ($izin as $kunci) {
+    if (isset($asal[$kunci]) && is_string($asal[$kunci]) && $asal[$kunci] !== '') {
+      $hasil[$kunci] = $asal[$kunci];
+    }
+  }
+  return http_build_query($hasil);
+}
+
+function app_manage_redirect(string $notif): void
+{
+  $query = app_manage_kembali();
+  header('Location: manage_stok.php?' . ($query !== '' ? $query . '&' : '') . 'notif=' . rawurlencode($notif));
+  exit;
+}
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
   $submittedToken = $_POST['csrf_token'] ?? null;
@@ -77,9 +140,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       $stmt = $conn->prepare("UPDATE barang SET $field = ? WHERE id_barang = ? AND deleted_at IS NULL");
       $stmt->bind_param("ss", $value, $id);
       if ($stmt->execute()) {
-        header("Location: manage_stok.php?status=updated");
+        app_manage_redirect("updated");
       } else {
-        header("Location: manage_stok.php?status=error_update");
+        app_manage_redirect("error_update");
       }
       $stmt->close();
       exit;
@@ -105,12 +168,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
           $stmt->bind_param("ss", $fotoPath, $idFoto);
           $stmt->execute();
           $stmt->close();
-          header("Location: manage_stok.php?status=updated");
+          app_manage_redirect("updated");
           exit;
         }
       }
     }
-    header("Location: manage_stok.php?status=error_update");
+    app_manage_redirect("error_update");
     exit;
   }
 
@@ -126,16 +189,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       try {
         $deletedAtResult = $conn->query("SELECT CURRENT_TIMESTAMP(6) AS deleted_at");
         $deletedAt = $deletedAtResult->fetch_assoc()['deleted_at'];
+        // Nama penghapusnya ikut dicatat supaya Trash bisa menampilkan
+        // riwayat siapa yang membuang data ini, termasuk pada riwayat
+        // barang yang ikut terbawa.
+        $deletedBy = $_SESSION['username'] ?? null;
 
         foreach (['barang_masuk', 'barang_keluar', 'barang_migrasi', 'barang_eror'] as $table) {
-          $archive = $conn->prepare("UPDATE `$table` SET deleted_at = ? WHERE id_barang = ? AND deleted_at IS NULL");
-          $archive->bind_param("ss", $deletedAt, $id_barang_hapus);
+          $archive = $conn->prepare("UPDATE `$table` SET deleted_at = ?, deleted_by = ? WHERE id_barang = ? AND deleted_at IS NULL");
+          $archive->bind_param("sss", $deletedAt, $deletedBy, $id_barang_hapus);
           $archive->execute();
           $archive->close();
         }
 
-        $del_b = $conn->prepare("UPDATE barang SET deleted_at = ? WHERE id_barang = ? AND deleted_at IS NULL");
-        $del_b->bind_param("ss", $deletedAt, $id_barang_hapus);
+        $del_b = $conn->prepare("UPDATE barang SET deleted_at = ?, deleted_by = ? WHERE id_barang = ? AND deleted_at IS NULL");
+        $del_b->bind_param("sss", $deletedAt, $deletedBy, $id_barang_hapus);
         $del_b->execute();
 
         if ($del_b->affected_rows < 1) {
@@ -143,12 +210,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         $conn->commit();
-        header("Location: manage_stok.php?status=deleted");
+        app_manage_redirect("deleted");
         exit;
       } catch (Exception $e) {
         $conn->rollback();
         error_log("Failed to delete stock item: " . $e->getMessage());
-        header("Location: manage_stok.php?status=error_delete");
+        app_manage_redirect("error_delete");
         exit;
       }
     }
@@ -166,7 +233,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $foto = '';
 
     if (empty($id_barang) || empty($nama_barang) || empty($kategori) || empty($satuan) || !isset($_FILES['foto'])) {
-      header("Location: manage_stok.php?status=field_required");
+      app_manage_redirect("field_required");
       exit;
     }
 
@@ -174,7 +241,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // supaya masukan yang kepanjangan memunculkan pesan yang jelas, bukan
     // galat fatal "Data too long" dari basis data.
     if (mb_strlen($id_barang) > 10) {
-      header("Location: manage_stok.php?status=id_terlalu_panjang");
+      app_manage_redirect("id_terlalu_panjang");
       exit;
     }
 
@@ -184,7 +251,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $existingItem->store_result();
     if ($existingItem->num_rows > 0) {
       $existingItem->close();
-      header("Location: manage_stok.php?status=error");
+      app_manage_redirect("error");
       exit;
     }
     $existingItem->close();
@@ -202,11 +269,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       if (move_uploaded_file($_FILES["foto"]["tmp_name"], $target_file)) {
         $foto = $target_file;
       } else {
-        header("Location: manage_stok.php?status=error_upload");
+        app_manage_redirect("error_upload");
         exit;
       }
     } else {
-      header("Location: manage_stok.php?status=error_upload");
+      app_manage_redirect("error_upload");
       exit;
     }
 
@@ -214,9 +281,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->bind_param("sssss", $id_barang, $nama_barang, $kategori, $satuan, $foto);
 
     if ($stmt->execute()) {
-      header("Location: manage_stok.php?status=inserted");
+      app_manage_redirect("inserted");
     } else {
-      header("Location: manage_stok.php?status=error");
+      app_manage_redirect("error");
     }
 
     $stmt->close();

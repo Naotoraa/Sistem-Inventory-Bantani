@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
   const params = new URLSearchParams(window.location.search);
-  const status = params.get("status");
+  // Halaman yang memakai "status" sebagai penyaring (Manage Stok, Info Stok)
+  // mengirim pesan lewat "notif" supaya keduanya tidak saling menimpa.
+  const status = params.get("notif") || params.get("status");
   const successMessages = {
     inserted: {
       icon: "success",
@@ -54,7 +56,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const url = new URL(window.location.href);
-    url.searchParams.delete("status");
+    url.searchParams.delete("notif");
+    if (!params.get("notif")) {
+      url.searchParams.delete("status");
+    }
     window.history.replaceState(
       {},
       document.title,

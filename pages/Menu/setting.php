@@ -62,7 +62,7 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
     <link rel="stylesheet" href="../../assets/css/style.css?v=11">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
     <link rel="stylesheet" href="../../assets/css/Menu/setting.css?v=14">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
     <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
@@ -415,7 +415,7 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
         </div>
     </footer>
 
-    <script src="../../assets/js/Button/button.js?v=3"></script>
+    <script src="../../assets/js/Button/button.js?v=4"></script>
     <script src="../../assets/js/Opsional/pagination.js"></script>
     <script src="../../assets/js/Generate/generate_Item.js"></script>
     <script src="../../assets/js/Setting/change_password.js?v=2"></script>

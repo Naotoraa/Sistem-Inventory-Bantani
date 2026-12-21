@@ -656,6 +656,12 @@ body.dark-mode .modal-estetik .v2-field-box {
 body.dark-mode .modal-estetik .v2-field-box:hover {
   border-color: #2f6b55;
 }
+/* Kotak yang sedang disunting di Info Stok. Latarnya tetap gelap supaya
+   teksnya terbaca; penanda "sedang diubah" cukup dari garis hijaunya. */
+body.dark-mode .modal-estetik .v2-field-box.is-editing {
+  border-color: #34d399;
+  background: #15241e;
+}
 body.dark-mode .modal-estetik .v2-field-box input {
   border: none !important;
   background: transparent !important;

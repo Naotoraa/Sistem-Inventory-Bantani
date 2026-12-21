@@ -28,7 +28,7 @@ $exp_utilitas    = $exp_utilitas ?? 0;
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
     <link rel="stylesheet" href="../../assets/css/style.css?v=11">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
     <link rel="stylesheet" href="../../assets/css/Menu/dashboard.css?v=25">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
     <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">

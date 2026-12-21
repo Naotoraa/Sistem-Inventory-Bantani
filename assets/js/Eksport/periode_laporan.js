@@ -13,7 +13,10 @@ window.bantaniPeriodeLaporan = function () {
     return el && el.value ? el.value.trim() : "";
   };
 
-  const bulan = nilai("bulan");
+  // Halaman yang tidak lagi punya kontrol bulan tetap bisa punya periode
+  // bawaan di sisi PHP; nilainya dititipkan lewat atribut pada toolbar supaya
+  // keterangan di laporan tidak berbeda dengan data yang tercetak.
+  const bulan = nilai("bulan") || (toolbar ? toolbar.dataset.periodeBawaan || "" : "");
   const dari = nilai("tgl_dari");
   const sampai = nilai("tgl_sampai");
 

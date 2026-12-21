@@ -11,6 +11,9 @@
  *   'period'             => true                 pilih bulan di dalam popover
  *   'period_name'        => 'bulan'
  *   'period_value'       => ''
+ *   'period_fallback'    => '2026-12'            periode bawaan halaman saat
+ *                                                tidak ada penyaring tanggal,
+ *                                                dipakai keterangan export
  *   'date_range'         => true                 Dari / Sampai di popover
  *   'tgl_dari'           => ''
  *   'tgl_sampai'         => ''
@@ -18,6 +21,11 @@
  *   'category_name'      => 'kategori'
  *   'category_value'     => ''
  *   'category_label'     => 'Semua Kategori'
+ *   'inline_filters'     => [                    tombol pilihan di baris toolbar
+ *        ['name'=>'status','label'=>'Status Stok','value'=>'','icon'=>'fa-cubes',
+ *         'placeholder'=>'Filter Stok',           teks tombol saat belum dipilih
+ *         'options'=>['' => 'Semua Stok', 'low' => 'Stok Rendah']],
+ *   ]
  *   'advanced_filters'   => [                    select tambahan di popover
  *        ['name'=>'status','label'=>'Status','value'=>'','icon'=>'fa-circle-check',
  *         'options'=>['' => 'Semua Status', 'low' => 'Stok Rendah']],
@@ -35,6 +43,7 @@ $ftbSearchPh = (string) ($fc['search_placeholder'] ?? 'Cari barang...');
 $ftbUsePeriod = !empty($fc['period']);
 $ftbPeriodName = (string) ($fc['period_name'] ?? 'bulan');
 $ftbPeriodVal = (string) ($fc['period_value'] ?? '');
+$ftbPeriodFallback = (string) ($fc['period_fallback'] ?? '');
 $ftbUseRange = !empty($fc['date_range']);
 $ftbDari = (string) ($fc['tgl_dari'] ?? '');
 $ftbSampai = (string) ($fc['tgl_sampai'] ?? '');
@@ -42,6 +51,7 @@ $ftbCats = $fc['categories'] ?? [];
 $ftbCatName = (string) ($fc['category_name'] ?? 'kategori');
 $ftbCatVal = (string) ($fc['category_value'] ?? '');
 $ftbCatLabel = (string) ($fc['category_label'] ?? 'Semua Kategori');
+$ftbInline = $fc['inline_filters'] ?? [];
 $ftbAdv = $fc['advanced_filters'] ?? [];
 $ftbLive = $fc['live_search'] ?? true;
 $ftbLiveResults = (string) ($fc['live_results'] ?? '#tabel-data');
@@ -74,7 +84,7 @@ if ($ftbRangeOn) {
 if ($ftbCatVal !== '') {
     $ftbChips[] = ['param' => $ftbCatName, 'label' => $ftbCatVal];
 }
-foreach ($ftbAdv as $af) {
+foreach (array_merge($ftbInline, $ftbAdv) as $af) {
     $v = (string) ($af['value'] ?? '');
     if ($v !== '') {
         $ftbChips[] = [
@@ -98,11 +108,47 @@ $ftbHasPopover = $ftbUsePeriod || $ftbUseRange || !empty($ftbAdv);
 // Ikonnya mengikuti isi: kalender bila ada pilihan periode, penggeser bila
 // popovernya hanya memuat penyaring lain.
 $ftbPopIcon = ($ftbUsePeriod || $ftbUseRange) ? 'fa-calendar-alt' : 'fa-sliders-h';
-$ftbId = 'ftb' . substr(md5($ftbAction . count($ftbAdv)), 0, 6);
+$ftbId = 'ftb' . substr(md5($ftbAction . count($ftbAdv) . count($ftbInline)), 0, 6);
+
+/**
+ * Menggambar satu penyaring sebagai tombol beserta daftar pilihannya.
+ *
+ * Bentuknya tombol, bukan <select>, supaya tampilannya sama persis di semua
+ * peramban dan sewarna dengan tombol periode di sebelahnya. Nilainya tetap
+ * dikirim lewat input tersembunyi, jadi dari sisi PHP tidak ada yang berubah.
+ */
+$ftbMenu = static function (array $m) use ($ftbEsc): void {
+    $val = (string) ($m['value'] ?? '');
+    $options = $m['options'] ?? [];
+    $terpilih = $options[$val] ?? '';
+    $teks = $val !== '' && $terpilih !== '' ? $terpilih : (string) ($m['placeholder'] ?? reset($options));
+    ?>
+    <div class="bantani-tb-popover-wrap" data-ftb-wrap>
+        <input type="hidden" name="<?= $ftbEsc($m['name']) ?>" value="<?= $ftbEsc($val) ?>">
+        <button type="button" class="bantani-tb-control bantani-tb-menu-btn <?= $val !== '' ? 'is-active' : '' ?>"
+            data-ftb-trigger aria-expanded="false" aria-label="<?= $ftbEsc($m['label'] ?? $m['name']) ?>"
+            data-ftb-placeholder="<?= $ftbEsc($m['placeholder'] ?? reset($options)) ?>">
+            <span class="bantani-tb-icon-pill"><i class="fas <?= $ftbEsc($m['icon'] ?? 'fa-filter') ?>"></i></span>
+            <span class="bantani-tb-menu-text"><?= $ftbEsc($teks) ?></span>
+            <i class="fas fa-chevron-down bantani-tb-menu-caret"></i>
+        </button>
+        <div class="bantani-tb-popover bantani-tb-menu" data-ftb-popover role="menu">
+            <?php foreach ($options as $oVal => $oLbl): ?>
+                <button type="button" class="bantani-tb-menu-item <?= $val === (string) $oVal ? 'is-selected' : '' ?>"
+                    data-ftb-option="<?= $ftbEsc($oVal) ?>" role="menuitem">
+                    <span><?= $ftbEsc($oLbl) ?></span>
+                    <?php if ($val === (string) $oVal): ?><i class="fas fa-check"></i><?php endif; ?>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php
+};
 ?>
 <div class="bantani-toolbar-wrap">
     <form method="get" action="<?= $ftbEsc($ftbAction) ?>" class="bantani-toolbar" id="<?= $ftbId ?>Form"
         autocomplete="off"
+        <?= $ftbPeriodFallback !== '' ? 'data-periode-bawaan="' . $ftbEsc($ftbPeriodFallback) . '"' : '' ?>
         <?php if ($ftbLive): ?>data-live-search data-search-results="<?= $ftbEsc($ftbLiveResults) ?>"
         data-search-pagination="<?= $ftbEsc($ftbLivePaging) ?>" data-search-status-selector="<?= $ftbEsc($ftbLiveStatus) ?>"
         <?= $ftbLiveModals !== '' ? 'data-search-modals="' . $ftbEsc($ftbLiveModals) . '"' : '' ?><?php endif; ?>>
@@ -120,20 +166,25 @@ $ftbId = 'ftb' . substr(md5($ftbAction . count($ftbAdv)), 0, 6);
         </div>
 
         <?php if (!empty($ftbCats)): ?>
-            <label class="bantani-tb-control <?= $ftbCatVal !== '' ? 'is-active' : '' ?>">
-                <span class="bantani-tb-icon-pill"><i class="fas fa-layer-group"></i></span>
-                <select name="<?= $ftbEsc($ftbCatName) ?>" aria-label="<?= $ftbEsc($ftbCatLabel) ?>"
-                    onchange="this.form.requestSubmit()">
-                    <option value=""><?= $ftbEsc($ftbCatLabel) ?></option>
-                    <?php foreach ($ftbCats as $oVal => $oLbl): ?>
-                        <?php $val = is_int($oVal) ? $oLbl : $oVal; ?>
-                        <option value="<?= $ftbEsc($val) ?>" <?= $ftbCatVal === (string) $val ? 'selected' : '' ?>>
-                            <?= $ftbEsc($oLbl) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
+            <?php
+            $ftbCatOptions = ['' => $ftbCatLabel];
+            foreach ($ftbCats as $oVal => $oLbl) {
+                $val = is_int($oVal) ? $oLbl : $oVal;
+                $ftbCatOptions[(string) $val] = (string) $oLbl;
+            }
+            $ftbMenu([
+                'name' => $ftbCatName,
+                'label' => $ftbCatLabel,
+                'value' => $ftbCatVal,
+                'icon' => 'fa-layer-group',
+                'options' => $ftbCatOptions,
+            ]);
+            ?>
         <?php endif; ?>
+
+        <?php foreach ($ftbInline as $ftbItem): ?>
+            <?php $ftbMenu($ftbItem); ?>
+        <?php endforeach; ?>
 
         <?php if ($ftbHasPopover): ?>
             <div class="bantani-tb-popover-wrap" data-ftb-wrap>
@@ -259,6 +310,45 @@ $ftbId = 'ftb' . substr(md5($ftbAction . count($ftbAdv)), 0, 6);
             closeAll(pop);
             pop.classList.toggle('is-open', willOpen);
             trigger.setAttribute('aria-expanded', String(willOpen));
+            return;
+        }
+
+        // Pilihan pada menu tombol: nilainya disalin ke input tersembunyi,
+        // lalu formnya dikirim seperti saat <select> berubah.
+        const opsi = e.target.closest('[data-ftb-option]');
+        if (opsi) {
+            const wrap = opsi.closest('[data-ftb-wrap]');
+            const input = wrap ? wrap.querySelector('input[type="hidden"]') : null;
+            closeAll(null);
+            if (!input) return;
+            const nilai = opsi.dataset.ftbOption;
+            input.value = nilai;
+
+            // Pencarian langsung hanya mengganti isi tabel, bukan toolbarnya,
+            // jadi tampilan tombol diperbarui di sini supaya pilihan yang
+            // sedang berlaku tetap terbaca.
+            const tombol = wrap.querySelector('[data-ftb-trigger]');
+            const teks = tombol ? tombol.querySelector('.bantani-tb-menu-text') : null;
+            if (teks) {
+                teks.textContent = nilai === '' && tombol.dataset.ftbPlaceholder
+                    ? tombol.dataset.ftbPlaceholder
+                    : opsi.textContent.trim();
+            }
+            if (tombol) tombol.classList.toggle('is-active', nilai !== '');
+            wrap.querySelectorAll('[data-ftb-option]').forEach(function (b) {
+                const aktif = b === opsi;
+                b.classList.toggle('is-selected', aktif);
+                const tanda = b.querySelector('i');
+                if (aktif && !tanda) {
+                    const i = document.createElement('i');
+                    i.className = 'fas fa-check';
+                    b.appendChild(i);
+                } else if (!aktif && tanda) {
+                    tanda.remove();
+                }
+            });
+
+            if (input.form) input.form.requestSubmit();
             return;
         }
 

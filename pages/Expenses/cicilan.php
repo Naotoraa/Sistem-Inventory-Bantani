@@ -22,7 +22,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
     <link rel="stylesheet" href="../../assets/css/style.css?v=11">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
     <link rel="stylesheet" href="../../assets/css/Menu/expenses.css?v=4">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
     <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
@@ -63,8 +63,8 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                 'action' => 'cicilan.php',
                 'search_value' => $searchKeyword,
                 'search_placeholder' => 'Cari nama barang...',
-                'period' => true,
-                'period_value' => $selectedMonth,
+                // Pilihan bulan dihapus supaya periodenya hanya diatur oleh
+                // rentang tanggal dan tidak terbaca ganda.
                 'date_range' => true,
                 'tgl_dari' => $tglDari,
                 'tgl_sampai' => $tglSampai,
@@ -196,6 +196,9 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
             }
             ?>
             <form action="cicilan.php" method="POST">
+                <!-- Penyaring yang sedang aktif ikut dikirim supaya halaman kembali ke
+                     tampilan yang sama setelah data disimpan, bukan ke daftar penuh. -->
+                <input type="hidden" name="kembali" value="<?= htmlspecialchars(http_build_query(app_filter_params()), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="action" value="<?= isset($data_update) ? 'update' : 'insert' ?>">
                 <input type="hidden" name="id_cicilan" value="<?= $data_update['id_cicilan'] ?? '' ?>">
                 <input type="hidden" name="no_cicilan" value="<?= $data_update['no_cicilan'] ?? $no_cicilan ?>">
@@ -304,11 +307,11 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
         }
     </script>
 
-    <script src="../../assets/js/Button/button.js?v=3"></script>
+    <script src="../../assets/js/Button/button.js?v=4"></script>
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
-    <script src="../../assets/js/Button/button_delete.js?v=2"></script>
-    <script src="../../assets/js/Button/button_save.js?v=3"></script>
-    <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
+    <script src="../../assets/js/Button/button_delete.js?v=3"></script>
+    <script src="../../assets/js/Button/button_save.js?v=4"></script>
+    <script src="../../assets/js/Opsional/live_search.js?v=6"></script>
     <script src="../../assets/js/Eksport/eksport_cicilan.js?v=5"></script>
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Setting/change_theme.js?v=2"></script>

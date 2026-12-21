@@ -15,7 +15,7 @@ require '../../config/update_modal.php';
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
     <link rel="stylesheet" href="../../assets/css/style.css?v=11">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
     <link rel="stylesheet" href="../../assets/css/Menu/manage_stok.css?v=4">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
     <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
@@ -222,17 +222,30 @@ require '../../config/update_modal.php';
                 'action' => 'manage_stok.php',
                 'search_value' => $cari,
                 'search_placeholder' => 'Cari barang...',
-                'period' => true,
-                'period_value' => $bulan,
+                // Tiap baris membawa modal detailnya sendiri, dan modal itu berada
+                // di luar tabel. Tanpa penunjuk ini pencarian langsung hanya
+                // menukar isi tabel, sehingga modalnya tertinggal milik daftar
+                // lama dan tombol ID tidak membuka apa-apa sebelum halaman
+                // dimuat ulang.
+                'live_modals' => '.modal.modal-estetik',
+                // Pilihan bulan dihapus karena rentang tanggal sudah mengatur
+                // periodenya sendiri; dua kontrol periode membuat perhitungan
+                // terbaca ganda. Tanpa rentang, datanya tetap bulan berjalan.
+                'period_fallback' => $bulan,
                 'date_range' => true,
                 'tgl_dari' => $tglDari,
                 'tgl_sampai' => $tglSampai,
-                'advanced_filters' => [
+                'categories' => $categoryOptions,
+                'category_value' => $selectedCategory,
+                // Status stok bukan penyaring periode, jadi tempatnya di baris
+                // toolbar, terpisah dari popover tanggal.
+                'inline_filters' => [
                     [
                         'name' => 'status',
                         'label' => 'Status Stok',
                         'value' => $stockStatus,
                         'icon' => 'fa-cubes',
+                        'placeholder' => 'Filter Stok',
                         'options' => [
                             '' => 'Semua Stok',
                             'available' => 'Stok Tersedia',
@@ -347,6 +360,7 @@ require '../../config/update_modal.php';
                                                             onsubmit="const f=this.querySelector('input[type=file]'); if(!f.files.length){ f.click(); return false; }">
                                                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                                             <input type="hidden" name="action_upload_foto" value="1">
+                                                            <input type="hidden" name="kembali" value="<?= htmlspecialchars($filterAktif, ENT_QUOTES, 'UTF-8') ?>">
                                                             <input type="hidden" name="id_barang_foto" value="<?= htmlspecialchars($row['id_barang'], ENT_QUOTES, 'UTF-8') ?>">
                                                             <input type="file" id="<?= $fileInputId ?>" name="foto" accept="image/*" class="d-none"
                                                                 onchange="if(this.files[0]){ const box=this.closest('.v2-top-grid').querySelector('.v2-photo-box'); const r=new FileReader(); r.onload=e=>{ box.innerHTML='<img src=\''+e.target.result+'\' alt=\'Preview\'>'; }; r.readAsDataURL(this.files[0]); this.nextElementSibling.innerHTML='<i class=\'fas fa-check me-1\'></i> Siap'; }">
@@ -427,6 +441,7 @@ require '../../config/update_modal.php';
                                                     <form action="manage_stok.php" method="POST" id="form-hapus-<?= $row['id_barang'] ?>">
                                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                                         <input type="hidden" name="action_delete" value="1">
+                                                        <input type="hidden" name="kembali" value="<?= htmlspecialchars($filterAktif, ENT_QUOTES, 'UTF-8') ?>">
                                                         <input type="hidden" name="id_barang_hapus" value="<?= $row['id_barang'] ?>">
                                                         <button type="button"
                                                             onclick="konfirmasiHapus('<?= $row['id_barang'] ?>', '<?= htmlspecialchars($row['nama_barang'], ENT_QUOTES) ?>')"
@@ -597,6 +612,7 @@ require '../../config/update_modal.php';
     <form id="form-update" action="manage_stok.php" method="POST" style="display:none;">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="action_update" value="1">
+        <input type="hidden" name="kembali" value="<?= htmlspecialchars($filterAktif, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="update_id" id="update_id">
         <input type="hidden" name="update_field" id="update_field">
         <input type="hidden" name="update_value" id="update_value">
@@ -609,9 +625,9 @@ require '../../config/update_modal.php';
     </footer>
 
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
-    <script src="../../assets/js/Button/button_save.js?v=3"></script>
+    <script src="../../assets/js/Button/button_save.js?v=4"></script>
     <script src="../../assets/js/Opsional/foto_option.js"></script>
-    <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
+    <script src="../../assets/js/Opsional/live_search.js?v=6"></script>
     <script src="../../assets/js/Opsional/modal.js"></script>
     <script src="../../assets/js/Generate/generate_IDbarang.js?v=3"></script>
     <script src="../../assets/js/Eksport/eksport_manage.js?v=5"></script>

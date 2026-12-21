@@ -24,7 +24,7 @@ include '../../config/logic/logic_info.php';
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
     <link rel="stylesheet" href="../../assets/css/style.css?v=11">
-    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=26">
+    <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
     <link rel="stylesheet" href="../../assets/css/Menu/info_stok.css?v=3">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
     <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
@@ -70,7 +70,9 @@ include '../../config/logic/logic_info.php';
             'live_results' => '.info-stok-section',
             'live_pagination' => '#pagination-stok',
             'live_modals' => '.stock-info-modal',
-            'advanced_filters' => [
+            // Status stok bukan penyaring periode, jadi tampil langsung di
+            // baris toolbar seperti di Manage Stok, bukan di dalam popover.
+            'inline_filters' => [
                 // Hanya stok yang hampir habis yang dipakai di sini; pilihan
                 // tersedia dan habis dibuang karena tidak terpakai. Logika di
                 // logic_info.php tetap mengenali keduanya bila dipanggil lewat URL.
@@ -79,6 +81,7 @@ include '../../config/logic/logic_info.php';
                     'label' => 'Stok',
                     'value' => $stockStatus,
                     'icon' => 'fa-triangle-exclamation',
+                    'placeholder' => 'Filter Stok',
                     'options' => [
                         '' => 'Semua Stok',
                         'low' => 'Stok Hampir Habis',
@@ -491,6 +494,12 @@ include '../../config/logic/logic_info.php';
         display: flex; align-items: center; background: #F9FAFB;
         border: 1px solid #E5E7EB; border-radius: 10px; padding: 6px 10px; margin-bottom: 10px;
     }
+    /* Keadaan sedang disunting dulu ditulis JS lewat atribut style, sehingga
+       warnanya selalu terang dan menabrak tema gelap. Sekarang jadi kelas,
+       supaya dark_mode.css bisa menimpanya. */
+    .modal-estetik .v2-field-box.is-editing {
+        background: #FFFFFF; border-color: #059669;
+    }
     .modal-estetik .v2-field-box input {
         border: none; background: transparent; font-size: 13px; font-weight: 600; color: #1F2937; width: 100%; outline: none;
     }
@@ -579,8 +588,7 @@ include '../../config/logic/logic_info.php';
                 if (isLocked) {
                     input.dataset.orig = input.value;
                     if (isSelect) { input.disabled = false; } else { input.removeAttribute('readonly'); }
-                    box.style.borderColor = '#059669';
-                    box.style.background = '#FFFFFF';
+                    box.classList.add('is-editing');
                     this.innerHTML = '<i class="fas fa-check fa-xs"></i>';
                     input.focus();
                     if (!isSelect && input.select) input.select();
@@ -590,8 +598,7 @@ include '../../config/logic/logic_info.php';
                 const newVal = input.value.trim();
                 const origVal = input.dataset.orig ?? '';
                 if (isSelect) { input.disabled = true; } else { input.setAttribute('readonly', 'readonly'); }
-                box.style.borderColor = '#E5E7EB';
-                box.style.background = '#F9FAFB';
+                box.classList.remove('is-editing');
                 this.innerHTML = '<i class="fas fa-pen fa-xs"></i>';
 
                 if (newVal === '' || newVal === origVal) {
@@ -659,7 +666,7 @@ include '../../config/logic/logic_info.php';
             }
         }
     </script>
-    <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
+    <script src="../../assets/js/Opsional/live_search.js?v=6"></script>
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Setting/change_theme.js?v=2"></script>
 </body>
