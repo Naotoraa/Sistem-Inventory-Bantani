@@ -368,6 +368,61 @@ $__judulPratinjau = [
     const submitBtn = document.getElementById('excelImportSubmitBtn');
     const errorBtn = document.getElementById('excelDownloadErrorBtn');
     const actionUrl = <?= json_encode($__importActionUrl) ?>;
+    const KUNCI_HASIL = 'bantaniHasilImport';
+
+    // Notifikasi memakai SweetAlert seperti aksi simpan dan hapus di halaman
+    // lain, supaya umpan baliknya seragam. Tanpa window.Swal, pesannya tetap
+    // sampai lewat alert bawaan peramban.
+    function beriNotif(ikon, judul, teks, suara) {
+        if (suara && window.playAppSound) {
+            window.playAppSound(suara);
+        }
+        if (window.Swal) {
+            Swal.fire({
+                icon: ikon,
+                title: judul,
+                text: teks,
+                confirmButtonColor: '#065f46',
+                ...(ikon === 'success' ? { timer: 2600, showConfirmButton: false } : {}),
+            });
+        } else {
+            window.alert(judul + '\n\n' + teks);
+        }
+    }
+
+    function rangkumanHasil(s) {
+        const bagian = [`${s.inserted} ditambahkan`];
+        if (s.updated > 0) { bagian.push(`${s.updated} diperbarui`); }
+        if (s.skipped > 0) { bagian.push(`${s.skipped} dilewati`); }
+        return `Dari ${s.total} baris: ` + bagian.join(', ') + '.';
+    }
+
+    // Impor yang berhasil memuat ulang halaman supaya tabelnya ikut segar,
+    // sehingga notifikasinya dititipkan dulu dan ditampilkan sesudahnya.
+    // Menunggu dokumen siap, karena skrip SweetAlert dimuat setelah widget ini
+    // dan tanpa itu pesannya turun ke alert bawaan peramban.
+    function tampilkanTitipan() {
+        try {
+            const titipan = sessionStorage.getItem(KUNCI_HASIL);
+            if (!titipan) {
+                return;
+            }
+            sessionStorage.removeItem(KUNCI_HASIL);
+            const h = JSON.parse(titipan);
+            if (h.gagal > 0) {
+                beriNotif('warning', 'Import Selesai Sebagian', rangkumanHasil(h) + ` ${h.gagal} baris bermasalah.`, 'save');
+            } else {
+                beriNotif('success', 'Import Berhasil', rangkumanHasil(h), 'save');
+            }
+        } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', tampilkanTitipan);
+    } else {
+        tampilkanTitipan();
+    }
+
     // Semua modul kini punya pratinjau, Expenses termasuk.
     const isPreviewSupported = true;
     let lastErrors = [];
@@ -471,8 +526,10 @@ $__judulPratinjau = [
             const data = await res.json();
 
             if (!res.ok || !data.summary) {
+                const pesan = data.message || 'Terjadi kesalahan saat mengimpor data.';
                 resultBox.className = 'alert alert-danger mt-2 mb-0 small';
-                resultBox.textContent = data.message || 'Terjadi kesalahan saat mengimpor data.';
+                resultBox.textContent = pesan;
+                beriNotif('error', 'Import Gagal', pesan);
                 return;
             }
 
@@ -493,11 +550,27 @@ $__judulPratinjau = [
             resultBox.innerHTML = html;
 
             if (s.inserted > 0 || s.updated > 0) {
-                setTimeout(() => window.location.reload(), 1500);
+                try {
+                    sessionStorage.setItem(KUNCI_HASIL, JSON.stringify({
+                        total: s.total,
+                        inserted: s.inserted,
+                        updated: s.updated,
+                        skipped: s.skipped,
+                        gagal: lastErrors.length,
+                    }));
+                } catch (e) {}
+                setTimeout(() => window.location.reload(), 900);
+            } else if (s.total === 0) {
+                beriNotif('error', 'Import Gagal', 'Tidak ada baris data yang terbaca dari file. Pastikan isinya dimulai di baris kedua.');
+            } else if (hasErrors) {
+                beriNotif('error', 'Import Gagal', `Tidak ada data yang masuk. ${lastErrors.length} dari ${s.total} baris bermasalah.`);
+            } else {
+                beriNotif('info', 'Tidak Ada Perubahan', rangkumanHasil(s));
             }
         } catch (err) {
             resultBox.className = 'alert alert-danger mt-2 mb-0 small';
             resultBox.textContent = 'Gagal menghubungi server untuk proses import.';
+            beriNotif('error', 'Import Gagal', 'Gagal menghubungi server untuk proses import.');
         } finally {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalHtml;
