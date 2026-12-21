@@ -105,4 +105,4 @@ $fotoUrl = is_file($fotoPath)
 <script src="../../assets/js/Opsional/sound.js?v=2" defer></script>
 <script src="/Gudang/assets/js/bantani_toast.js?v=3"></script>
 <script src="/Gudang/assets/js/Eksport/periode_laporan.js?v=1"></script>
-<script src="/Gudang/assets/js/Eksport/laporan_template.js?v=3"></script>
+<script src="/Gudang/assets/js/Eksport/laporan_template.js?v=5"></script>

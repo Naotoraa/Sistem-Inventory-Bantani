@@ -8,9 +8,17 @@ document.addEventListener("DOMContentLoaded", function () {
   const tombol = document.querySelector("#pemakaian");
   if (!tombol) return;
 
-  tombol.addEventListener("click", function () {
+  tombol.addEventListener("click", async function () {
     const periode = bantaniPeriodeLaporan();
-    const dataRows = Array.from(document.querySelectorAll("#tabel-data tr"));
+    // Seluruh hasil penyaringan diambil, bukan hanya halaman yang
+    // sedang tampil, supaya laporannya utuh.
+    tombol.disabled = true;
+    let dataRows;
+    try {
+      dataRows = await bantaniAmbilSemuaBaris("#tabel-data tr");
+    } finally {
+      tombol.disabled = false;
+    }
 
     // Baris dengan ID barang sama digabung supaya laporannya satu baris
     // per barang, seperti perilaku sebelumnya.

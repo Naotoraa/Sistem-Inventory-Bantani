@@ -8,9 +8,17 @@ document.addEventListener("DOMContentLoaded", function () {
   const tombol = document.querySelector(".pdf");
   if (!tombol) return;
 
-  tombol.addEventListener("click", function () {
+  tombol.addEventListener("click", async function () {
     const periode = bantaniPeriodeLaporan();
-    const dataRows = Array.from(document.querySelectorAll("table tbody tr"));
+    // Seluruh hasil penyaringan diambil, bukan hanya halaman yang
+    // sedang tampil, supaya laporannya utuh.
+    tombol.disabled = true;
+    let dataRows;
+    try {
+      dataRows = await bantaniAmbilSemuaBaris("table tbody tr");
+    } finally {
+      tombol.disabled = false;
+    }
 
     const baris = [];
     let totalJumlah = 0;

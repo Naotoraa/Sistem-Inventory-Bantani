@@ -327,7 +327,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
     <script src="../../assets/js/Button/button_delete.js?v=2"></script>
     <script src="../../assets/js/Button/button_save.js?v=2"></script>
     <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
-    <script src="../../assets/js/Eksport/eksport_operasional.js?v=4"></script>
+    <script src="../../assets/js/Eksport/eksport_operasional.js?v=5"></script>
     <script src="../../assets/js/Generate/generate_SKUoperasional.js?v=2"></script>
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Setting/change_theme.js?v=2"></script>

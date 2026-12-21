@@ -460,8 +460,11 @@
       // Pengesahan hanya di halaman terakhir. Bila sisa ruangnya kurang,
       // halaman baru dibuat supaya tanda tangan tidak menimpa tabel.
       var akhirTabel = doc.lastAutoTable.finalY || 162;
-      var butuh = 28 * MM + 44;
-      if (akhirTabel + 24 > atasKaki - butuh) {
+      // Tinggi blok pengesahan: ruang tanda tangan 28 mm ditambah garis,
+      // nama, dan jabatan. Halaman baru hanya dibuat bila tabel benar-benar
+      // turun sampai ke dalam blok itu.
+      var butuh = 28 * MM + 34;
+      if (akhirTabel > atasKaki - butuh - 6) {
         doc.addPage();
         gambarKepala(doc);
         gambarKaki(doc);
@@ -482,6 +485,69 @@
     });
   }
 
+  /**
+   * Mengambil seluruh baris hasil penyaringan, bukan hanya satu halaman
+   * yang sedang tampil.
+   *
+   * Tabelnya dipaginasi di sisi server, jadi isi halaman lain diambil
+   * dengan memuat ulang URL yang sama beserta seluruh penyaringnya,
+   * cuma berganti nomor halaman. Jumlah seluruh data dibaca dari teks
+   * "N hasil ditemukan." yang sudah dicetak setiap halaman.
+   */
+  function ambilSemuaBaris(selektor) {
+    var tampil = Array.from(document.querySelectorAll(selektor));
+    var status = document.querySelector("[data-search-status]");
+    var total = 0;
+    if (status) {
+      var angka = status.textContent.replace(/\./g, "").match(/\d+/);
+      if (angka) total = parseInt(angka[0], 10);
+    }
+    // Tanpa keterangan jumlah, atau bila semuanya memang muat di satu
+    // halaman, baris yang sedang tampil sudah lengkap.
+    if (!total || !tampil.length || total <= tampil.length) {
+      return Promise.resolve(tampil);
+    }
+
+    var dasar = new URL(window.location.href);
+    dasar.searchParams.delete("page");
+
+    var ambilHalaman = function (nomor) {
+      var alamat = new URL(dasar.toString());
+      alamat.searchParams.set("page", nomor);
+      return fetch(alamat.toString(), { credentials: "same-origin" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("halaman " + nomor);
+          return r.text();
+        })
+        .then(function (teks) {
+          var dok = new DOMParser().parseFromString(teks, "text/html");
+          return Array.from(dok.querySelectorAll(selektor));
+        });
+    };
+
+    return ambilHalaman(1).then(function (pertama) {
+      var perHalaman = pertama.length || tampil.length;
+      // Batas pengaman supaya salah hitung tidak berubah jadi ratusan
+      // permintaan ke server.
+      var jumlah = Math.min(Math.ceil(total / perHalaman), 200);
+      var sisa = [];
+      for (var n = 2; n <= jumlah; n++) sisa.push(n);
+      return sisa
+        .reduce(function (rantai, n) {
+          return rantai.then(function (kumpulan) {
+            return ambilHalaman(n).then(function (baris) {
+              return kumpulan.concat(baris);
+            });
+          });
+        }, Promise.resolve(pertama))
+        .catch(function () {
+          // Bila salah satu halaman gagal diambil, lebih baik mencetak
+          // halaman yang sedang tampil daripada membatalkan export.
+          return tampil;
+        });
+    });
+  }
+
   /** Pesan seragam ketika tabel yang sedang tampil tidak berisi data. */
   function adaData(baris) {
     if (baris && baris.length) return true;
@@ -497,5 +563,6 @@
   }
 
   window.bantaniCetakLaporan = cetakLaporan;
+  window.bantaniAmbilSemuaBaris = ambilSemuaBaris;
   window.bantaniAdaData = adaData;
 })();
