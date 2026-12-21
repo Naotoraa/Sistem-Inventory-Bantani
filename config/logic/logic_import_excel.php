@@ -93,12 +93,23 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
     };
 
     // Cache daftar barang aktif dan stok tersedia (1 query agregat) untuk validasi transaksi Inventory.
+    // Nama, kategori, dan satuan ikut diambil karena ketiganya kolom wajib di
+    // tabel transaksi. Dulu hanya kategori yang disalin, sehingga setiap impor
+    // Barang Keluar/Migrasi/Error gagal dengan "Field 'nama_barang' doesn't
+    // have a default value" dan Barang Masuk tersimpan tanpa nama dan satuan.
+    $barangInfoMap = [];
     $barangKategoriMap = [];
     $barangStockMap = [];
     if (in_array($moduleKey, ['barang_masuk', 'barang_keluar', 'barang_migrasi', 'barang_eror'], true)) {
-        $res = $conn->query("SELECT id_barang, kategori FROM barang WHERE deleted_at IS NULL");
+        $res = $conn->query("SELECT id_barang, nama_barang, kategori, satuan FROM barang WHERE deleted_at IS NULL");
         while ($b = $res->fetch_assoc()) {
-            $barangKategoriMap[(string) $b['id_barang']] = (string) $b['kategori'];
+            $id = (string) $b['id_barang'];
+            $barangInfoMap[$id] = [
+                'nama' => (string) ($b['nama_barang'] ?? ''),
+                'kategori' => (string) ($b['kategori'] ?? ''),
+                'satuan' => (string) ($b['satuan'] ?? ''),
+            ];
+            $barangKategoriMap[$id] = (string) ($b['kategori'] ?? '');
         }
     }
     if (in_array($moduleKey, ['barang_keluar', 'barang_eror'], true)) {
@@ -323,7 +334,6 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                 $qty = app_import_normalize_int(trim((string) ($txRow[$colMap['qty'] ?? -1] ?? '')));
                 $dateCol = $moduleKey === 'barang_masuk' ? 'tanggal_masuk' : ($moduleKey === 'barang_keluar' ? 'tanggal_keluar' : 'tanggal');
                 $tanggal = app_import_normalize_date(trim((string) ($txRow[$colMap[$dateCol] ?? -1] ?? '')));
-                $kategori = trim((string) ($txRow[$colMap['kategori'] ?? -1] ?? ''));
                 $keterangan = trim((string) ($txRow[$colMap['keterangan'] ?? -1] ?? ''));
 
                 $rowErr = null;
@@ -347,19 +357,17 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                     $summary['errors'][] = $rowErr;
                     $summary['skipped']++;
                 } else {
-                    if ($kategori === '') {
-                        $kategori = $barangKategoriMap[$idBarang];
-                    }
-                    $validTxRows[] = [$idBarang, $kategori, $qty, $tanggal, $keterangan];
+                    $info = $barangInfoMap[$idBarang];
+                    $validTxRows[] = [$idBarang, $info['kategori'], $qty, $tanggal, $keterangan, $info['nama'], $info['satuan']];
                 }
 
                 if (count($previewRows) < 50) {
                     $previewRows[] = [
                         'row' => $txRowNum,
                         'id_barang' => $idBarang,
-                        'nama_barang' => (string) $qty,
-                        'kategori' => $tanggal ?? '-',
-                        'satuan' => $kategori !== '' ? $kategori : ($barangKategoriMap[$idBarang] ?? '-'),
+                        'nama_barang' => $barangInfoMap[$idBarang]['nama'] ?? '-',
+                        'kategori' => (string) ($qty ?? '-'),
+                        'satuan' => $tanggal ?? '-',
                         'status' => $rowErr === null ? 'valid' : 'invalid',
                         'error' => $rowErr ?? '',
                     ];
@@ -379,30 +387,30 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                 $conn->begin_transaction();
                 try {
                     if ($moduleKey === 'barang_masuk') {
-                        $ins = $conn->prepare("INSERT INTO barang_masuk (id_barang, kategori, qty, tanggal_masuk, created_by) VALUES (?, ?, ?, ?, ?)");
+                        $ins = $conn->prepare("INSERT INTO barang_masuk (id_barang, nama_barang, kategori, satuan, qty, tanggal_masuk, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)");
                         foreach ($validTxRows as $v) {
-                            $ins->bind_param('ssiss', $v[0], $v[1], $v[2], $v[3], $importedBy);
+                            $ins->bind_param('ssssiss', $v[0], $v[5], $v[1], $v[6], $v[2], $v[3], $importedBy);
                             $ins->execute();
                             $summary['inserted']++;
                         }
                     } elseif ($moduleKey === 'barang_keluar') {
-                        $ins = $conn->prepare("INSERT INTO barang_keluar (id_barang, kategori, qty, tanggal_keluar, created_by) VALUES (?, ?, ?, ?, ?)");
+                        $ins = $conn->prepare("INSERT INTO barang_keluar (id_barang, nama_barang, kategori, satuan, qty, tanggal_keluar, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)");
                         foreach ($validTxRows as $v) {
-                            $ins->bind_param('ssiss', $v[0], $v[1], $v[2], $v[3], $importedBy);
+                            $ins->bind_param('ssssiss', $v[0], $v[5], $v[1], $v[6], $v[2], $v[3], $importedBy);
                             $ins->execute();
                             $summary['inserted']++;
                         }
                     } elseif ($moduleKey === 'barang_migrasi') {
-                        $ins = $conn->prepare("INSERT INTO barang_migrasi (id_barang, kategori, qty, tanggal, keterangan, created_by) VALUES (?, ?, ?, ?, ?, ?)");
+                        $ins = $conn->prepare("INSERT INTO barang_migrasi (id_barang, nama_barang, kategori, satuan, qty, tanggal, keterangan, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                         foreach ($validTxRows as $v) {
-                            $ins->bind_param('ssisss', $v[0], $v[1], $v[2], $v[3], $v[4], $importedBy);
+                            $ins->bind_param('ssssisss', $v[0], $v[5], $v[1], $v[6], $v[2], $v[3], $v[4], $importedBy);
                             $ins->execute();
                             $summary['inserted']++;
                         }
                     } else {
-                        $ins = $conn->prepare("INSERT INTO barang_eror (id_barang, kategori, qty, tanggal, keterangan, created_by) VALUES (?, ?, ?, ?, ?, ?)");
+                        $ins = $conn->prepare("INSERT INTO barang_eror (id_barang, nama_barang, kategori, satuan, qty, tanggal, keterangan, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                         foreach ($validTxRows as $v) {
-                            $ins->bind_param('ssisss', $v[0], $v[1], $v[2], $v[3], $v[4], $importedBy);
+                            $ins->bind_param('ssssisss', $v[0], $v[5], $v[1], $v[6], $v[2], $v[3], $v[4], $importedBy);
                             $ins->execute();
                             $summary['inserted']++;
                         }
@@ -445,7 +453,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
-                    $upd = $conn->prepare("UPDATE operasional SET tanggal=?, nama=?, qty=?, satuan=?, harga=?, jumlah=?, keterangan=?, deleted_at=NULL WHERE sku=?");
+                    $upd = $conn->prepare("UPDATE operasional SET tanggal=?, nama=?, qty=?, satuan=?, harga=?, jumlah=?, keterangan=?, deleted_at=NULL, deleted_by=NULL WHERE sku=?");
                     $upd->bind_param('ssisiiss', $tanggal, $nama, $qty, $satuan, $harga, $jumlah, $keterangan, $sku);
                     if ($upd->execute()) {
                         $summary['updated']++;
@@ -492,7 +500,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
-                    $upd = $conn->prepare("UPDATE service SET tanggal_service=?, nama_barang=?, keterangan=?, biaya_service=?, deleted_at=NULL WHERE id_service=?");
+                    $upd = $conn->prepare("UPDATE service SET tanggal_service=?, nama_barang=?, keterangan=?, biaya_service=?, deleted_at=NULL, deleted_by=NULL WHERE id_service=?");
                     $upd->bind_param('sssis', $tanggal, $namaBarang, $keterangan, $biaya, $idService);
                     if ($upd->execute()) {
                         $summary['updated']++;
@@ -544,7 +552,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
-                    $upd = $conn->prepare("UPDATE cicilan SET nama_barang=?, tanggal_cicilan=?, pokok_cicilan=?, bunga_cicilan=?, total_cicilan=?, keterangan=?, deleted_at=NULL WHERE no_cicilan=?");
+                    $upd = $conn->prepare("UPDATE cicilan SET nama_barang=?, tanggal_cicilan=?, pokok_cicilan=?, bunga_cicilan=?, total_cicilan=?, keterangan=?, deleted_at=NULL, deleted_by=NULL WHERE no_cicilan=?");
                     $upd->bind_param('ssiiiss', $namaBarang, $tanggal, $pokok, $bunga, $total, $keterangan, $noCicilan);
                     if ($upd->execute()) {
                         $summary['updated']++;
@@ -591,7 +599,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
-                    $upd = $conn->prepare("UPDATE utilitas SET pembayaran=?, tanggal=?, biaya=?, keterangan=?, deleted_at=NULL WHERE id_utilitas=?");
+                    $upd = $conn->prepare("UPDATE utilitas SET pembayaran=?, tanggal=?, biaya=?, keterangan=?, deleted_at=NULL, deleted_by=NULL WHERE id_utilitas=?");
                     $upd->bind_param('ssiss', $pembayaran, $tanggal, $biaya, $keterangan, $idUtilitas);
                     if ($upd->execute()) {
                         $summary['updated']++;

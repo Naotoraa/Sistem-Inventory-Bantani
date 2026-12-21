@@ -32,14 +32,16 @@ function app_excel_import_schemas(): array
             'table' => 'barang_masuk',
             'key_column' => null,
             'supports_upsert' => false,
+            // Kategori, nama, dan satuan tidak lagi diminta: ketiganya sudah
+            // melekat pada barangnya, jadi diambil dari master saat impor.
+            'barang_picker' => true,
             'columns' => [
-                'id_barang' => ['label' => 'ID Barang', 'required' => true, 'type' => 'string', 'desc' => 'Harus sudah terdaftar di tabel barang'],
+                'id_barang' => ['label' => 'ID Barang', 'required' => true, 'type' => 'string', 'desc' => 'Pilih dari daftar barang yang sudah terdaftar'],
                 'qty' => ['label' => 'Qty', 'required' => true, 'type' => 'int', 'desc' => 'Jumlah barang masuk (> 0)'],
                 'tanggal_masuk' => ['label' => 'Tanggal Masuk', 'required' => true, 'type' => 'date', 'desc' => 'Format YYYY-MM-DD (contoh: 2026-12-09)'],
-                'kategori' => ['label' => 'Kategori', 'required' => false, 'type' => 'string', 'desc' => 'Opsional, otomatis diisi dari data barang jika kosong'],
             ],
             'examples' => [
-                ['BRG-001', 10, '2026-12-09', ''],
+                ['BRG-001', 10, '2026-12-09'],
             ],
         ],
         'barang_keluar' => [
@@ -49,14 +51,14 @@ function app_excel_import_schemas(): array
             'table' => 'barang_keluar',
             'key_column' => null,
             'supports_upsert' => false,
+            'barang_picker' => true,
             'columns' => [
-                'id_barang' => ['label' => 'ID Barang', 'required' => true, 'type' => 'string', 'desc' => 'Harus sudah terdaftar di tabel barang'],
+                'id_barang' => ['label' => 'ID Barang', 'required' => true, 'type' => 'string', 'desc' => 'Pilih dari daftar barang yang sudah terdaftar'],
                 'qty' => ['label' => 'Qty', 'required' => true, 'type' => 'int', 'desc' => 'Jumlah barang keluar (> 0)'],
                 'tanggal_keluar' => ['label' => 'Tanggal Keluar', 'required' => true, 'type' => 'date', 'desc' => 'Format YYYY-MM-DD (contoh: 2026-12-09)'],
-                'kategori' => ['label' => 'Kategori', 'required' => false, 'type' => 'string', 'desc' => 'Opsional, otomatis diisi dari data barang jika kosong'],
             ],
             'examples' => [
-                ['BRG-001', 2, '2026-12-09', ''],
+                ['BRG-001', 2, '2026-12-09'],
             ],
         ],
         'barang_migrasi' => [
@@ -66,15 +68,15 @@ function app_excel_import_schemas(): array
             'table' => 'barang_migrasi',
             'key_column' => null,
             'supports_upsert' => false,
+            'barang_picker' => true,
             'columns' => [
-                'id_barang' => ['label' => 'ID Barang', 'required' => true, 'type' => 'string', 'desc' => 'Harus sudah terdaftar di tabel barang'],
+                'id_barang' => ['label' => 'ID Barang', 'required' => true, 'type' => 'string', 'desc' => 'Pilih dari daftar barang yang sudah terdaftar'],
                 'qty' => ['label' => 'Qty', 'required' => true, 'type' => 'int', 'desc' => 'Jumlah barang migrasi (> 0)'],
                 'tanggal' => ['label' => 'Tanggal', 'required' => true, 'type' => 'date', 'desc' => 'Format YYYY-MM-DD (contoh: 2026-12-09)'],
-                'kategori' => ['label' => 'Kategori', 'required' => false, 'type' => 'string', 'desc' => 'Opsional, otomatis diisi dari data barang jika kosong'],
                 'keterangan' => ['label' => 'Keterangan', 'required' => false, 'type' => 'string', 'desc' => 'Catatan perpindahan barang (opsional)'],
             ],
             'examples' => [
-                ['BRG-001', 1, '2026-12-09', '', 'Migrasi dari gudang cabang'],
+                ['BRG-001', 1, '2026-12-09', 'Migrasi dari gudang cabang'],
             ],
         ],
         'barang_eror' => [
@@ -84,15 +86,15 @@ function app_excel_import_schemas(): array
             'table' => 'barang_eror',
             'key_column' => null,
             'supports_upsert' => false,
+            'barang_picker' => true,
             'columns' => [
-                'id_barang' => ['label' => 'ID Barang', 'required' => true, 'type' => 'string', 'desc' => 'Harus sudah terdaftar di tabel barang'],
+                'id_barang' => ['label' => 'ID Barang', 'required' => true, 'type' => 'string', 'desc' => 'Pilih dari daftar barang yang sudah terdaftar'],
                 'qty' => ['label' => 'Qty', 'required' => true, 'type' => 'int', 'desc' => 'Jumlah barang rusak/error (> 0)'],
                 'tanggal' => ['label' => 'Tanggal', 'required' => true, 'type' => 'date', 'desc' => 'Format YYYY-MM-DD (contoh: 2026-12-09)'],
-                'kategori' => ['label' => 'Kategori', 'required' => false, 'type' => 'string', 'desc' => 'Opsional, otomatis diisi dari data barang jika kosong'],
                 'keterangan' => ['label' => 'Keterangan', 'required' => false, 'type' => 'string', 'desc' => 'Keterangan kerusakan (opsional)'],
             ],
             'examples' => [
-                ['BRG-001', 1, '2026-12-09', '', 'Port LAN mati'],
+                ['BRG-001', 1, '2026-12-09', 'Port LAN mati'],
             ],
         ],
         'operasional' => [

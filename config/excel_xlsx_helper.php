@@ -22,9 +22,23 @@ function app_get_barang_master_options(mysqli $conn): array
         }
     }
 
+    // Daftar barang dipakai templat modul Item sebagai isi dropdown ID,
+    // supaya penggunanya memilih barang yang memang ada, bukan mengetik ulang.
+    $items = [];
+    $resItem = $conn->query("SELECT id_barang, nama_barang FROM barang WHERE deleted_at IS NULL AND id_barang IS NOT NULL AND TRIM(id_barang) <> '' ORDER BY id_barang ASC");
+    if ($resItem) {
+        while ($row = $resItem->fetch_assoc()) {
+            $items[] = [
+                'id' => trim((string) $row['id_barang']),
+                'nama' => trim((string) ($row['nama_barang'] ?? '')),
+            ];
+        }
+    }
+
     return [
         'categories' => array_values(array_unique($categories)),
         'units' => array_values(array_unique($units)),
+        'items' => $items,
     ];
 }
 
@@ -64,7 +78,7 @@ function app_excel_xml_escape(string $val): string
  * freeze header, tanpa gridlines, format teks untuk id_barang, dropdown dinamis,
  * dan conditional formatting hingga 1.000 baris.
  */
-function app_excel_build_data_sheet_xml(array $headers, int $catCount, int $unitCount, bool $isBarangModule): string
+function app_excel_build_data_sheet_xml(array $headers, int $catCount, int $unitCount, bool $isBarangModule, int $barangCount = 0): string
 {
     $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
     $xml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
@@ -83,7 +97,9 @@ function app_excel_build_data_sheet_xml(array $headers, int $catCount, int $unit
     } else {
         $colCount = count($headers);
         for ($c = 1; $c <= $colCount; $c++) {
-            $xml .= '<col min="' . $c . '" max="' . $c . '" width="24" customWidth="1"/>';
+            // Kolom pertama memuat ID barang beserta dropdownnya, jadi dilebarkan.
+            $width = ($c === 1 && $barangCount > 0) ? 28 : 24;
+            $xml .= '<col min="' . $c . '" max="' . $c . '" width="' . $width . '" customWidth="1"/>';
         }
     }
     $xml .= '</cols>';
@@ -135,6 +151,28 @@ function app_excel_build_data_sheet_xml(array $headers, int $catCount, int $unit
         }
     }
 
+    // Modul Item: ID barang ditandai merah bila tidak ada di master, dan baris
+    // yang sudah diisi tapi ID-nya kosong ditandai kuning.
+    if (!$isBarangModule && $barangCount > 0) {
+        $kolomAkhir = app_excel_col_letter(max(0, count($headers) - 1));
+        $xml .= '<conditionalFormatting sqref="A2:A1001">'
+            . '<cfRule type="expression" dxfId="0" priority="1"><formula>AND(A2&lt;&gt;"",COUNTIF(BarangList,A2)=0)</formula></cfRule>'
+            . '</conditionalFormatting>';
+        $xml .= '<conditionalFormatting sqref="A2:' . $kolomAkhir . '1001">'
+            . '<cfRule type="expression" dxfId="1" priority="2"><formula>AND(COUNTA($A2:$' . $kolomAkhir . '2)&gt;0,$A2="")</formula></cfRule>'
+            . '</conditionalFormatting>';
+    }
+
+    // Data Validation (Dropdown ID barang pada modul Item)
+    if (!$isBarangModule && $barangCount > 0) {
+        $xml .= '<dataValidations count="1">'
+            . '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" errorStyle="stop" '
+            . 'promptTitle="Pilih Barang" prompt="Klik panah di kanan sel untuk memilih ID barang yang sudah terdaftar." '
+            . 'errorTitle="ID Barang Tidak Terdaftar" error="Pilih ID barang dari daftar dropdown. Barang baru harus didaftarkan lebih dulu di Manage Stok." '
+            . 'sqref="A2:A1001"><formula1>BarangList</formula1></dataValidation>'
+            . '</dataValidations>';
+    }
+
     // Data Validation (Dropdown kategori & satuan pada baris 2..1001)
     if ($isBarangModule && ($catCount > 0 || $unitCount > 0)) {
         $xml .= '<dataValidations count="' . (($catCount > 0 ? 1 : 0) + ($unitCount > 0 ? 1 : 0)) . '">';
@@ -161,6 +199,25 @@ function app_excel_build_data_sheet_xml(array $headers, int $catCount, int $unit
 function app_excel_build_guide_sheet_xml(array $schema): string
 {
     $today = date('d M Y H:i');
+    // Petunjuk dan ketentuannya berbeda antara Manage Stok (mengetik data baru)
+    // dan modul Item (memilih barang yang sudah ada), jadi teksnya mengikuti
+    // skema, bukan ditulis sama untuk semua templat.
+    $pakaiPickerBarang = !empty($schema['barang_picker']);
+    $langkahDua = $pakaiPickerBarang
+        ? '2. Kolom id_barang wajib dipilih dari dropdown; nama, kategori, dan satuannya diisi otomatis saat diimpor.'
+        : '2. Kolom kategori dan satuan wajib dipilih dari dropdown (jika tersedia).';
+    $ketentuan = $pakaiPickerBarang
+        ? [
+            '• ID Barang di luar daftar master ditandai merah lembut dan ditolak backend.',
+            '• Kolom wajib yang kosong pada baris berisi data ditandai kuning lembut.',
+            '• Qty harus lebih dari 0 dan tidak boleh melebihi stok yang tersedia.',
+        ]
+        : [
+            '• ID Barang duplikat ditandai merah lembut dan tidak akan menimpa data existing.',
+            '• Kolom wajib yang kosong pada baris berisi data ditandai kuning lembut.',
+            '• Kategori/satuan di luar daftar master ditandai merah lembut dan ditolak backend.',
+        ];
+
     $rows = [
         ['BANTANI / INVENTORY', '', '', '', '', '', 'IMPORT KIT / 01', ''],
         ['Template Import: ' . $schema['label'], '', '', '', '', '', '', ''],
@@ -168,7 +225,7 @@ function app_excel_build_guide_sheet_xml(array $schema): string
         ['', '', '', '', '', '', '', ''],
         ['01 / PETUNJUK PENGISIAN', '', '', '', '', '', '', ''],
         ['1. Buka sheet Data, isi mulai baris ke-2 tanpa mengubah nama kolom di baris 1.', '', '', '', '', '', '', ''],
-        ['2. Kolom kategori dan satuan wajib dipilih dari dropdown (jika tersedia).', '', '', '', '', '', '', ''],
+        [$langkahDua, '', '', '', '', '', '', ''],
         ['3. Simpan file (.xlsx) lalu unggah kembali melalui tombol Import Excel di aplikasi.', '', '', '', '', '', '', ''],
         ['', '', '', '', '', '', '', ''],
         ['02 / STANDAR KOLOM', '', '', '', '', '', '', ''],
@@ -197,9 +254,9 @@ function app_excel_build_guide_sheet_xml(array $schema): string
 
     $rows[] = ['', '', '', '', '', '', '', ''];
     $rows[] = ['04 / KETENTUAN VALIDASI', '', '', '', '', '', '', ''];
-    $rows[] = ['• ID Barang duplikat ditandai merah lembut dan tidak akan menimpa data existing.', '', '', '', '', '', '', ''];
-    $rows[] = ['• Kolom wajib yang kosong pada baris berisi data ditandai kuning lembut.', '', '', '', '', '', '', ''];
-    $rows[] = ['• Kategori/satuan di luar daftar master ditandai merah lembut dan ditolak backend.', '', '', '', '', '', '', ''];
+    foreach ($ketentuan as $baris) {
+        $rows[] = [$baris, '', '', '', '', '', '', ''];
+    }
 
     $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
     $xml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
@@ -250,11 +307,16 @@ function app_excel_build_guide_sheet_xml(array $schema): string
     }
     $sec3Row = $colEndRow + 2;
     $merges[] = "A{$sec3Row}:H{$sec3Row}";
-    $sec4Row = $sec3Row + 2 + count($schema['examples']) + 2;
+    // Setelah judul bagian 03 ada satu baris nama kolom, lalu barisan contoh,
+    // lalu satu baris kosong. Hitungannya dulu kelebihan satu, sehingga judul
+    // bagian 04 tidak ikut tergabung dan ada penggabungan ke baris yang tidak
+    // pernah ditulis.
+    $sec4Row = $sec3Row + 1 + count($schema['examples']) + 2;
     $merges[] = "A{$sec4Row}:H{$sec4Row}";
-    $merges[] = 'A' . ($sec4Row + 1) . ':H' . ($sec4Row + 1);
-    $merges[] = 'A' . ($sec4Row + 2) . ':H' . ($sec4Row + 2);
-    $merges[] = 'A' . ($sec4Row + 3) . ':H' . ($sec4Row + 3);
+    foreach ($ketentuan as $i => $_) {
+        $baris = $sec4Row + 1 + $i;
+        $merges[] = 'A' . $baris . ':H' . $baris;
+    }
 
     $xml .= '<mergeCells count="' . count($merges) . '">';
     foreach ($merges as $ref) {
@@ -267,17 +329,19 @@ function app_excel_build_guide_sheet_xml(array $schema): string
 /**
  * Membangun XML untuk Sheet 3 (Referensi) berisi daftar kategori & satuan dinamis.
  */
-function app_excel_build_reference_sheet_xml(array $categories, array $units): string
+function app_excel_build_reference_sheet_xml(array $categories, array $units, array $items = []): string
 {
-    $maxRows = max(count($categories), count($units), 1);
+    $maxRows = max(count($categories), count($units), count($items), 1);
     $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
     $xml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
     $xml .= '<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>';
-    $xml .= '<cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="2" width="20" customWidth="1"/></cols>';
+    $xml .= '<cols><col min="1" max="1" width="32" customWidth="1"/><col min="2" max="2" width="20" customWidth="1"/>'
+        . '<col min="3" max="3" width="22" customWidth="1"/><col min="4" max="4" width="42" customWidth="1"/></cols>';
     $xml .= '<sheetData>';
     $xml .= '<row r="1"><c r="A1" t="inlineStr" s="1"><is><t>BANTANI / REFERENSI MASTER</t></is></c></row>';
     $xml .= '<row r="2"><c r="A2" t="inlineStr" s="2"><is><t>Diambil dinamis dari database pada ' . date('d M Y H:i') . '</t></is></c></row>';
-    $xml .= '<row r="4"><c r="A4" t="inlineStr" s="1"><is><t>KATEGORI</t></is></c><c r="B4" t="inlineStr" s="1"><is><t>SATUAN</t></is></c></row>';
+    $xml .= '<row r="4"><c r="A4" t="inlineStr" s="1"><is><t>KATEGORI</t></is></c><c r="B4" t="inlineStr" s="1"><is><t>SATUAN</t></is></c>'
+        . '<c r="C4" t="inlineStr" s="1"><is><t>ID BARANG</t></is></c><c r="D4" t="inlineStr" s="1"><is><t>NAMA BARANG</t></is></c></row>';
 
     for ($i = 0; $i < $maxRows; $i++) {
         $r = $i + 5;
@@ -289,6 +353,11 @@ function app_excel_build_reference_sheet_xml(array $categories, array $units): s
         }
         if ($unit !== '') {
             $xml .= '<c r="B' . $r . '" t="inlineStr" s="2"><is><t>' . app_excel_xml_escape($unit) . '</t></is></c>';
+        }
+        // Kolom C jadi sumber dropdown ID barang, kolom D hanya penjelasnya.
+        if (isset($items[$i])) {
+            $xml .= '<c r="C' . $r . '" t="inlineStr" s="2"><is><t>' . app_excel_xml_escape((string) $items[$i]['id']) . '</t></is></c>';
+            $xml .= '<c r="D' . $r . '" t="inlineStr" s="2"><is><t>' . app_excel_xml_escape((string) $items[$i]['nama']) . '</t></is></c>';
         }
         $xml .= '</row>';
     }
@@ -305,12 +374,21 @@ function app_excel_output_template(string $moduleKey, array $schema, ?mysqli $co
     $headers = array_keys($schema['columns']);
     $isBarangModule = ($moduleKey === 'barang');
 
+    // Modul Item memakai daftar barang sebagai dropdown ID; modul Manage Stok
+    // tetap memakai daftar kategori dan satuan seperti sebelumnya.
+    $hasBarangPicker = !empty($schema['barang_picker']);
     $categories = [];
     $units = [];
-    if ($isBarangModule && $conn instanceof mysqli) {
+    $items = [];
+    if ($conn instanceof mysqli && ($isBarangModule || $hasBarangPicker)) {
         $master = app_get_barang_master_options($conn);
-        $categories = $master['categories'];
-        $units = $master['units'];
+        if ($isBarangModule) {
+            $categories = $master['categories'];
+            $units = $master['units'];
+        }
+        if ($hasBarangPicker) {
+            $items = $master['items'];
+        }
     }
 
     if (!class_exists('ZipArchive')) {
@@ -332,7 +410,10 @@ function app_excel_output_template(string $moduleKey, array $schema, ?mysqli $co
 
     $contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
         . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-        . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>'
+        // Tipe konten berkas .rels ditetapkan paket OPC, bukan turunan
+        // spreadsheetml. Nilai yang salah membuat sebagian versi Excel
+        // menganggap paketnya cacat dan menawarkan perbaikan saat dibuka.
+        . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
         . '<Default Extension="xml" ContentType="application/xml"/>'
         . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
         . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
@@ -347,8 +428,12 @@ function app_excel_output_template(string $moduleKey, array $schema, ?mysqli $co
         . '</Relationships>';
 
     $definedNamesXml = '';
-    if ($isBarangModule && (count($categories) > 0 || count($units) > 0)) {
+    if (count($categories) > 0 || count($units) > 0 || count($items) > 0) {
         $definedNamesXml = '<definedNames>';
+        if (count($items) > 0) {
+            $lastItemRow = 4 + count($items);
+            $definedNamesXml .= '<definedName name="BarangList">Referensi!$C$5:$C$' . $lastItemRow . '</definedName>';
+        }
         if (count($categories) > 0) {
             $lastCatRow = 4 + count($categories);
             $definedNamesXml .= '<definedName name="KategoriList">Referensi!$A$5:$A$' . $lastCatRow . '</definedName>';
@@ -431,9 +516,9 @@ function app_excel_output_template(string $moduleKey, array $schema, ?mysqli $co
     $zip->addFromString('xl/workbook.xml', $workbook);
     $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRels);
     $zip->addFromString('xl/styles.xml', $styles);
-    $zip->addFromString('xl/worksheets/sheet1.xml', app_excel_build_data_sheet_xml($headers, count($categories), count($units), $isBarangModule));
+    $zip->addFromString('xl/worksheets/sheet1.xml', app_excel_build_data_sheet_xml($headers, count($categories), count($units), $isBarangModule, count($items)));
     $zip->addFromString('xl/worksheets/sheet2.xml', app_excel_build_guide_sheet_xml($schema));
-    $zip->addFromString('xl/worksheets/sheet3.xml', app_excel_build_reference_sheet_xml($categories, $units));
+    $zip->addFromString('xl/worksheets/sheet3.xml', app_excel_build_reference_sheet_xml($categories, $units, $items));
     $zip->close();
 
     while (ob_get_level() > 0) {

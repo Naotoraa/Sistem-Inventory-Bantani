@@ -23,6 +23,9 @@ if (empty($_SESSION['csrf_token'])) {
 $__templateUrl = ($link ?? '../..') . '/pages/Menu/download_template.php?module=' . urlencode($importModuleKey);
 $__importActionUrl = ($link ?? '../..') . '/pages/Menu/import_excel_action.php';
 $__isBarangModule = ($importModuleKey === 'barang');
+// Modul transaksi Item hanya meminta ID, qty, dan tanggal, jadi judul kolom
+// pratinjaunya mengikuti isi itu, bukan kategori dan satuan seperti Manage Stok.
+$__isTransaksiItem = in_array($importModuleKey, ['barang_masuk', 'barang_keluar', 'barang_migrasi', 'barang_eror'], true);
 ?>
 <style>
 #excelImportModal .modal-dialog {
@@ -297,8 +300,8 @@ $__isBarangModule = ($importModuleKey === 'barang');
                                         <th>Baris</th>
                                         <th>ID</th>
                                         <th>Nama</th>
-                                        <th>Kategori</th>
-                                        <th>Satuan</th>
+                                        <th><?= $__isTransaksiItem ? 'Qty' : 'Kategori' ?></th>
+                                        <th><?= $__isTransaksiItem ? 'Tanggal' : 'Satuan' ?></th>
                                         <th>Status</th>
                                     </tr>
                                 </thead>
