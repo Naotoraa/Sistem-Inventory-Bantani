@@ -417,6 +417,9 @@ function app_excel_output_template(string $moduleKey, array $schema, ?mysqli $co
         . '<xf numFmtId="49" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
         . '<xf numFmtId="0" fontId="1" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
         . '</cellXfs>'
+        // Excel mewajibkan gaya bawaan "Normal" ada di sini. Tanpa bagian ini
+        // berkas dianggap rusak dan muncul tawaran perbaikan saat dibuka.
+        . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
         . '<dxfs count="2">'
         . '<dxf><fill><patternFill patternType="solid"><bgColor rgb="FFFEE2E2"/></patternFill></fill></dxf>'
         . '<dxf><fill><patternFill patternType="solid"><bgColor rgb="FFFEF3C7"/></patternFill></fill></dxf>'
