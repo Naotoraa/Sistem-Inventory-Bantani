@@ -48,6 +48,60 @@ function app_import_normalize_int(string $raw, ?int $default = null): ?int
 /**
  * Memproses baris data Excel/CSV ke tabel modul yang dipilih.
  */
+/**
+ * Mencatat satu baris ke pratinjau sekaligus menambah hitungannya. Modul
+ * Expenses dulu tidak punya pratinjau sama sekali, sehingga tabel pratinjau
+ * di widget selalu kosong dan tombolnya langsung menulis ke basis data.
+ */
+function app_import_catat_baris(array &$summary, int $rowNumber, array $kolom, string $status, string $error = ''): void
+{
+    if ($status === 'valid') {
+        $summary['valid_count']++;
+    } elseif ($status === 'duplicate') {
+        $summary['duplicate_count']++;
+    } else {
+        $summary['invalid_count']++;
+    }
+
+    if (count($summary['preview_rows']) < 50) {
+        $summary['preview_rows'][] = [
+            'row' => $rowNumber,
+            'kolom' => array_map(
+                static fn($v) => (string) $v,
+                array_pad(array_slice(array_values($kolom), 0, 4), 4, '')
+            ),
+            'status' => $status,
+            'error' => $error,
+        ];
+    }
+}
+
+/** Menolak satu baris: catat pesannya, hitung sebagai dilewati, tampilkan di pratinjau. */
+function app_import_tolak_baris(array &$summary, int $rowNumber, array $kolom, string $pesan): void
+{
+    $summary['errors'][] = $pesan;
+    $summary['skipped']++;
+    app_import_catat_baris($summary, $rowNumber, $kolom, 'invalid', $pesan);
+}
+
+/**
+ * Mengembalikan keterangan kolom pertama yang melewati lebar kolomnya, atau
+ * null bila semuanya muat. Lebarnya mengikuti tabel yang sebenarnya, karena
+ * nilai yang kepanjangan membuat mysqli melempar "Data too long" dan
+ * menghentikan seluruh permintaan impor tanpa pesan yang berguna.
+ */
+function app_import_cek_panjang(array $kolom): ?string
+{
+    foreach ($kolom as $nama => $aturan) {
+        [$nilai, $maks] = $aturan;
+        if ($maks > 0 && mb_strlen((string) $nilai) > $maks) {
+            return "{$nama} melebihi {$maks} karakter.";
+        }
+    }
+
+    return null;
+}
+
 function app_import_execute(mysqli $conn, string $moduleKey, array $schema, array $rows, string $duplicateMode): array
 {
     // Baris hasil impor dicatat atas nama pengguna yang mengunggah berkasnya.
@@ -60,6 +114,10 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
         'updated' => 0,
         'skipped' => 0,
         'errors' => [],
+        'valid_count' => 0,
+        'invalid_count' => 0,
+        'duplicate_count' => 0,
+        'preview_rows' => [],
     ];
 
     if (count($rows) < 2) {
@@ -215,10 +273,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             if (count($previewRows) < 50) {
                 $previewRows[] = [
                     'row' => $rowNumber,
-                    'id_barang' => $idBarang,
-                    'nama_barang' => $namaBarang,
-                    'kategori' => $kategori,
-                    'satuan' => $satuan,
+                    'kolom' => [$idBarang, $namaBarang, $kategori, $satuan],
                     'status' => $rowStatus,
                     'error' => $rowError ?? '',
                 ];
@@ -362,12 +417,16 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                 }
 
                 if (count($previewRows) < 50) {
+                    // Kolom pratinjau bersifat umum: judulnya ditentukan per
+                    // modul oleh widget, jadi isinya cukup berurutan.
                     $previewRows[] = [
                         'row' => $txRowNum,
-                        'id_barang' => $idBarang,
-                        'nama_barang' => $barangInfoMap[$idBarang]['nama'] ?? '-',
-                        'kategori' => (string) ($qty ?? '-'),
-                        'satuan' => $tanggal ?? '-',
+                        'kolom' => [
+                            $idBarang,
+                            $barangInfoMap[$idBarang]['nama'] ?? '-',
+                            (string) ($qty ?? '-'),
+                            (string) ($tanggal ?? '-'),
+                        ],
                         'status' => $rowErr === null ? 'valid' : 'invalid',
                         'error' => $rowErr ?? '',
                     ];
@@ -426,6 +485,10 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             return $summary;
         }
 
+        // Keempat tabel Expenses tidak punya nilai bawaan untuk created_at,
+        // jadi perintah INSERT di bawah mengisinya dengan NOW() persis seperti
+        // form manualnya. Tanpa itu baris hasil impor tampil berjam 00.00 di
+        // aktivitas terkini.
         if ($moduleKey === 'operasional') {
             $sku = $getVal($row, 'sku');
             $tanggal = app_import_normalize_date($getVal($row, 'tanggal'));
@@ -436,9 +499,15 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $jumlah = app_import_normalize_int($getVal($row, 'jumlah'));
             $keterangan = $getVal($row, 'keterangan');
 
+            $tampil = [$sku, $nama, $getVal($row, 'qty'), $getVal($row, 'harga')];
+
             if ($sku === '' || $nama === '' || $tanggal === null || $qty === null || $harga === null) {
-                $summary['errors'][] = "Baris {$rowNumber}: sku, tanggal, nama, qty, dan harga wajib diisi dengan benar.";
-                $summary['skipped']++;
+                app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: sku, tanggal, nama, qty, dan harga wajib diisi dengan benar.");
+                continue;
+            }
+            $terlalu = app_import_cek_panjang(['sku' => [$sku, 20], 'nama' => [$nama, 100], 'satuan' => [$satuan, 20]]);
+            if ($terlalu !== null) {
+                app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: {$terlalu}");
                 continue;
             }
             if ($jumlah === null) {
@@ -450,6 +519,20 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $check->execute();
             $exists = $check->get_result()->num_rows > 0;
             $check->close();
+
+            app_import_catat_baris(
+                $summary,
+                $rowNumber,
+                [$sku, $nama, (string) $qty, (string) $jumlah],
+                $exists ? 'duplicate' : 'valid',
+                $exists ? "Baris {$rowNumber}: sku '{$sku}' sudah ada di database." : ''
+            );
+            // Mode pratinjau hanya melaporkan. Dulu modul Expenses
+            // mengabaikannya, sehingga menekan "Pratinjau" di widget justru
+            // menyimpan datanya ke basis data.
+            if ($duplicateMode === 'preview') {
+                continue;
+            }
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
@@ -466,7 +549,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                     $summary['skipped']++;
                 }
             } else {
-                $ins = $conn->prepare("INSERT INTO operasional (sku, tanggal, nama, qty, satuan, harga, jumlah, keterangan, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                $ins = $conn->prepare("INSERT INTO operasional (sku, tanggal, nama, qty, satuan, harga, jumlah, keterangan, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
                 $ins->bind_param('sssisiiss', $sku, $tanggal, $nama, $qty, $satuan, $harga, $jumlah, $keterangan, $importedBy);
                 if ($ins->execute()) {
                     $summary['inserted']++;
@@ -486,9 +569,15 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $biaya = app_import_normalize_int($getVal($row, 'biaya_service'));
             $keterangan = $getVal($row, 'keterangan');
 
+            $tampil = [$idService, $namaBarang, $getVal($row, 'tanggal_service'), $getVal($row, 'biaya_service')];
+
             if ($idService === '' || $tanggal === null || $namaBarang === '' || $biaya === null) {
-                $summary['errors'][] = "Baris {$rowNumber}: id_service, tanggal_service, nama_barang, dan biaya_service wajib diisi.";
-                $summary['skipped']++;
+                app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: id_service, tanggal_service, nama_barang, dan biaya_service wajib diisi.");
+                continue;
+            }
+            $terlalu = app_import_cek_panjang(['id_service' => [$idService, 10], 'nama_barang' => [$namaBarang, 100]]);
+            if ($terlalu !== null) {
+                app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: {$terlalu}");
                 continue;
             }
 
@@ -497,6 +586,17 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $check->execute();
             $exists = $check->get_result()->num_rows > 0;
             $check->close();
+
+            app_import_catat_baris(
+                $summary,
+                $rowNumber,
+                [$idService, $namaBarang, (string) $tanggal, (string) $biaya],
+                $exists ? 'duplicate' : 'valid',
+                $exists ? "Baris {$rowNumber}: id_service '{$idService}' sudah ada di database." : ''
+            );
+            if ($duplicateMode === 'preview') {
+                continue;
+            }
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
@@ -513,7 +613,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                     $summary['skipped']++;
                 }
             } else {
-                $ins = $conn->prepare("INSERT INTO service (id_service, tanggal_service, nama_barang, keterangan, biaya_service, created_by) VALUES (?, ?, ?, ?, ?, ?)");
+                $ins = $conn->prepare("INSERT INTO service (id_service, tanggal_service, nama_barang, keterangan, biaya_service, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
                 $ins->bind_param('ssssis', $idService, $tanggal, $namaBarang, $keterangan, $biaya, $importedBy);
                 if ($ins->execute()) {
                     $summary['inserted']++;
@@ -535,9 +635,15 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $total = app_import_normalize_int($getVal($row, 'total_cicilan'));
             $keterangan = $getVal($row, 'keterangan');
 
+            $tampil = [$noCicilan, $namaBarang, $getVal($row, 'tanggal_cicilan'), $getVal($row, 'pokok_cicilan')];
+
             if ($noCicilan === '' || $namaBarang === '' || $tanggal === null || $pokok === null || $bunga === null) {
-                $summary['errors'][] = "Baris {$rowNumber}: no_cicilan, nama_barang, tanggal_cicilan, dan pokok_cicilan wajib diisi.";
-                $summary['skipped']++;
+                app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: no_cicilan, nama_barang, tanggal_cicilan, dan pokok_cicilan wajib diisi.");
+                continue;
+            }
+            $terlalu = app_import_cek_panjang(['no_cicilan' => [$noCicilan, 20], 'nama_barang' => [$namaBarang, 100]]);
+            if ($terlalu !== null) {
+                app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: {$terlalu}");
                 continue;
             }
             if ($total === null) {
@@ -549,6 +655,17 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $check->execute();
             $exists = $check->get_result()->num_rows > 0;
             $check->close();
+
+            app_import_catat_baris(
+                $summary,
+                $rowNumber,
+                [$noCicilan, $namaBarang, (string) $tanggal, (string) $total],
+                $exists ? 'duplicate' : 'valid',
+                $exists ? "Baris {$rowNumber}: no_cicilan '{$noCicilan}' sudah ada di database." : ''
+            );
+            if ($duplicateMode === 'preview') {
+                continue;
+            }
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
@@ -565,7 +682,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                     $summary['skipped']++;
                 }
             } else {
-                $ins = $conn->prepare("INSERT INTO cicilan (no_cicilan, nama_barang, tanggal_cicilan, pokok_cicilan, bunga_cicilan, total_cicilan, keterangan, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                $ins = $conn->prepare("INSERT INTO cicilan (no_cicilan, nama_barang, tanggal_cicilan, pokok_cicilan, bunga_cicilan, total_cicilan, keterangan, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())");
                 $ins->bind_param('sssiiiss', $noCicilan, $namaBarang, $tanggal, $pokok, $bunga, $total, $keterangan, $importedBy);
                 if ($ins->execute()) {
                     $summary['inserted']++;
@@ -585,9 +702,15 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $biaya = app_import_normalize_int($getVal($row, 'biaya'));
             $keterangan = $getVal($row, 'keterangan');
 
+            $tampil = [$idUtilitas, $pembayaran, $getVal($row, 'tanggal'), $getVal($row, 'biaya')];
+
             if ($idUtilitas === '' || $pembayaran === '' || $tanggal === null || $biaya === null) {
-                $summary['errors'][] = "Baris {$rowNumber}: id_utilitas, pembayaran, tanggal, dan biaya wajib diisi.";
-                $summary['skipped']++;
+                app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: id_utilitas, pembayaran, tanggal, dan biaya wajib diisi.");
+                continue;
+            }
+            $terlalu = app_import_cek_panjang(['id_utilitas' => [$idUtilitas, 50], 'pembayaran' => [$pembayaran, 100]]);
+            if ($terlalu !== null) {
+                app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: {$terlalu}");
                 continue;
             }
 
@@ -596,6 +719,17 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $check->execute();
             $exists = $check->get_result()->num_rows > 0;
             $check->close();
+
+            app_import_catat_baris(
+                $summary,
+                $rowNumber,
+                [$idUtilitas, $pembayaran, (string) $tanggal, (string) $biaya],
+                $exists ? 'duplicate' : 'valid',
+                $exists ? "Baris {$rowNumber}: id_utilitas '{$idUtilitas}' sudah ada di database." : ''
+            );
+            if ($duplicateMode === 'preview') {
+                continue;
+            }
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
@@ -612,7 +746,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                     $summary['skipped']++;
                 }
             } else {
-                $ins = $conn->prepare("INSERT INTO utilitas (id_utilitas, pembayaran, tanggal, biaya, keterangan, created_by) VALUES (?, ?, ?, ?, ?, ?)");
+                $ins = $conn->prepare("INSERT INTO utilitas (id_utilitas, pembayaran, tanggal, biaya, keterangan, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
                 $ins->bind_param('sssiss', $idUtilitas, $pembayaran, $tanggal, $biaya, $keterangan, $importedBy);
                 if ($ins->execute()) {
                     $summary['inserted']++;

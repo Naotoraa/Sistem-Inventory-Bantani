@@ -23,9 +23,21 @@ if (empty($_SESSION['csrf_token'])) {
 $__templateUrl = ($link ?? '../..') . '/pages/Menu/download_template.php?module=' . urlencode($importModuleKey);
 $__importActionUrl = ($link ?? '../..') . '/pages/Menu/import_excel_action.php';
 $__isBarangModule = ($importModuleKey === 'barang');
-// Modul transaksi Item hanya meminta ID, qty, dan tanggal, jadi judul kolom
-// pratinjaunya mengikuti isi itu, bukan kategori dan satuan seperti Manage Stok.
-$__isTransaksiItem = in_array($importModuleKey, ['barang_masuk', 'barang_keluar', 'barang_migrasi', 'barang_eror'], true);
+
+// Tabel pratinjau memakai empat kolom umum; judulnya mengikuti modulnya,
+// karena isi tiap modul berbeda. Dulu judulnya dipatok "Kategori" dan
+// "Satuan" milik Manage Stok, sehingga di Expenses tidak nyambung sama sekali.
+$__judulPratinjau = [
+    'barang'         => ['ID Barang', 'Nama Barang', 'Kategori', 'Satuan'],
+    'barang_masuk'   => ['ID Barang', 'Nama Barang', 'Qty', 'Tanggal'],
+    'barang_keluar'  => ['ID Barang', 'Nama Barang', 'Qty', 'Tanggal'],
+    'barang_migrasi' => ['ID Barang', 'Nama Barang', 'Qty', 'Tanggal'],
+    'barang_eror'    => ['ID Barang', 'Nama Barang', 'Qty', 'Tanggal'],
+    'operasional'    => ['SKU', 'Nama Pengeluaran', 'Qty', 'Jumlah'],
+    'service'        => ['ID Service', 'Nama Barang', 'Tanggal', 'Biaya'],
+    'cicilan'        => ['No Cicilan', 'Nama Barang', 'Tanggal', 'Total'],
+    'utilitas'       => ['ID Utilitas', 'Pembayaran', 'Tanggal', 'Biaya'],
+][$importModuleKey] ?? ['Kolom 1', 'Kolom 2', 'Kolom 3', 'Kolom 4'];
 ?>
 <style>
 #excelImportModal .modal-dialog {
@@ -205,6 +217,17 @@ $__isTransaksiItem = in_array($importModuleKey, ['barang_masuk', 'barang_keluar'
         align-items: flex-start !important;
     }
 }
+
+/* Gaya tabel global mewarnai teks kepala tabel putih, karena di sana kepalanya
+   berlatar hijau tua. Tabel pratinjau ini berlatar terang, sehingga judul
+   kolomnya ikut putih dan tidak terbaca sama sekali. */
+#excelPreviewTable thead th {
+    background: #065F46 !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    border-color: #065F46 !important;
+}
 </style>
 
 <button type="button" class="pdf import-excel-trigger" data-bs-toggle="modal" data-bs-target="#excelImportModal">
@@ -298,10 +321,9 @@ $__isTransaksiItem = in_array($importModuleKey, ['barang_masuk', 'barang_keluar'
                                 <thead class="table-light sticky-top">
                                     <tr>
                                         <th>Baris</th>
-                                        <th>ID</th>
-                                        <th>Nama</th>
-                                        <th><?= $__isTransaksiItem ? 'Qty' : 'Kategori' ?></th>
-                                        <th><?= $__isTransaksiItem ? 'Tanggal' : 'Satuan' ?></th>
+<?php foreach ($__judulPratinjau as $__judul): ?>
+                                        <th><?= htmlspecialchars($__judul, ENT_QUOTES, 'UTF-8') ?></th>
+<?php endforeach; ?>
                                         <th>Status</th>
                                     </tr>
                                 </thead>
@@ -346,7 +368,8 @@ $__isTransaksiItem = in_array($importModuleKey, ['barang_masuk', 'barang_keluar'
     const submitBtn = document.getElementById('excelImportSubmitBtn');
     const errorBtn = document.getElementById('excelDownloadErrorBtn');
     const actionUrl = <?= json_encode($__importActionUrl) ?>;
-    const isPreviewSupported = <?= in_array($importModuleKey, ['barang', 'barang_masuk', 'barang_keluar', 'barang_migrasi', 'barang_eror'], true) ? 'true' : 'false' ?>;
+    // Semua modul kini punya pratinjau, Expenses termasuk.
+    const isPreviewSupported = true;
     let lastErrors = [];
 
     function formatBytes(bytes) {
@@ -384,10 +407,7 @@ $__isTransaksiItem = in_array($importModuleKey, ['barang_masuk', 'barang_keluar'
                         : '<span class="badge text-bg-danger">Invalid</span>');
                 return `<tr>
                     <td>${r.row}</td>
-                    <td>${escapeHtml(r.id_barang)}</td>
-                    <td>${escapeHtml(r.nama_barang)}</td>
-                    <td>${escapeHtml(r.kategori)}</td>
-                    <td>${escapeHtml(r.satuan)}</td>
+                    ${(r.kolom || []).map(v => `<td>${escapeHtml(v)}</td>`).join('')}
                     <td title="${escapeHtml(r.error)}">${badge}</td>
                 </tr>`;
             }).join('');

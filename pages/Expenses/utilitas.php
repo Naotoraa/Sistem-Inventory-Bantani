@@ -278,6 +278,9 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
         </div>
     </footer>
 
+    <!-- Bundel Bootstrap dipakai modal Import Excel. Tanpa ini tombolnya
+         tidak membuka apa-apa, sementara CSS-nya sudah dimuat di atas. -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/Button/button.js?v=4"></script>
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
     <script src="../../assets/js/Button/button_delete.js?v=3"></script>
