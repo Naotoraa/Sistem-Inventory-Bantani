@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", function () {
     error_upload: "Foto gagal diunggah.",
     field_required: "Lengkapi semua field yang wajib diisi.",
     id_not_found: "Data tidak ditemukan.",
+    id_terlalu_panjang: "ID Barang maksimal 10 karakter.",
     error_idservice_kosong: "Silakan isi atau buat ID service terlebih dahulu.",
   };
 

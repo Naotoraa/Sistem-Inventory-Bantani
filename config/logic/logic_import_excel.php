@@ -160,12 +160,17 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             if ($idBarang === '' || $namaBarang === '' || $kategori === '' || $satuan === '') {
                 $rowStatus = 'invalid';
                 $rowError = "Baris {$rowNumber}: id_barang, nama_barang, kategori, dan satuan wajib diisi.";
-            } elseif (mb_strlen($idBarang) > 50) {
+            // Batas di bawah mengikuti lebar kolom tabel barang yang
+            // sebenarnya (id_barang VARCHAR(10), nama_barang VARCHAR(100)),
+            // bukan angka di database/inventory_setup.sql yang lebih longgar.
+            // Dengan begitu baris yang kepanjangan dilaporkan sebagai baris
+            // tidak sah, bukan menghentikan impor dengan galat "Data too long".
+            } elseif (mb_strlen($idBarang) > 10) {
                 $rowStatus = 'invalid';
-                $rowError = "Baris {$rowNumber}: id_barang '{$idBarang}' melebihi 50 karakter.";
-            } elseif (mb_strlen($namaBarang) > 150) {
+                $rowError = "Baris {$rowNumber}: id_barang '{$idBarang}' melebihi 10 karakter.";
+            } elseif (mb_strlen($namaBarang) > 100) {
                 $rowStatus = 'invalid';
-                $rowError = "Baris {$rowNumber}: nama_barang melebihi 150 karakter.";
+                $rowError = "Baris {$rowNumber}: nama_barang melebihi 100 karakter.";
             } elseif (!empty($validCategories) && !isset($validCategories[$kategori])) {
                 $rowStatus = 'invalid';
                 $rowError = "Baris {$rowNumber}: kategori '{$kategori}' tidak terdaftar di master.";

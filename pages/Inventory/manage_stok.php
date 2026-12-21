@@ -609,11 +609,11 @@ require '../../config/update_modal.php';
     </footer>
 
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
-    <script src="../../assets/js/Button/button_save.js?v=2"></script>
+    <script src="../../assets/js/Button/button_save.js?v=3"></script>
     <script src="../../assets/js/Opsional/foto_option.js"></script>
     <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
     <script src="../../assets/js/Opsional/modal.js"></script>
-    <script src="../../assets/js/Generate/generate_IDbarang.js?v=2"></script>
+    <script src="../../assets/js/Generate/generate_IDbarang.js?v=3"></script>
     <script src="../../assets/js/Eksport/eksport_manage.js?v=5"></script>
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Setting/change_theme.js?v=2"></script>

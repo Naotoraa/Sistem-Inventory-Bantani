@@ -170,6 +170,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       exit;
     }
 
+    // Kolom barang.id_barang hanya menampung 10 karakter. Dijaga di sini
+    // supaya masukan yang kepanjangan memunculkan pesan yang jelas, bukan
+    // galat fatal "Data too long" dari basis data.
+    if (mb_strlen($id_barang) > 10) {
+      header("Location: manage_stok.php?status=id_terlalu_panjang");
+      exit;
+    }
+
     $existingItem = $conn->prepare("SELECT id_barang FROM barang WHERE id_barang = ?");
     $existingItem->bind_param("s", $id_barang);
     $existingItem->execute();

@@ -446,7 +446,7 @@ if (!in_array($selectedWeek, ['1', '2', '3', '4'], true)) {
     <script src="../../assets/js/Button/button.js?v=3"></script>
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
     <script src="../../assets/js/Button/button_delete.js?v=2"></script>
-    <script src="../../assets/js/Button/button_save.js?v=2"></script>
+    <script src="../../assets/js/Button/button_save.js?v=3"></script>
     <script src="../../assets/js/Opsional/live_search.js?v=4"></script>
     <script src="../../assets/js/Opsional/tom_select.js"></script>
     <script src="../../assets/js/Generate/generate_Item.js"></script>
