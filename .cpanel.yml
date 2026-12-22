@@ -49,18 +49,18 @@ deployment:
     - /bin/cp -R ./partials/.  ${DEPLOYPATH:?}/partials/
     - /bin/mkdir -p ${DEPLOYPATH:?}/pages
     - /bin/cp -R ./pages/.     ${DEPLOYPATH:?}/pages/
-    - /bin/mkdir -p ${DEPLOYPATH:?}/database
-    - /bin/cp -R ./database/.  ${DEPLOYPATH:?}/database/
-    - /bin/mkdir -p ${DEPLOYPATH:?}/docs
-    - /bin/cp -R ./docs/.      ${DEPLOYPATH:?}/docs/
 
     - /bin/cp -f ./index.php     ${DEPLOYPATH:?}/index.php
     - /bin/cp -f ./settings.php  ${DEPLOYPATH:?}/settings.php
-    - /bin/cp -f ./README.md     ${DEPLOYPATH:?}/README.md
-    - /bin/cp -f ./CHANGELOG.md  ${DEPLOYPATH:?}/CHANGELOG.md
 
-    # Menutup akses ke dump skema dari peramban. Berkas .sql di folder
-    # database/ dan db/ berisi struktur basis data dan tidak perlu bisa
-    # diunduh siapa pun yang menebak alamatnya.
+    # Berkas pengembang tidak ikut dipasang di folder web. Dump skema,
+    # dokumentasi dan manifest Composer bisa diunduh siapa pun yang
+    # menebak alamatnya, dan tidak satu pun dibutuhkan aplikasi saat
+    # berjalan. Semuanya tetap tersedia di repositori.
     - /bin/rm -rf ${DEPLOYPATH:?}/db
-    - /bin/printf 'Require all denied\n' > ${DEPLOYPATH:?}/database/.htaccess
+    - /bin/rm -rf ${DEPLOYPATH:?}/database
+    - /bin/rm -rf ${DEPLOYPATH:?}/docs
+    - /bin/rm -f  ${DEPLOYPATH:?}/README.md
+    - /bin/rm -f  ${DEPLOYPATH:?}/CHANGELOG.md
+    - /bin/rm -f  ${DEPLOYPATH:?}/composer.json
+    - /bin/rm -f  ${DEPLOYPATH:?}/composer.lock

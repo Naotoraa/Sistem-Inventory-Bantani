@@ -132,6 +132,31 @@ cPanel → **File Manager**, masuk ke document root → folder `config`:
 Tanpa berkas ini, hanya fitur lupa kata sandi yang tidak berfungsi. Bagian
 lain aplikasi tetap normal.
 
+## Langkah 6b — Unggah foto pengguna (sekali saja)
+
+Foto barang dan foto profil tidak ikut ter-deploy lewat Git. Folder
+unggahannya sengaja dikecualikan dari repositori karena isinya data
+pengguna sedangkan repositorinya publik. Akibatnya, setelah deploy
+pertama semua foto barang tampil sebagai logo Bantani.
+
+Pengirim dokumen ini menyertakan berkas `foto_untuk_hosting.zip`.
+Lewat **File Manager**:
+
+1. Unggah zip itu, lalu ekstrak.
+2. Pindahkan **isi** tiap foldernya, bukan foldernya:
+
+   | Dari | Ke |
+   |---|---|
+   | `Inventory_uploads/` | `<document root>/pages/Inventory/uploads/` |
+   | `uploads_profile/` | `<document root>/pages/uploads/profile/` |
+   | `Setting_uploads/` | `<document root>/pages/Setting/uploads/` |
+
+3. Pastikan izin folder `755` dan berkas `644`.
+4. Hapus zip dan folder hasil ekstraknya.
+
+Cukup sekali. Deploy berikutnya tidak akan menghapusnya, karena proses
+deploy memang tidak menyentuh folder unggahan.
+
 ## Langkah 7 — Periksa hasilnya
 
 Buka <https://inventory.bantani.net.id>. Tandanya berhasil:
