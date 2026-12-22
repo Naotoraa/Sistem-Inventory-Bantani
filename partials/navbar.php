@@ -84,10 +84,10 @@ $fotoUrl = is_file($fotoPath)
                     </div>
 
                     <div class="profile-actions">
-                        <a href="<?= BASE_URL; ?>/pages/Menu/setting.php">
+                        <a href="../Menu/setting.php">
                             <i class="fas fa-user"></i> Profile
                         </a>
-                        <a href="<?= BASE_URL; ?>/pages/Menu/logout.php">
+                        <a href="../Menu/logout.php">
                             <i class="fas fa-sign-out-alt"></i> Logout
                         </a>
                     </div>
@@ -98,14 +98,14 @@ $fotoUrl = is_file($fotoPath)
     </div>
 </header>
 <!-- Skrip ini menghubungkan tombol menu dan profil dengan kendali papan ketik. -->
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/Opsional/filter_toolbar.css?v=15">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/Partials/page_header.css?v=4">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/Partials/table_emerald.css?v=13">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/Partials/detail_modal.css?v=3">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/Partials/form_emerald.css?v=3">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/Partials/form_split.css?v=26">
+<link rel="stylesheet" href="../../assets/css/Opsional/filter_toolbar.css?v=15">
+<link rel="stylesheet" href="../../assets/css/Partials/page_header.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/Partials/table_emerald.css?v=13">
+    <link rel="stylesheet" href="../../assets/css/Partials/detail_modal.css?v=3">
+    <link rel="stylesheet" href="../../assets/css/Partials/form_emerald.css?v=3">
+    <link rel="stylesheet" href="../../assets/css/Partials/form_split.css?v=26">
 <script src="../../assets/js/Menu/navigation.js" defer></script>
 <script src="../../assets/js/Opsional/sound.js?v=2" defer></script>
-<script src="<?= BASE_URL ?>/assets/js/bantani_toast.js?v=3"></script>
-<script src="<?= BASE_URL ?>/assets/js/Eksport/periode_laporan.js?v=2"></script>
-<script src="<?= BASE_URL ?>/assets/js/Eksport/laporan_template.js?v=5"></script>
+<script src="../../assets/js/bantani_toast.js?v=3"></script>
+<script src="../../assets/js/Eksport/periode_laporan.js?v=2"></script>
+<script src="../../assets/js/Eksport/laporan_template.js?v=5"></script>
