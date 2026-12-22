@@ -448,6 +448,7 @@ Dokumen yang lebih rinci ada di folder `docs/`:
 | Dokumen | Isi |
 |---|---|
 | [docs/basis-data.md](docs/basis-data.md) | Skema lengkap tiap tabel, arti tiap kolom, cara kerja Trash dan penghapusan lunak, serta pembersihan otomatis 30 hari. |
+| [docs/deploy-cpanel.md](docs/deploy-cpanel.md) | Langkah demi langkah memasang aplikasi ini ke hosting cPanel, untuk diserahkan ke pemegang akses. |
 | [docs/migrasi.md](docs/migrasi.md) | Cara memasang basis data baru dan cara menaikkan basis data lama ke skema terbaru, beserta hasil pengujiannya. |
 | [docs/arsitektur.md](docs/arsitektur.md) | Alur permintaan, penanganan sesi dan hak akses, penyaringan, impor dan ekspor, serta aset frontend. |
 | [docs/pemeliharaan.md](docs/pemeliharaan.md) | Backup, cache aset, pengelolaan foto, dan hal-hal yang masih perlu dibereskan. |
