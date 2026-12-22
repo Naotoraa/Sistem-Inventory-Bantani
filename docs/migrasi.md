@@ -102,6 +102,44 @@ salinan itu. Hasilnya:
 Dua hal terakhir itulah satu-satunya perubahan yang akan terjadi bila
 berkas ini dijalankan pada basis data yang sedang berjalan sekarang.
 
+## Mengisi created_at baris lama
+
+`migrasi_lengkap.sql` hanya menambahkan kolomnya, tidak menebak isinya. Akibatnya
+baris pengeluaran yang sudah ada lebih dulu tidak punya waktu input yang benar,
+dan di log Aktivitas Terkini tampil salah. Bentuk salahnya berbeda-beda
+tergantung migrasi mana yang pernah dijalankan:
+
+- Bila kolomnya ditambahkan oleh `created_at_expenses_migration.sql`, nilainya
+  kosong (`NULL`), sehingga barisnya tampil tanpa waktu.
+- Bila ditambahkan oleh `migrasi_lengkap.sql`, semua baris lama terisi jam saat
+  migrasi itu berjalan, sehingga tampak seolah seluruh data diinput pada hari
+  yang sama.
+
+`isi_created_at_lama.sql` merapikan keduanya dengan mengisi `created_at` dari
+tanggal transaksi masing-masing baris. Jamnya diisi 00:00 WIB, karena jam input
+yang sebenarnya memang tidak pernah terekam.
+
+```bash
+mysql -u root -p inventory < database/isi_created_at_lama.sql
+```
+
+Untuk kasus kedua, variabel `@jam_migrasi` di bagian atas berkas harus diisi
+lebih dulu dengan jam migrasi tersebut dalam UTC. Jamnya terlihat di kolom
+Tanggal & Waktu pada dashboard, dan karena ditampilkan dalam WIB, kurangi
+7 jam saat menuliskannya.
+
+Yang disentuh hanya baris yang memenuhi syarat itu. Data yang diinput lewat
+aplikasi, termasuk hasil impor Excel, punya `created_at` yang benar dan tidak
+diubah, meskipun tanggal transaksinya berbeda jauh dari tanggal inputnya. Sebuah
+cicilan tertanggal 5 Desember memang wajar baru diinput 21 Desember.
+
+Di bagian akhir, definisi kolomnya diseragamkan menjadi
+`TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` pada keempat tabel, supaya baris
+baru selalu punya waktu meski kodenya lupa mengisinya.
+
+Skrip ini aman dijalankan ulang: setelah sekali jalan, tidak ada lagi baris yang
+memenuhi syaratnya.
+
 ## Berkas migrasi lama
 
 Berkas-berkas berikut masih ada untuk keperluan riwayat. Isinya sudah tercakup

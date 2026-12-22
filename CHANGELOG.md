@@ -15,6 +15,27 @@ yang berkaitan dengan pengamanan.
 
 ## [Belum dirilis]
 
+### Diperbaiki
+
+- Halaman Barang Keluar tidak lagi mati di hosting. Kuerinya memakai
+  `ANY_VALUE()`, yang tidak dikenal MariaDB di bawah 10.5, dan kini diganti
+  `MIN()` yang hasilnya sama.
+- Berkas gaya dan skrip di navbar tidak lagi gagal dimuat di luar localhost.
+  Sepuluh jalurnya dipatok mati ke `/Gudang/`, yaitu subfolder tempat aplikasi
+  dipasang di komputer pengembang, sehingga semuanya 404 ketika dipasang di akar
+  subdomain. Sekarang memakai jalur relatif, yang benar di mana pun.
+- Skrip duplikat `bantani_toast.js` di `partials/footer.html` dihapus. Navbar
+  sudah memuatnya, dan karena berkas `.html` tidak bisa memakai PHP, jalurnya
+  yang salah tidak mungkin diperbaiki di tempat.
+
+### Ditambahkan
+
+- `database/isi_created_at_lama.sql` untuk mengisi `created_at` baris
+  pengeluaran lama dari tanggal transaksinya, dan menyeragamkan definisi
+  kolomnya menjadi `NOT NULL DEFAULT CURRENT_TIMESTAMP`. Lihat
+  `docs/migrasi.md`.
+
+
 Perubahan yang sudah ada di direktori kerja tetapi belum di-commit.
 
 ### Diubah
