@@ -1,0 +1,60 @@
+---
+# Deployment cPanel untuk Bantani Inventory.
+#
+# Berkas ini WAJIB ada di akar repositori. Tanpanya, tombol "Deploy HEAD
+# Commit" di cPanel > Git Version Control tidak menyalin apa pun, tetapi
+# tetap melaporkan "sukses" — persis gejala deploy yang berhasil tapi
+# tampilan webnya tidak berubah.
+#
+# DEPLOYPATH di bawah menunjuk document root subdomain
+# inventory.bantani.net.id. Kalau cPanel-mu memakai folder lain, lihat
+# cPanel > Domains, kolom "Document Root" untuk subdomain itu, lalu
+# samakan nilainya.
+#
+# Catatan penting soal isinya:
+#   - Folder unggahan (pages/Inventory/uploads, pages/uploads/profile,
+#     pages/Setting/uploads) sengaja TIDAK ikut dihapus atau ditimpa.
+#     Isinya foto pengguna dan tidak ada di repositori.
+#   - config/mail_config.php juga tidak ada di repositori karena memuat
+#     kata sandi SMTP. Berkas itu dibiarkan apa adanya di server; folder
+#     config hanya ditimpa isinya, tidak dihapus lebih dulu.
+#   - Folder assets dihapus lebih dulu supaya berkas lama yang sudah
+#     tidak dipakai tidak tertinggal. Tidak ada data pengguna di sana.
+
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/inventory.bantani.net.id
+    - /bin/mkdir -p ${DEPLOYPATH:?}
+
+    # Membuang sisa versi lama yang sudah tidak dipakai lagi.
+    - /bin/rm -rf ${DEPLOYPATH:?}/vendor
+    - /bin/rm -rf ${DEPLOYPATH:?}/tests
+    - /bin/rm -rf ${DEPLOYPATH:?}/assets
+    - /bin/rm -f  ${DEPLOYPATH:?}/hash_password.php
+    - /bin/rm -f  ${DEPLOYPATH:?}/Blackbox.txt
+    - /bin/rm -f  ${DEPLOYPATH:?}/pages/Setting/restore.php
+
+    # Menyalin kode. Tanda /. di ujung berarti "isinya", supaya foldernya
+    # tidak bersarang menjadi assets/assets saat deploy diulang.
+    - /bin/mkdir -p ${DEPLOYPATH:?}/assets
+    - /bin/cp -R ./assets/.    ${DEPLOYPATH:?}/assets/
+    - /bin/mkdir -p ${DEPLOYPATH:?}/config
+    - /bin/cp -R ./config/.    ${DEPLOYPATH:?}/config/
+    - /bin/mkdir -p ${DEPLOYPATH:?}/partials
+    - /bin/cp -R ./partials/.  ${DEPLOYPATH:?}/partials/
+    - /bin/mkdir -p ${DEPLOYPATH:?}/pages
+    - /bin/cp -R ./pages/.     ${DEPLOYPATH:?}/pages/
+    - /bin/mkdir -p ${DEPLOYPATH:?}/database
+    - /bin/cp -R ./database/.  ${DEPLOYPATH:?}/database/
+    - /bin/mkdir -p ${DEPLOYPATH:?}/docs
+    - /bin/cp -R ./docs/.      ${DEPLOYPATH:?}/docs/
+
+    - /bin/cp -f ./index.php     ${DEPLOYPATH:?}/index.php
+    - /bin/cp -f ./README.md     ${DEPLOYPATH:?}/README.md
+    - /bin/cp -f ./CHANGELOG.md  ${DEPLOYPATH:?}/CHANGELOG.md
+
+    # Menutup akses ke dump skema dari peramban. Berkas .sql di folder
+    # database/ dan db/ berisi struktur basis data dan tidak perlu bisa
+    # diunduh siapa pun yang menebak alamatnya.
+    - /bin/rm -rf ${DEPLOYPATH:?}/db
+    - /bin/printf 'Require all denied\n' > ${DEPLOYPATH:?}/database/.htaccess
