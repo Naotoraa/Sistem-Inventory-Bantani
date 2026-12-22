@@ -1,3 +1,16 @@
+# Pengaturan lokal yang tidak boleh ikut ke repositori.
 settings.php
+
+# Kredensial SMTP untuk fitur lupa kata sandi. Berisi kata sandi aplikasi
+# Gmail, jadi tidak pernah ikut ter-commit. Salin dari contohnya:
+#   cp config/mail_config.example.php config/mail_config.php
+config/mail_config.php
+
+# Berkas yang diunggah pengguna: foto barang dan foto profil.
 /pages/Inventory/uploads/
 /pages/uploads/profile/
+/pages/Setting/uploads/
+
+# Dependensi Composer. Aplikasi tidak lagi memakainya, tetapi kalau suatu
+# saat dipasang kembali, isinya tetap tidak perlu masuk repositori.
+/vendor/

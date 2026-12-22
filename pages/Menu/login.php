@@ -26,7 +26,7 @@ include '../../config/logic/logic_login.php';
 
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
     <link rel="stylesheet" href="../../assets/css/Menu/login_style.css?v=8">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
@@ -114,7 +114,7 @@ include '../../config/logic/logic_login.php';
 
     <?php if (isset($_GET['expired'])): ?>
     <!-- Memberi tahu pengguna ketika sesi sebelumnya telah berakhir. -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../../assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
     <script>
     Swal.fire({
         icon: 'warning',
@@ -132,7 +132,7 @@ include '../../config/logic/logic_login.php';
     });
     </script>
     <?php endif; ?>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../../assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
     <script src="../../assets/js/Menu/login.js"></script>
 </body>
 

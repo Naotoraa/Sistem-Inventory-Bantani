@@ -76,6 +76,7 @@ $queries = [
 
   ["SELECT COALESCE(CONVERT_TZ(op.created_at, '+00:00', '+07:00'), op.tanggal) AS waktu, 'Operasional' AS aktivitas, op.sku AS kode_ref, 
             COALESCE(u.nama, u.username, op.created_by) AS pengguna,
+            NULL AS stock_name, NULL AS stock_category, NULL AS stock_unit,
             CONCAT(op.nama, ' - ', op.keterangan) AS detail,
             CONCAT(op.nama, ' - ', op.keterangan) AS detail_ringkas,
             op.jumlah AS nilai, 'rupiah' AS nilai_tipe, NULL AS nilai_satuan 
@@ -85,6 +86,7 @@ $queries = [
 
   ["SELECT COALESCE(CONVERT_TZ(sv.created_at, '+00:00', '+07:00'), sv.tanggal_service) AS waktu, 'Service' AS aktivitas, sv.id_service AS kode_ref, 
             COALESCE(u.nama, u.username, sv.created_by) AS pengguna,
+            NULL AS stock_name, NULL AS stock_category, NULL AS stock_unit,
             CONCAT(sv.nama_barang, ' - ', sv.keterangan) AS detail,
             CONCAT(sv.nama_barang, ' - ', sv.keterangan) AS detail_ringkas,
             sv.biaya_service AS nilai, 'rupiah' AS nilai_tipe, NULL AS nilai_satuan 
@@ -94,6 +96,7 @@ $queries = [
 
   ["SELECT COALESCE(CONVERT_TZ(ci.created_at, '+00:00', '+07:00'), ci.tanggal_cicilan) AS waktu, 'Cicilan' AS aktivitas, ci.no_cicilan AS kode_ref, 
             COALESCE(u.nama, u.username, ci.created_by) AS pengguna,
+            NULL AS stock_name, NULL AS stock_category, NULL AS stock_unit,
             CONCAT(ci.nama_barang, ' - ', ci.keterangan) AS detail,
             CONCAT(ci.nama_barang, ' - ', ci.keterangan) AS detail_ringkas,
             ci.total_cicilan AS nilai, 'rupiah' AS nilai_tipe, NULL AS nilai_satuan 
@@ -103,6 +106,7 @@ $queries = [
 
   ["SELECT COALESCE(CONVERT_TZ(ut.created_at, '+00:00', '+07:00'), ut.tanggal) AS waktu, 'Utilitas' AS aktivitas, ut.id_utilitas AS kode_ref, 
             COALESCE(u.nama, u.username, ut.created_by) AS pengguna,
+            NULL AS stock_name, NULL AS stock_category, NULL AS stock_unit,
             CONCAT(ut.pembayaran, ' - ', ut.keterangan) AS detail,
             CONCAT(ut.pembayaran, ' - ', ut.keterangan) AS detail_ringkas,
             ut.biaya AS nilai, 'rupiah' AS nilai_tipe, NULL AS nilai_satuan 
@@ -111,13 +115,19 @@ $queries = [
       WHERE ut.deleted_at IS NULL"],
 ];
 
-foreach ($queries as [$sql]) {
-  $res = $conn->query($sql);
-  while ($row = $res->fetch_assoc()) {
-    $log[] = $row;
-  }
-}
+// Banyak baris aktivitas terbaru yang diambil. Tabelnya menampilkan sepuluh
+// baris per halaman, jadi angka ini setara sepuluh halaman riwayat terakhir.
+// Riwayat selengkapnya ada di halaman modulnya masing-masing.
+const DASHBOARD_BATAS_AKTIVITAS = 100;
 
-usort($log, function ($a, $b) {
-  return strtotime($b['waktu']) <=> strtotime($a['waktu']);
-});
+$gabungan = implode("
+UNION ALL
+", array_column($queries, 0));
+$res = $conn->query(
+  "SELECT * FROM (" . $gabungan . ") AS aktivitas_terkini
+   ORDER BY waktu DESC, aktivitas ASC, kode_ref ASC
+   LIMIT " . DASHBOARD_BATAS_AKTIVITAS
+);
+while ($row = $res->fetch_assoc()) {
+  $log[] = $row;
+}

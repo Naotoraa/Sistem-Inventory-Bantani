@@ -906,6 +906,12 @@ body .modal .modal-title {
 }
 
 body .modal .modal-header .btn-close {
+  /* Aturan tombol tindakan di atas memasang `margin: 0`, dan modal impor
+     Excel kebetulan berada di dalam .table-bottom-container, jadi tombol
+     tutupnya ikut terkena. Bootstrap mengandalkan margin-left: auto pada
+     tombol itu untuk mendorongnya ke tepi kanan kepala modal, jadi
+     marginnya dikembalikan di sini. */
+  margin-left: auto;
   flex: 0 0 auto;
   padding: 10px;
   border-radius: 50%;

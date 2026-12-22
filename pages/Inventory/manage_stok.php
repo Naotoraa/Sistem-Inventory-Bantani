@@ -14,7 +14,7 @@ require '../../config/update_modal.php';
     <title>Inventory Bantani - Manage Stok</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
-    <link rel="stylesheet" href="../../assets/css/style.css?v=11">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=12">
     <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
     <link rel="stylesheet" href="../../assets/css/Menu/manage_stok.css?v=4">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
@@ -24,13 +24,11 @@ require '../../config/update_modal.php';
     <link rel="stylesheet" href="../../assets/css/Opsional/modal.css?v=3">
     <link rel="stylesheet" href="../../assets/css/Operations/live-search.css?v=2">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/tom-select/tom-select.bootstrap5.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="../../assets/css/operations-ui.css?v=8">
     <style>
     .modal-estetik .modal-dialog {
@@ -44,7 +42,33 @@ require '../../config/update_modal.php';
         box-shadow: 0 24px 48px rgba(6, 78, 59, 0.18) !important;
         color: #1F2937;
     }
+    /* Label kategori dijaga satu baris. Blok judul yang mengalah: kedua
+       pembungkusnya diberi min-width: 0 supaya benar-benar boleh menyempit,
+       lalu judulnya dipenggal dengan elipsis alih-alih terpotong separuh.
+       Nama lengkapnya tetap terbaca di kolom Nama Barang pada isi modal. */
+    .modal-estetik .v2-header > :first-child,
+    .modal-estetik .v2-header > :first-child > div { min-width: 0; }
+    .modal-estetik .v2-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .modal-estetik .v2-cat-pill { white-space: nowrap; }
+
+    /* Di layar sempit, pil kategori memakan ruang judul sampai namanya
+       tinggal dua huruf. Kategorinya sudah terlihat di kartu dan baris tabel
+       yang membuka modal ini, jadi di sana judulnya yang diutamakan. */
+    @media (max-width: 575.98px) {
+        .modal-estetik .v2-cat-pill { display: none; }
+    }
+    /* Bootstrap 5.3 tidak lagi memberi justify-content: space-between pada
+       .modal-header; perataan ke kanan diandalkan pada margin-left: auto milik
+       .btn-close. Di sini tombol tutup dibungkus bersama label kategori, jadi
+       margin itu bekerja di dalam pembungkusnya saja dan kedua elemen menempel
+       ke judul, menyisakan ruang kosong lebar di kanan. */
     .modal-estetik .v2-header {
+        justify-content: space-between;
+        gap: 16px;
         background: linear-gradient(135deg, #064E3B 0%, #065F46 65%, #059669 100%) !important;
         padding: 16px 22px !important;
         border-bottom: none !important;
@@ -634,11 +658,10 @@ require '../../config/update_modal.php';
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Setting/change_theme.js?v=2"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+    <script src="../../assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+    <script src="../../assets/vendor/jspdf/jspdf.umd.min.js"></script>
+    <script src="../../assets/vendor/jspdf/jspdf.plugin.autotable.min.js"></script>
+    <script src="../../assets/vendor/tom-select/tom-select.complete.min.js"></script>
 
     <script>
         new TomSelect("#kategori", {

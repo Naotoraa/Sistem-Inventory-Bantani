@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Lupa Kata Sandi - Inventory Bantani</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
     <link rel="stylesheet" href="../../assets/css/Menu/login_style.css?v=7">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>

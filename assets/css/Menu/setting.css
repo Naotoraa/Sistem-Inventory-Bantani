@@ -202,8 +202,7 @@ body main.setting-container {
   transform: none;
 }
 
-.card-setting #btnBackupCustom,
-.card-setting form[action="../Setting/restore.php"] button[type="submit"] {
+.card-setting #btnBackupCustom {
   min-height: 44px;
   border: 1px solid #065f46 !important;
   border-radius: 10px !important;
@@ -211,8 +210,7 @@ body main.setting-container {
   color: #fff !important;
 }
 
-.card-setting #btnBackupCustom:hover,
-.card-setting form[action="../Setting/restore.php"] button[type="submit"]:hover {
+.card-setting #btnBackupCustom:hover {
   border-color: #064e3b !important;
   background: #064e3b !important;
 }
@@ -247,14 +245,6 @@ body main.setting-container {
 
 .card-setting .row > div > .p-3 > .d-flex > div:first-child i {
   color: #064e3b !important;
-}
-
-.card-setting form[action="../Setting/restore.php"] input[type="file"] {
-  min-height: 44px;
-  border: 1px solid #dfe6dc !important;
-  border-radius: 9px !important;
-  background: #fff !important;
-  color: #465349 !important;
 }
 
 /* Menyesuaikan warna kartu profil dan pengaturan pada tema gelap. */
@@ -473,8 +463,7 @@ body main.content.setting-container {
 
 .card-setting .btn-primary,
 .card-setting .btn-success,
-.backup-trigger,
-.restore-submit {
+.backup-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -488,8 +477,7 @@ body main.content.setting-container {
 
 .card-setting .btn-primary:hover,
 .card-setting .btn-success:hover,
-.backup-trigger:hover,
-.restore-submit:hover {
+.backup-trigger:hover {
   border-color: #426d27;
   background: #426d27;
   color: #fff;
@@ -724,12 +712,6 @@ body main.content.setting-container {
   color: #064e3b;
 }
 
-.restore-action .database-action-icon {
-  border-color: #dcebd4;
-  background: #edf6e7;
-  color: #064e3b;
-}
-
 .backup-dropdown {
   position: relative;
   width: 100%;
@@ -794,23 +776,6 @@ body main.content.setting-container {
 .backup-menu .dropdown-divider {
   margin: 5px 0;
   border-color: #e8eee8;
-}
-
-.restore-form {
-  display: grid;
-  gap: 8px;
-  margin-top: auto;
-}
-
-.restore-form .form-control {
-  min-height: 46px;
-  padding: 8px;
-}
-
-.restore-submit {
-  width: 100%;
-  min-height: 46px;
-  margin-top: 8px;
 }
 
 .setting-grid button:focus-visible,
@@ -1203,6 +1168,15 @@ body.dark-mode .trash-container .table-responsive {
 }
 
 /* Pasangan kartu sejajar; satu kolom di layar sempit. */
+/* Kartu tunggal selebar penuh, sejajar dengan pasangan kartu di atasnya.
+   Dipakai bagian Manajemen Database yang kini hanya berisi Backup. */
+.setting-solo {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .setting-duo {
   display: grid;
   min-width: 0;
@@ -1380,8 +1354,7 @@ body.dark-mode .trash-container .table-responsive {
 }
 
 .theme-setting .theme-control,
-.backup-action .backup-dropdown,
-.restore-action .restore-form {
+.backup-action .backup-dropdown {
   margin-top: auto;
 }
 
@@ -1483,8 +1456,7 @@ body.dark-mode .personal-data {
 .setting-container .setting-grid .btn-primary,
 .setting-container .setting-grid .btn-success,
 .setting-container .setting-grid .backup-trigger,
-.setting-container .setting-grid #btnBackupCustom,
-.setting-container .setting-grid .restore-submit {
+.setting-container .setting-grid #btnBackupCustom {
   border-color: var(--st-emerald, #065f46);
   background: var(--st-emerald, #065f46);
   color: #fff;
@@ -1493,8 +1465,7 @@ body.dark-mode .personal-data {
 .setting-container .setting-grid .btn-primary:hover,
 .setting-container .setting-grid .btn-success:hover,
 .setting-container .setting-grid .backup-trigger:hover,
-.setting-container .setting-grid #btnBackupCustom:hover,
-.setting-container .setting-grid .restore-submit:hover {
+.setting-container .setting-grid #btnBackupCustom:hover {
   border-color: var(--st-emerald-deep, #064e3b);
   background: var(--st-emerald-deep, #064e3b);
   color: #fff;
@@ -1527,27 +1498,7 @@ body.dark-mode .personal-data {
   justify-content: flex-start;
 }
 
-/* Berkas SQL dan tombolnya sebaris, seperti gambar acuan. */
-.restore-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
 
-.restore-form .form-label {
-  margin: 0;
-  flex: 0 0 auto;
-}
-
-.restore-form input[type="file"] {
-  min-width: 0;
-  flex: 1 1 220px;
-}
-
-.restore-form .restore-submit {
-  flex: 0 0 auto;
-}
 
 body.dark-mode .setting-container .setting-grid .password-toggle.btn-secondary {
   border-color: #2f6b55;
@@ -1560,25 +1511,13 @@ body.dark-mode .setting-container .setting-grid .password-toggle.btn-secondary:h
 }
 
 @media (max-width: 575.98px) {
-  .setting-container .setting-grid .backup-trigger,
-  .restore-form input[type="file"],
-  .restore-form .restore-submit {
+  .setting-container .setting-grid .backup-trigger {
     width: 100%;
     flex: 1 1 100%;
   }
 }
 
-/* Kolom berkas restore dipaksa putih dengan !important di atas, jadi versi
-   gelapnya perlu bobot yang lebih tinggi dan penanda yang sama. */
-body.dark-mode .setting-container .card-setting form[action="../Setting/restore.php"] input[type="file"] {
-  border-color: #2c3a34 !important;
-  background: #1b2a24 !important;
-  color: #dce6e1 !important;
-}
 
-body.dark-mode .setting-container .restore-form .form-label {
-  color: #cbd8d2;
-}
 
 /* Jarak di atas form kata sandi dipindahkan ke panel yang bisa disembunyikan.
    Kalau jaraknya menempel di <form>, ia tetap terhitung walau panelnya

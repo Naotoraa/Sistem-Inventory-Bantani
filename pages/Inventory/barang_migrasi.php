@@ -39,7 +39,7 @@ if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
     <title>Inventory Bantani - Barang Migrasi</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
-    <link rel="stylesheet" href="../../assets/css/style.css?v=11">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=12">
     <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
     <link rel="stylesheet" href="../../assets/css/Menu/manajemen_barang.css?v=4">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
@@ -48,9 +48,9 @@ if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
     <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css?v=2">
     <link rel="stylesheet" href="../../assets/css/Operations/live-search.css?v=2">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/tom-select/tom-select.bootstrap5.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../../assets/css/operations-ui.css?v=8">
 
 </head>
@@ -346,7 +346,7 @@ if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/Inventory/table_stock_info_modal.js?v=2"></script>
     <script src="../../assets/js/Button/button.js?v=4"></script>
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
@@ -359,10 +359,10 @@ if ($selectedMonth !== '' && app_search_month_range($selectedMonth) === null) {
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Setting/change_theme.js?v=2"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="../../assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+    <script src="../../assets/vendor/tom-select/tom-select.complete.min.js"></script>
+    <script src="../../assets/vendor/jspdf/jspdf.umd.min.js"></script>
+    <script src="../../assets/vendor/jspdf/jspdf.plugin.autotable.min.js"></script>
 
 </body>
 

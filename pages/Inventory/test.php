@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TEST SCANNER</title>
     <link rel="stylesheet" href="../../assets/css/Opsional/scan.css">
-    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="../../assets/vendor/qr/html5-qrcode.min.js"></script>
 </head>
 
 <body>

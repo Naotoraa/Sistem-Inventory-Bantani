@@ -27,7 +27,7 @@ $exp_utilitas    = $exp_utilitas ?? 0;
     <title>Inventory Bantani - Dashboard</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
-    <link rel="stylesheet" href="../../assets/css/style.css?v=11">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=12">
     <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
     <link rel="stylesheet" href="../../assets/css/Menu/dashboard.css?v=25">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
@@ -36,11 +36,8 @@ $exp_utilitas    = $exp_utilitas ?? 0;
     <link rel="stylesheet" href="../../assets/css/Opsional/diagram.css">
     <link rel="stylesheet" href="../../assets/css/Opsional/pagination.css?v=2">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Playfair+Display:wght@700&family=Lobster&display=swap"
-        rel="stylesheet">
+    <link href="../../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
 
 </head>
 
@@ -290,10 +287,10 @@ $exp_utilitas    = $exp_utilitas ?? 0;
         </div>
     </footer>
 
-    <script src="https://code.highcharts.com/highcharts.js"></script>
-    <script src="https://code.highcharts.com/highcharts-3d.js"></script>
-    <script src="https://code.highcharts.com/modules/cylinder.js"></script>
-    <script src="https://code.highcharts.com/modules/variable-pie.js"></script>
+    <script src="../../assets/vendor/highcharts/highcharts.js"></script>
+    <script src="../../assets/vendor/highcharts/highcharts-3d.js"></script>
+    <script src="../../assets/vendor/highcharts/cylinder.js"></script>
+    <script src="../../assets/vendor/highcharts/variable-pie.js"></script>
 
     <script>
         // Meneruskan hasil perhitungan dashboard PHP ke grafik tanpa mengubah rumus stok.
@@ -309,7 +306,7 @@ $exp_utilitas    = $exp_utilitas ?? 0;
         const expUtl = <?= (float)($exp_utilitas ?: 0) ?>;
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/Inventory/table_stock_info_modal.js?v=2"></script>
     <script src="../../assets/js/global_theme.js"></script>
     <script src="../../assets/js/Menu/dashboard.js"></script>

@@ -1,0 +1,132 @@
+# Migrasi Basis Data
+
+Dua skenario, dua berkas. Keduanya ada di folder `database/`.
+
+| Keadaan | Berkas yang dijalankan |
+|---|---|
+| Pemasangan baru, basis data belum ada | [`inventory_setup.sql`](../database/inventory_setup.sql) |
+| Sudah ada basis data berisi data | [`migrasi_lengkap.sql`](../database/migrasi_lengkap.sql) |
+
+Keduanya tidak perlu dijalankan bersamaan: isi `inventory_setup.sql` sudah
+mencerminkan hasil akhir `migrasi_lengkap.sql`.
+
+## Pemasangan baru
+
+`inventory_setup.sql` membuat basis data `inventory` beserta seluruh tabel,
+indeks, hak akses bawaan dan event pembersih Trash.
+
+**phpMyAdmin.** Buka tab *Import*, pilih berkasnya, jalankan. Berkas ini
+sudah memuat `CREATE DATABASE` dan `USE`, jadi tidak perlu memilih basis data
+lebih dulu.
+
+**Baris perintah.**
+
+```powershell
+mysql -u root -p < database/inventory_setup.sql
+```
+
+**Container Podman.**
+
+```powershell
+podman exec -i nama-container-db mysql -u root -p"$env:MYSQL_ROOT_PASSWORD" < database/inventory_setup.sql
+```
+
+Setelah itu buat administrator pertama dengan
+[`database/create_admin.php`](../database/create_admin.php).
+
+## Menaikkan basis data yang sudah ada
+
+`migrasi_lengkap.sql` menyatukan seluruh perubahan skema yang pernah dibuat,
+dalam satu berkas dan satu urutan yang benar.
+
+```powershell
+mysql -u root -p inventory < database/migrasi_lengkap.sql
+```
+
+Atau tempel seluruh isinya ke tab *SQL* phpMyAdmin pada basis data
+`inventory`.
+
+### Apa yang dijaminnya
+
+- **Aditif.** Tidak ada satu pun perintah `DROP` terhadap tabel, kolom atau
+  data. Tidak ada data yang dihapus.
+- **Aman dijalankan ulang.** Setiap langkah memeriksa dulu apakah kolom,
+  tabel, indeks atau event-nya sudah ada.
+- **Tidak berhenti di tengah jalan.** Langkah yang menyangkut tabel yang
+  belum ada akan dilewati, bukan menggagalkan sisanya.
+
+### Apa saja yang dikerjakan
+
+| Bagian | Isi |
+|---|---|
+| 1 | Tabel `role_permissions`, kolom `users.role`, dan hak akses bawaan `warehouse_staff`. |
+| 2 | Kolom `users.created_at`. |
+| 3 | Tabel `password_resets` untuk fitur lupa kata sandi. |
+| 4 | Kolom `nama_barang` dan `satuan` pada empat tabel mutasi. |
+| 5 | Kolom `created_by` pada delapan tabel transaksi. |
+| 6 | Kolom `created_at` pada empat tabel pengeluaran. |
+| 7 | Kolom `deleted_at` pada sembilan tabel. |
+| 8 | Kolom `deleted_by` pada sembilan tabel. |
+| 9 | Indeks `deleted_at` pada sembilan tabel. |
+| 10 | Event `bersihkan_trash_30_hari`. |
+
+Dua prosedur bantu, `bantani_tambah_kolom` dan `bantani_tambah_indeks`,
+dibuat di awal dan dihapus kembali di akhir. MySQL tidak mengenal
+`ADD COLUMN IF NOT EXISTS`, jadi pemeriksaannya dibungkus di situ supaya
+isi berkasnya tetap terbaca.
+
+### Hasil pengujian
+
+Berkas ini diuji pada tiga keadaan sebelum dimasukkan ke repositori.
+
+**Pemasangan baru.** `inventory_setup.sql` lalu `migrasi_lengkap.sql` pada
+basis data kosong: berhasil, dan kolomnya cocok seluruhnya dengan basis data
+yang sedang dipakai aplikasi.
+
+**Dijalankan berulang.** `migrasi_lengkap.sql` dijalankan tiga kali berturut
+pada basis data yang sama: 61 perintah berhasil tiap kali, tanpa satu pun
+galat.
+
+**Salinan data sungguhan.** Basis data `inventory` yang sedang dipakai
+disalin utuh berikut isinya (12 tabel), lalu migrasinya dijalankan di
+salinan itu. Hasilnya:
+
+- jumlah baris tidak berubah di kedua belas tabel;
+- tidak ada kolom yang bertambah maupun hilang;
+- kedua prosedur bantu terhapus bersih;
+- **sembilan indeks `deleted_at` ditambahkan**, karena basis data yang
+  berjalan memang belum memilikinya;
+- event `bersihkan_trash_30_hari` dibuat ulang dengan jadwal yang sama,
+  yaitu setiap hari pukul 02:00.
+
+Dua hal terakhir itulah satu-satunya perubahan yang akan terjadi bila
+berkas ini dijalankan pada basis data yang sedang berjalan sekarang.
+
+## Berkas migrasi lama
+
+Berkas-berkas berikut masih ada untuk keperluan riwayat. Isinya sudah tercakup
+seluruhnya di `migrasi_lengkap.sql`, jadi tidak perlu dijalankan satu per satu
+lagi:
+
+- `created_by_migration.sql`
+- `created_at_expenses_migration.sql`
+- `password_resets_migration.sql`
+- `soft_delete_privileges_migration.sql`
+- `trash_retention.sql`
+- `repair_legacy_inventory.sql`
+
+## Pemecahan masalah
+
+**"Unknown column 'created_by'"** atau galat *Unknown column* lain. Basis
+datanya tertinggal; jalankan `migrasi_lengkap.sql`.
+
+**Trash tidak pernah kosong sendiri.** Event scheduler MySQL kemungkinan
+mati. Lihat bagian Trash di [basis-data.md](basis-data.md).
+
+**"Data too long for column 'id_barang'"**. Kolomnya `VARCHAR(10)` pada basis
+data yang berjalan. ID yang dibuat aplikasi sudah dipendekkan agar muat, tetapi
+ID yang diimpor dari berkas Excel tetap harus mengikuti batas itu.
+
+**Event scheduler tidak bisa dihidupkan di shared hosting.** Hapus event-nya,
+lalu panggil isinya dari cron harian. Isi perintahnya bisa disalin dari bagian
+10 `migrasi_lengkap.sql`.

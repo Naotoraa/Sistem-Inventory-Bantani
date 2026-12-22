@@ -15,10 +15,10 @@ Dokumentasi ini merangkum source aplikasi dan skema baru pada `database/inventor
 9. [Instalasi menggunakan XAMPP dan konfigurasi Podman](#9-instalasi-menggunakan-xampp-dan-konfigurasi-podman)
 10. [Menjalankan aplikasi dan membuat administrator awal](#10-menjalankan-aplikasi-dan-membuat-administrator-awal)
 11. [Membuat database dan mengimpor skema](#11-membuat-database-dan-mengimpor-skema)
-12. [Composer dan dependensi PHP](#12-composer-dan-dependensi-php)
+12. [Dependensi PHP](#12-dependensi-php)
 13. [Pemecahan masalah](#13-pemecahan-masalah)
 14. [Pengembangan yang aman](#14-pengembangan-yang-aman)
-15. [Tes yang tersedia](#15-tes-yang-tersedia)
+15. [Dokumentasi lanjutan](#15-dokumentasi-lanjutan)
 
 ## 1. Deskripsi aplikasi
 
@@ -35,45 +35,50 @@ Aplikasi menggunakan halaman PHP yang dirender di server. Tidak ditemukan konfig
 | HTML dan CSS | Struktur halaman dan tampilan responsif. |
 | JavaScript | Interaksi menu, formulir, grafik, pemindaian, pagination, ekspor, dan notifikasi. |
 | XAMPP | Lingkungan lokal yang disarankan untuk Apache, PHP, MariaDB, dan phpMyAdmin. |
-| Composer | Manifest `composer.json` dan lockfile tersedia untuk dependensi PHP. |
+| Composer | Manifest `composer.json` dan lockfile dipertahankan, tetapi aplikasi tidak memakai satu pun paketnya. Lihat bagian 12. |
 
 ### Dependensi Composer yang dideklarasikan
 
-`composer.json` mencantumkan:
+`composer.json` mencantumkan `dompdf/dompdf`, `picqer/php-barcode-generator`,
+`bacon/bacon-qr-code`, `chillerlan/php-qrcode` dan `phpunit/phpunit`.
 
-| Paket | Batas versi | Keterangan |
-|---|---:|---|
-| `dompdf/dompdf` | `^3.1` | Pustaka PDF PHP yang tercantum di manifest. |
-| `picqer/php-barcode-generator` | `^3.2` | Pustaka kode batang PHP yang tercantum di manifest. |
-| `bacon/bacon-qr-code` | `^3.1` | Pustaka pembuat QR PHP yang tercantum di manifest. |
-| `chillerlan/php-qrcode` | `^6.0` | Pustaka pembuat QR PHP yang tercantum di manifest; lockfile saat ini memerlukan PHP 8.2 atau lebih baru. |
-| `phpunit/phpunit` | `^11.5` | Dependensi pengembangan untuk tes. |
+**Tidak satu pun dipakai aplikasi.** Pencarian menyeluruh atas `vendor`,
+`autoload`, `Dompdf`, `Picqer`, `BaconQrCode` dan `chillerlan` di luar folder
+`vendor/` tidak menghasilkan apa pun. Karena itu folder `vendor/` dihapus dari
+repositori. Manifest dan lockfile-nya sengaja dipertahankan supaya paket-paket
+itu bisa dipasang kembali bila suatu saat memang diperlukan.
 
-Manifest mendeklarasikan paket-paket tersebut, tetapi pemanggilan `vendor/autoload.php` atau kelas Composer tidak ditemukan pada source aplikasi yang ditinjau. Karena itu, jangan menganggap semua fitur PDF atau barcode memakai paket PHP tersebut. Halaman cetak QR yang diperiksa, misalnya, menggunakan pustaka QR dari CDN.
+Pembuatan PDF, barcode dan QR seluruhnya dikerjakan di sisi peramban oleh
+jsPDF, JsBarcode dan qrcode.js.
 
-### Pustaka frontend dan CDN
+### Pustaka frontend (disimpan lokal)
 
-Halaman PHP memuat pustaka berikut dari CDN, sesuai kebutuhan halaman:
+Seluruh pustaka pihak ketiga ada di `assets/vendor/`. Aplikasi tidak memuat
+apa pun dari CDN, jadi tampilannya tetap utuh tanpa koneksi internet dan tidak
+ikut rusak ketika CDN sedang bermasalah.
 
-- Bootstrap 5 untuk komponen dan tata letak.
-- Font Awesome 6 untuk ikon.
-- Bootstrap Icons dan jQuery pada halaman yang memuatnya.
-- Tom Select untuk pilihan yang dapat dicari.
-- SweetAlert2 untuk dialog dan pemberitahuan.
-- Highcharts untuk grafik dashboard.
-- jsPDF dan plugin AutoTable untuk ekspor PDF di browser.
-- JsBarcode, QRCode.js, dan html5-qrcode untuk pembuatan atau pemindaian kode.
-- Google Fonts pada halaman yang memuatnya.
-- Sumber audio jarak jauh untuk bunyi konfirmasi pemindai pada halaman kamera.
+| Pustaka | Versi | Dipakai untuk |
+|---|---|---|
+| Bootstrap | 5.3.3 | Komponen dan tata letak. |
+| Font Awesome | 6.0.0-beta3 | Ikon. Webfont `fa-v4compatibility` ikut disertakan karena sebagian halaman masih memakai penamaan kelas gaya lama (`fa fa-user`). |
+| SweetAlert2 | 11 | Dialog dan pemberitahuan. |
+| Tom Select | 2.3.1 | Pilihan yang dapat dicari. |
+| Highcharts | 11.4.9 | Grafik dashboard, beserta modul `highcharts-3d`, `variable-pie` dan `cylinder`. |
+| jsPDF + AutoTable | 2.5 / 3.8 | Ekspor PDF di peramban. |
+| html5-qrcode, qrcode.js, JsBarcode | - | Pemindaian dan pembuatan kode. |
 
-Ketersediaan CDN memerlukan koneksi internet, kecuali aset tersebut kelak dipindahkan ke penyimpanan lokal.
+Highcharts memakai lisensi komersial untuk penggunaan non-pribadi. Pastikan
+lisensinya sesuai sebelum aplikasi ini dipakai secara komersial.
+
+Satu-satunya alamat luar yang tersisa di seluruh halaman adalah dua tautan
+`wa.me` dan satu tautan ke `bantani.net.id`, dan ketiganya sekadar tautan
+navigasi.
 
 ## 3. Struktur folder
 
 ```text
 .
 ├── assets/
-│   ├── 404/                 Halaman dan gaya untuk halaman tidak ditemukan
 │   ├── css/                 Gaya global, navigasi, dan gaya tiap modul
 │   ├── img/                 Logo, gambar profil bawaan, dan aset gambar
 │   ├── js/                  Skrip navigasi, formulir, ekspor, dan modul
@@ -95,14 +100,12 @@ Ketersediaan CDN memerlukan koneksi internet, kecuali aset tersebut kelak dipind
 │   ├── Inventory/           Halaman persediaan, transaksi, dan pemindai
 │   │   └── uploads/         Unggahan gambar barang
 │   ├── Menu/                Login, dashboard, pengaturan, logout
-│   ├── Setting/             Profil, kata sandi, barcode, backup, dan restore
+│   ├── Setting/             Profil, kata sandi, barcode, dan backup
 │   └── uploads/profile/     Unggahan foto profil
 ├── partials/                Navbar, sidebar, dan footer bersama
-├── tests/                   Tes PHPUnit yang ada
 ├── vendor/                  Paket Composer yang tersedia di salinan ini
 ├── composer.json            Daftar dependensi Composer
 ├── composer.lock            Versi dependensi yang dikunci
-├── hash_password.php        Utilitas lokal untuk menghasilkan hash kata sandi
 ├── index.php                Pengalihan ke halaman login
 └── settings.php             URL dasar aplikasi untuk lingkungan lokal
 ```
@@ -167,7 +170,6 @@ Halaman-halaman tersebut menyediakan pencarian, filter tanggal/bulan, tindakan d
 | `partials/navbar.php` | Menampilkan bilah atas, pilihan tema, dan menu profil pengguna. |
 | `partials/sidebar.php` | Menyediakan navigasi ke modul aplikasi. |
 | `partials/footer.html` | Markup footer bersama. |
-| `hash_password.php` | Utilitas yang mencetak hash dari string kosong; bukan halaman administrasi akun dan jangan dibiarkan dapat diakses publik. |
 | `database/create_admin.php` | Membuat satu akun pengguna awal jika tabel `users` masih kosong; hanya berjalan melalui PHP CLI dan menyimpan hash kata sandi. |
 
 ### Halaman menu dan pengaturan
@@ -177,14 +179,13 @@ Halaman-halaman tersebut menyediakan pencarian, filter tanggal/bulan, tindakan d
 | `pages/Menu/login.php` | Formulir login dan pemberitahuan status login/sesi. |
 | `pages/Menu/logout.php` | Menghapus data sesi dan mengarahkan pengguna ke login. |
 | `pages/Menu/dashboard.php` | Ringkasan stok, grafik, dan aktivitas terkini. |
-| `pages/Menu/setting.php` | Antarmuka pengaturan akun, tema, kata sandi, backup, dan restore. |
+| `pages/Menu/setting.php` | Antarmuka pengaturan akun, tema, kata sandi, dan backup. |
 | `pages/Menu/trash.php` | Halaman lama/pendukung yang saat ini tidak ditautkan dari sidebar. |
 | `pages/Setting/profile.php` | Memperbarui data profil dan foto pada tabel `users`. |
 | `pages/Setting/change_password.php` | Memeriksa kata sandi lama, menyimpan hash baru, lalu mengakhiri sesi. |
 | `pages/Setting/backup.php` | Menghasilkan dump SQL dari tabel pada database aktif. |
 | `pages/Setting/backup_csv.php` | Menghasilkan cadangan berformat CSV. |
 | `pages/Setting/backup_excel.php` | Menghasilkan cadangan yang ditujukan untuk dibuka sebagai lembar kerja. |
-| `pages/Setting/restore.php` | Memproses berkas SQL yang diunggah sebagai pemulihan database. |
 | `pages/Setting/print_barcode.php` | Menampilkan 40 label QR untuk satu barang. |
 
 ### Halaman modul
@@ -395,27 +396,22 @@ Untuk memakai skrip perbaikan tersebut, ganti nama berkas pada perintah `podman 
 
 Pembuatan database belum diuji terhadap container aktual karena proyek tidak menyertakan definisi Podman dan koneksi Podman dari workspace ini tidak tersedia. Jangan menjalankan skrip impor pada database yang berisi data penting tanpa memastikan targetnya; `CREATE TABLE IF NOT EXISTS` tidak menghapus tabel yang sudah ada.
 
-## 12. Composer dan dependensi PHP
+## 12. Dependensi PHP
 
-Composer tidak memiliki skrip build khusus di `composer.json`. Untuk memasang paket yang dideklarasikan dari folder proyek:
+Aplikasi ini berjalan dengan PHP polos. **Tidak ada langkah build dan tidak
+ada paket yang perlu dipasang.** Cukup salin berkasnya ke document root,
+siapkan basis datanya, dan aplikasi siap dipakai.
 
-1. Pasang Composer untuk Windows dari [situs resmi Composer](https://getcomposer.org/download/) dan pilih PHP XAMPP, umumnya `C:\xampp\php\php.exe`.
-2. Buka PowerShell di folder proyek, lalu jalankan:
-
-   ```powershell
-   cd C:\xampp\htdocs\Gudang
-   composer install
-   ```
-
-   Perintah tersebut menggunakan `composer.lock` agar versi paket tetap terkunci dan memasang dependensi pengembangan yang tercantum. Untuk instalasi tanpa dependensi pengembangan:
-
-   ```powershell
-   composer install --no-dev
-   ```
-
-Gunakan Composer yang berjalan dengan PHP XAMPP 8.2 atau lebih baru. Periksa `php -v`, `composer --version`, dan ekstensi PHP jika pemasangan gagal. Folder `vendor/` tersedia pada salinan proyek ini, tetapi jangan menghapusnya sebelum memastikan tidak ada perubahan lokal atau kode yang bergantung padanya.
-
-Tidak ada `package.json` di root proyek. Tidak diperlukan `npm install` atau proses build frontend berdasarkan konfigurasi yang tersedia.
+- Tidak ada `vendor/`. Keempat paket Composer yang dulu dideklarasikan tidak
+  pernah dipanggil kode aplikasi, jadi foldernya dihapus. `composer.json` dan
+  `composer.lock` dipertahankan supaya bisa dipasang ulang bila diperlukan;
+  jalankan `composer install` hanya kalau Anda memang menambahkan kode yang
+  membutuhkannya.
+- Tidak ada `package.json`, jadi tidak perlu `npm install`.
+- Ekstensi PHP yang dibutuhkan: `mysqli`, `mbstring`, `gd` (untuk memperkecil
+  foto unggahan), `zip` dan `openssl`.
+- PHP 8.1 atau lebih baru. Aplikasi ini diuji pada PHP 8.4, yang mysqli-nya
+  melempar eksepsi secara bawaan.
 
 ## 13. Pemecahan masalah
 
@@ -445,14 +441,20 @@ Tidak ada `package.json` di root proyek. Tidak diperlukan `npm install` atau pro
 - Jangan mengunggah kredensial lokal atau berkas database berisi data nyata ke repositori. `settings.php` memang dikecualikan oleh `.gitignore`; tetap tinjau perubahan sebelum dibagikan.
 - Gunakan komentar Bahasa Indonesia untuk menjelaskan bagian utama, fungsi, pengendali peristiwa, konfigurasi, dan alur backend yang tidak langsung jelas.
 
-## 15. Tes yang tersedia
+## 15. Dokumentasi lanjutan
 
-Folder `tests/` berisi `BarangTest.php` dan `LoginTest.php`. `BarangTest.php` saat ini hanya menguji penjumlahan sederhana; `LoginTest.php` kosong. Tes yang tersedia belum memverifikasi alur database atau fitur aplikasi.
+Dokumen yang lebih rinci ada di folder `docs/`:
 
-Jika PHPUnit sudah terpasang, tes dapat dijalankan dari root proyek di Windows:
+| Dokumen | Isi |
+|---|---|
+| [docs/basis-data.md](docs/basis-data.md) | Skema lengkap tiap tabel, arti tiap kolom, cara kerja Trash dan penghapusan lunak, serta pembersihan otomatis 30 hari. |
+| [docs/migrasi.md](docs/migrasi.md) | Cara memasang basis data baru dan cara menaikkan basis data lama ke skema terbaru, beserta hasil pengujiannya. |
+| [docs/arsitektur.md](docs/arsitektur.md) | Alur permintaan, penanganan sesi dan hak akses, penyaringan, impor dan ekspor, serta aset frontend. |
+| [docs/pemeliharaan.md](docs/pemeliharaan.md) | Backup, cache aset, pengelolaan foto, dan hal-hal yang masih perlu dibereskan. |
+| [CHANGELOG.md](CHANGELOG.md) | Catatan perubahan tiap rilis. |
 
-```powershell
-vendor\bin\phpunit.bat
-```
-
-Tambahkan tes yang sesuai sebelum mengandalkan perubahan pada autentikasi, transaksi stok, atau integrasi database.
+Repositori ini belum memiliki tes otomatis. Folder `tests/` yang lama hanya
+berisi satu berkas yang menguji penjumlahan sederhana dan satu berkas kosong,
+jadi keduanya dihapus. Pertimbangkan menambahkan tes yang sungguh-sungguh
+menguji autentikasi, transaksi stok dan integrasi basis data sebelum
+mengandalkan perubahan besar pada ketiga bagian itu.

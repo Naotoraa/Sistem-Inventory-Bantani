@@ -33,7 +33,7 @@ function alert($type, $title, $text, $redirect = null)
         <meta charset='UTF-8'>
         <meta name='viewport' content='width=device-width, initial-scale=1.0, viewport-fit=cover'>
         <title>Change Password</title>
-        <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
+        <script src='../../assets/vendor/sweetalert2/sweetalert2.all.min.js'></script>
         <script src='../../assets/js/Opsional/sound.js?v=2'></script>
     </head>
     <body>

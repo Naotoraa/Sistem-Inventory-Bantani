@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="../../assets/css/Opsional/scan.css">
 
     <!-- 🔥 pakai CDN yang lebih stabil -->
-    <script src="https://unpkg.com/html5-qrcode"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../../assets/vendor/qr/html5-qrcode.min.js"></script>
+    <script src="../../assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
 
     <style>
         #scanner {
@@ -55,7 +55,7 @@
         let html5QrCode;
 
         // 🔊 beep
-        let beep = new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
+        let beep = new Audio("../../assets/sound/Save Sound.mp3");
 
         document.getElementById("btn-refresh").addEventListener("click", () => {
             isScanning = true;

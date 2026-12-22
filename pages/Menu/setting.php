@@ -23,11 +23,6 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Hasil rinci proses restore dititipkan lewat sesi agar pesannya tidak perlu
-// lewat alamat dan hanya tampil sekali.
-$pesanRestore = (string) ($_SESSION['restore_pesan'] ?? '');
-unset($_SESSION['restore_pesan']);
-
 $user_id = intval($session_id);
 // Mengambil data akun dan daftar barang yang dipakai oleh formulir pengaturan.
 $query = mysqli_query($conn, "SELECT * FROM users WHERE id=$user_id");
@@ -66,16 +61,16 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
     <title>Inventory Bantani - Setting</title>
     <link rel="icon" href="../../assets/img/Bantani 1.png" type="image/x-icon">
 
-    <link rel="stylesheet" href="../../assets/css/style.css?v=11">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=12">
     <link rel="stylesheet" href="../../assets/css/dark_mode.css?v=27">
-    <link rel="stylesheet" href="../../assets/css/Menu/setting.css?v=14">
+    <link rel="stylesheet" href="../../assets/css/Menu/setting.css?v=15">
     <link rel="stylesheet" href="../../assets/css/Partials/navbar.css?v=10">
     <link rel="stylesheet" href="../../assets/css/Partials/sidebar.css?v=9">
     <link rel="stylesheet" href="../../assets/css/Partials/footer.css?v=7">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/tom-select/tom-select.bootstrap5.min.css" rel="stylesheet">
+    <link href="../../assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
 </head>
 
 <body class="flex flex-col min-h-screen">
@@ -298,11 +293,11 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
                         <h2 id="database-settings-title">Manajemen Database</h2>
                         <span class="sst-rule" aria-hidden="true"></span>
                     </div>
-                    <p>Ekspor cadangan atau pulihkan data persediaan dari berkas SQL.</p>
+                    <p>Ekspor cadangan data persediaan dalam format SQL, CSV, atau Excel.</p>
                 </div>
             </div>
 
-            <div class="setting-duo">
+            <div class="setting-solo">
                 <section class="card-setting database-action backup-action" aria-labelledby="backup-title">
                     <div class="database-action-heading">
                         <span class="database-action-icon" aria-hidden="true">
@@ -353,27 +348,6 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
                     </div>
                 </section>
 
-                <section class="card-setting database-action restore-action" aria-labelledby="restore-title">
-                    <div class="database-action-heading">
-                        <span class="database-action-icon" aria-hidden="true">
-                            <i class="fas fa-upload"></i>
-                        </span>
-                        <div>
-                            <h3 id="restore-title">Restore Data</h3>
-                            <p>Pilih berkas SQL tepercaya untuk memulihkan data.</p>
-                        </div>
-                    </div>
-<form action="../Setting/restore.php" method="POST" enctype="multipart/form-data"
-                        class="restore-form">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-                        <label for="restore-file" class="form-label">Berkas SQL</label>
-                        <input id="restore-file" type="file" name="file_sql" accept=".sql"
-                            class="form-control" required>
-                        <button type="submit" name="restore" class="btn restore-submit">
-                            <i class="fas fa-rotate" aria-hidden="true"></i> Restore Sekarang
-                        </button>
-                    </form>
-                </section>
             </div>
         </div>
 
@@ -429,12 +403,12 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
     <script src="../../assets/js/Setting/change_password.js?v=2"></script>
     <script src="../../assets/js/Setting/change_theme.js?v=2"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js">
+    <script src="../../assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+    <script src="../../assets/vendor/jspdf/jspdf.umd.min.js"></script>
+    <script src="../../assets/vendor/jspdf/jspdf.plugin.autotable.min.js">
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="../../assets/vendor/qr/JsBarcode.all.min.js"></script>
 
     <script>
         // Menampilkan pemberitahuan setelah profil berhasil diperbarui.
@@ -444,10 +418,7 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
             // Menghapus penanda status dari alamat setelah pemberitahuan ditampilkan.
             const status = urlParams.get('status');
 
-            // Pesan rinci dari pemroses restore, supaya kegagalannya bisa ditindaklanjuti.
-            const pesanRestore = <?= json_encode($pesanRestore, JSON_UNESCAPED_UNICODE) ?>;
-
-            if (status === 'updated' || status === 'restored') {
+            if (status === 'updated') {
                 if (window.playAppSound) {
                     window.playAppSound('save');
                 }
@@ -455,25 +426,10 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
                 Swal.fire({
                     icon: 'success',
                     title: 'Berhasil!',
-                    text: status === 'restored'
-                        ? (pesanRestore
-                            ? 'Backup database berhasil dipulihkan. ' + pesanRestore
-                            : 'Backup database berhasil dipulihkan.')
-                        : 'Data profil berhasil diperbarui.',
+                    text: 'Data profil berhasil diperbarui.',
                     confirmButtonColor: '#047857' // Menggunakan hijau Bantani agar tetap selaras.
                 });
 
-            } else if (status === 'restore_error' || status === 'restore_invalid') {
-                Swal.fire({
-                    icon: 'error',
-                    title: status === 'restore_invalid' ? 'Berkas tidak valid' : 'Pemulihan gagal',
-                    text: pesanRestore
-                        ? pesanRestore
-                        : status === 'restore_invalid'
-                        ? 'Pilih berkas SQL yang valid untuk dipulihkan.'
-                        : 'Database tidak berhasil dipulihkan.',
-                    confirmButtonColor: '#047857'
-                });
             }
 
             if (status) {
@@ -500,7 +456,7 @@ while ($row = mysqli_fetch_assoc($qBarang)) {
         });
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+    <script src="../../assets/vendor/tom-select/tom-select.complete.min.js"></script>
 
 </body>
 
