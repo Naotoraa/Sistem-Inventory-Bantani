@@ -26,6 +26,11 @@ deployment:
     - export DEPLOYPATH=$HOME/inventory.bantani.net.id
     - /bin/mkdir -p ${DEPLOYPATH:?}
 
+    # Pengaman: kalau folder repositori dan folder tujuan ternyata sama,
+    # perintah hapus di bawah akan menghapus sumbernya sendiri. Deploy
+    # dihentikan di sini daripada merusak isinya.
+    - test "$(pwd -P)" != "$(cd ${DEPLOYPATH:?} && pwd -P)"
+
     # Membuang sisa versi lama yang sudah tidak dipakai lagi.
     - /bin/rm -rf ${DEPLOYPATH:?}/vendor
     - /bin/rm -rf ${DEPLOYPATH:?}/tests
