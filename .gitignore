@@ -1,5 +1,3 @@
-# Pengaturan lokal yang tidak boleh ikut ke repositori.
-settings.php
 
 # Kredensial SMTP untuk fitur lupa kata sandi. Berisi kata sandi aplikasi
 # Gmail, jadi tidak pernah ikut ter-commit. Salin dari contohnya:

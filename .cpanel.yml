@@ -50,6 +50,7 @@ deployment:
     - /bin/cp -R ./docs/.      ${DEPLOYPATH:?}/docs/
 
     - /bin/cp -f ./index.php     ${DEPLOYPATH:?}/index.php
+    - /bin/cp -f ./settings.php  ${DEPLOYPATH:?}/settings.php
     - /bin/cp -f ./README.md     ${DEPLOYPATH:?}/README.md
     - /bin/cp -f ./CHANGELOG.md  ${DEPLOYPATH:?}/CHANGELOG.md
 
