@@ -163,7 +163,7 @@ if (!in_array($selectedWeek, ['1', '2', '3', '4'], true)) {
                         array_push($queryValues, $weekStart->format('Y-m-d'), $weekEnd);
                     }
 
-                    $baseSql = "SELECT bk.id_barang, b.nama_barang, ANY_VALUE(bk.kategori) AS kategori,
+                    $baseSql = "SELECT bk.id_barang, b.nama_barang, MIN(bk.kategori) AS kategori,
                                 SUM(bk.qty) AS total_qty, b.satuan, bk.tanggal_keluar
                                 FROM barang_keluar bk
                                 JOIN barang b ON bk.id_barang = b.id_barang

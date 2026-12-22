@@ -79,12 +79,16 @@ if (!empty($conditions)) {
     $whereClause = 'WHERE ' . implode(' AND ', $conditions);
 }
 
-// Mengambil satu kategori per barang dan tanggal agar agregasi sesuai ONLY_FULL_GROUP_BY.
+// Mengambil satu kategori per barang dan tanggal agar agregasi sesuai
+// ONLY_FULL_GROUP_BY. Dipakai MIN() dan bukan ANY_VALUE(): hasilnya sama
+// karena satu barang pada satu tanggal hanya punya satu kategori, tetapi
+// ANY_VALUE() tidak dikenal MariaDB di bawah 10.5 dan membuat halaman ini
+// mati dengan fatal error di hosting.
 $sql = "
     SELECT 
         bk.id_barang,
         b.nama_barang,
-        ANY_VALUE(bk.kategori) AS kategori,
+        MIN(bk.kategori) AS kategori,
         SUM(bk.qty) as total_qty,
         b.satuan,
         bk.tanggal_keluar

@@ -85,7 +85,7 @@
                         document.getElementById("result").innerText = "Scan: " + decodedText;
 
                         // 🔥 PATH FIX (WAJIB)
-                        fetch("/Gudang/pages/Inventory/scan.php", {
+                        fetch("scan.php", {
                                 method: "POST",
                                 headers: {
                                     "Content-Type": "application/x-www-form-urlencoded"
