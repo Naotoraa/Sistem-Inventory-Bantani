@@ -85,6 +85,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                     <th style="text-align: center;">Nama</th>
                     <th style="text-align: center;">QTY</th>
                     <th style="text-align: center;">Satuan</th>
+                    <th style="text-align: center;">Tempat</th>
                     <th style="text-align: center;">Harga</th>
                     <th style="text-align: center;">Jumlah</th>
                     <th style="text-align: center;">Keterangan</th>
@@ -147,15 +148,16 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                             <td>' . htmlspecialchars($row['nama'], ENT_QUOTES, 'UTF-8') . '</td>
                             <td>' . (int) $row['qty'] . '</td>
                             <td>' . htmlspecialchars($row['satuan'], ENT_QUOTES, 'UTF-8') . '</td>
-                            <td>Rp ' . number_format((float) $row['harga'], 0, ',', '.') . '</td>
-                            <td>Rp ' . number_format((float) $row['jumlah'], 0, ',', '.') . '</td>
+                            <td>' . (($row['tempat'] ?? '') !== '' ? htmlspecialchars($row['tempat'], ENT_QUOTES, 'UTF-8') : '&mdash;') . '</td>
+                            <td>Rp ' . app_uang_tampil($row['harga']) . '</td>
+                            <td>Rp ' . app_uang_tampil($row['jumlah']) . '</td>
                             <td>' . htmlspecialchars($row['keterangan'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
                             <td>' . $deleteAction . '<button type="button" class="edit-btn" data-link="' . $editUrl . '"><i class="fas fa-edit"></i></button></td>
                         </tr>';
                         $no++;
                     }
                 } else {
-                    echo "<tr><td colspan='10'>Tidak ada data.</td></tr>";
+                    echo "<tr><td colspan='11'>Tidak ada data.</td></tr>";
                 }
                 ?>
             </tbody>
@@ -270,6 +272,24 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                 </div>
 
                 <div class="form-group-card">
+                    <label for="tempat">Tempat</label>
+                    <div class="input-wrapper unit-input-wrapper">
+                        <select id="tempat" name="tempat" required>
+                            <option value="">Pilih tempat</option>
+                            <?php
+                            // Baris lama belum punya tempat, jadi nilainya bisa
+                            // kosong dan pilihan awalnya dibiarkan tidak terpilih.
+                            $tempatTerpilih = $data_update['tempat'] ?? '';
+                            foreach (APP_TEMPAT_PILIHAN as $pilihanTempat) {
+                                $dipilih = ($tempatTerpilih === $pilihanTempat) ? 'selected' : '';
+                                echo "<option value=\"$pilihanTempat\" $dipilih>$pilihanTempat</option>";
+                            }
+                            ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group-card">
                     <label>QTY</label>
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <i class="fas fa-sort-numeric-up-alt"></i>
@@ -282,8 +302,9 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                     <label>Harga (Rp)</label>
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <i class="fas fa-money-bill-wave"></i>
-                        <input type="text" name="harga" id="harga" required placeholder="Contoh: 20.000"
-                            value="<?= isset($data_update) ? number_format($data_update['harga'], 0, ',', '.') : '' ?>"
+                        <input type="text" name="harga" id="harga" required placeholder="Contoh: 20.000,50"
+                            inputmode="decimal"
+                            value="<?= isset($data_update) ? app_uang_tampil($data_update['harga']) : '' ?>"
                             oninput="formatRupiah(this); hitungJumlah();" style="flex: 1;">
                     </div>
                 </div>
@@ -293,7 +314,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <i class="fas fa-calculator"></i>
                         <input type="text" name="jumlah" id="jumlah" readonly
-                            value="<?= isset($data_update) ? number_format($data_update['jumlah'], 0, ',', '.') : '' ?>"
+                            value="<?= isset($data_update) ? app_uang_tampil($data_update['jumlah']) : '' ?>"
                             style="flex: 1;">
                     </div>
                 </div>
@@ -327,6 +348,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
 
     <!-- Bundel Bootstrap dipakai modal Import Excel. Tanpa ini tombolnya
          tidak membuka apa-apa, sementara CSS-nya sudah dimuat di atas. -->
+    <script src="../../assets/js/uang.js?v=1"></script>
     <script src="../../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/Button/button.js?v=4"></script>
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>

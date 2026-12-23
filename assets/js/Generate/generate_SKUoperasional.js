@@ -54,18 +54,6 @@ if (generateButton && nameInput && dateInput && skuInput && !generateButton.disa
   generateOperationalSku(false);
 }
 
-function formatRupiah(input) {
-  let angka = input.value.replace(/\D/g, "");
-  input.value = angka.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
-
-function hitungJumlah() {
-  let qty =
-    parseInt(document.getElementById("qty").value.replace(/\D/g, "")) || 0;
-  let harga =
-    parseInt(document.getElementById("harga").value.replace(/\D/g, "")) || 0;
-  let jumlah = qty * harga;
-  document.getElementById("jumlah").value = jumlah
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
+// formatRupiah dan hitungJumlah kini ada di assets/js/uang.js, karena
+// keduanya dipakai beberapa halaman dan versi di sini membuang koma
+// sehingga desimalnya tidak pernah bisa terketik.

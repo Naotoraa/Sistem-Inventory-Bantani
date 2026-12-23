@@ -21,11 +21,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const baris = [];
-    let totalJumlah = 0;
+    let totalSen = 0;
     dataRows.forEach((tr) => {
       const sel = tr.querySelectorAll("td");
-      if (sel.length >= 9) {
-        totalJumlah += parseInt(sel[7].innerText.replace(/[^0-9]/g, ""), 10) || 0;
+      if (sel.length >= 10) {
+        // Dijumlahkan dalam satuan sen lewat uangKeSen, bukan parseInt
+        // setelah membuang semua non-angka. Cara lama membaca "20.000,50"
+        // sebagai 2000050, yaitu seratus kali lipat dari yang benar.
+        totalSen += uangKeSen(sel[8].innerText);
         baris.push([
           sel[0].innerText.trim(),
           sel[1].innerText.trim(),
@@ -36,6 +39,7 @@ document.addEventListener("DOMContentLoaded", function () {
           sel[6].innerText.trim(),
           sel[7].innerText.trim(),
           sel[8].innerText.trim(),
+          sel[9].innerText.trim(),
         ]);
       }
     });
@@ -54,12 +58,13 @@ document.addEventListener("DOMContentLoaded", function () {
         { label: "Nama", rata: "left" },
         { label: "QTY", lebar: 40 },
         { label: "Satuan", lebar: 50 },
+        { label: "Tempat", lebar: 56 },
         { label: "Harga", lebar: 80 },
         { label: "Jumlah", lebar: 104 },
         { label: "Keterangan", lebar: 100, rata: "left" },
       ],
       baris: baris,
-      total: { span: 7, nilai: "Rp. " + totalJumlah.toLocaleString("id-ID") },
+      total: { span: 8, nilai: "Rp. " + senKeTampil(totalSen) },
     });
   });
 });

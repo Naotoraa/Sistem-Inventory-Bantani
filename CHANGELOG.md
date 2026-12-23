@@ -15,6 +15,51 @@ yang berkaitan dengan pengamanan.
 
 ## [Belum dirilis]
 
+### Ditambahkan
+
+- Nilai uang di modul Expenses kini menerima angka di belakang koma. Kolom
+  `harga` dan `jumlah` pada Biaya Operasional, ketiga kolom pada Cicilan, dan
+  `biaya` pada Utilitas dinaikkan dari bilangan bulat ke `DECIMAL(15,2)`,
+  menyusul `biaya_service` yang memang sudah desimal sejak awal.
+- Biaya Operasional dan Biaya Services mendapat kolom **Tempat**, berisi
+  Gudang atau Kantor, yang muncul di form input, tabel, laporan PDF, dan
+  templat impor Excel.
+- `config/uang.php` dan `assets/js/uang.js` sebagai satu-satunya tempat aturan
+  nilai uang, dan `config/tempat.php` untuk daftar pilihan tempat.
+- `database/desimal_dan_tempat.sql` untuk menaikkan basis data yang sudah
+  berjalan. Isinya juga sudah tercakup di `migrasi_lengkap.sql`.
+
+### Diubah
+
+- Perhitungan uang tidak lagi memakai bilangan pecahan. Semua penjumlahan dan
+  perkalian dilakukan dalam satuan sen memakai bilangan bulat, karena pecahan
+  biner tidak bisa menyimpan 0,1 secara tepat: `0.1 * 3` menghasilkan
+  `0.30000000000000004`.
+- Jumlah Total pada Biaya Operasional dan Total pada Cicilan sekarang selalu
+  dihitung ulang di server, tidak lagi diambil dari kiriman formulir maupun
+  dari berkas impor. Isian keduanya `readonly` dan diisi JavaScript, jadi
+  nilainya bisa tertinggal atau diubah dari luar halaman.
+- Nilai uang diikat ke kueri sebagai string, bukan `double`, supaya angka
+  terakhirnya tidak bergeser.
+- Nilai uang ditampilkan dengan dua angka di belakang koma di seluruh modul
+  Expenses dan di Aktivitas Terkini pada dashboard.
+
+### Dihapus
+
+- Tiga salinan `formatRupiah` yang saling berbeda di
+  `generate_SKUoperasional.js`, `generate_IDservice.js` dan skrip sebaris
+  `cicilan.php`. Ketiganya membuang koma, sehingga desimal tidak pernah bisa
+  terketik.
+
+### Diperbaiki
+
+- Total pada laporan PDF Expenses salah seratus kali lipat untuk nilai
+  berdesimal. Angkanya dibaca dengan `parseInt` setelah membuang semua
+  non-angka, sehingga "20.000,50" terbaca sebagai 2000050.
+- `database/inventory_setup.sql` kini membuat kolom uang sebagai
+  `DECIMAL(15,2)` dan menyertakan kolom `tempat`, supaya pemasangan baru sama
+  dengan basis data yang sudah dimigrasi.
+
 ### Diperbaiki
 
 - Halaman Barang Keluar tidak lagi mati di hosting. Kuerinya memakai

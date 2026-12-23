@@ -77,6 +77,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                         <th style="text-align: center;">No</th>
                         <th style="text-align: center;">ID Service</th>
                         <th style="text-align: center;">Nama Barang</th>
+                        <th style="text-align: center;">Tempat</th>
                         <th style="text-align: center;">Keterangan</th>
                         <th style="text-align: center;">Tanggal Service</th>
                         <th style="text-align: center;">Biaya</th>
@@ -131,9 +132,10 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                                 <td style="text-align: center;"><?= $no++; ?></td>
                                 <td><?= htmlspecialchars($row['id_service']) ?></td>
                                 <td><?= htmlspecialchars($row['nama_barang']) ?></td>
+                                <td><?= ($row['tempat'] ?? '') !== '' ? htmlspecialchars($row['tempat']) : '&mdash;' ?></td>
                                 <td><?= htmlspecialchars($row['keterangan']) ?></td>
                                 <td><?= htmlspecialchars($row['tanggal_service']) ?></td>
-                                <td>Rp <?= number_format($row['biaya_service'], 0, ',', '.') ?></td>
+                                <td>Rp <?= app_uang_tampil($row['biaya_service']) ?></td>
                                 <td style="text-align: center;">
                                     <?php if (app_user_can($conn, 'expenses', 'delete')): ?>
                                     <button type="button" data-link="?hapus_data=<?= $row['id_service'] ?>" class="delete-btn">
@@ -149,7 +151,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                             </tr>
                     <?php endforeach;
                     } else {
-                        echo "<tr><td colspan='7' style='text-align: center;'>Tidak ada data.</td></tr>";
+                        echo "<tr><td colspan='8' style='text-align: center;'>Tidak ada data.</td></tr>";
                     }
                     ?>
                 </tbody>
@@ -231,6 +233,23 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                 </div>
 
                 <div class="form-group-card">
+                    <label for="tempat">Tempat</label>
+                    <i class="fas fa-map-marker-alt"></i>
+                    <select id="tempat" name="tempat" required>
+                        <option value="">Pilih tempat</option>
+                        <?php
+                        // Baris lama belum punya tempat, jadi nilainya bisa kosong
+                        // dan pilihan awalnya dibiarkan tidak terpilih.
+                        $tempatTerpilih = $data_update['tempat'] ?? '';
+                        foreach (APP_TEMPAT_PILIHAN as $pilihanTempat) {
+                            $dipilih = ($tempatTerpilih === $pilihanTempat) ? 'selected' : '';
+                            echo "<option value=\"$pilihanTempat\" $dipilih>$pilihanTempat</option>";
+                        }
+                        ?>
+                    </select>
+                </div>
+
+                <div class="form-group-card">
                     <label for="keterangan">Keterangan</label>
                     <i class="fas fa-file-alt"></i>
                     <textarea name="keterangan" id="keterangan" rows="3" required
@@ -240,9 +259,10 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                 <div class="form-group-card">
                     <label for="biaya_service">Biaya Service (Rp)</label>
                     <i class="fas fa-money-bill-wave"></i>
-                    <input type="text" name="biaya_service" id="biaya_service" required placeholder="Contoh: 250.000"
+                    <input type="text" name="biaya_service" id="biaya_service" required placeholder="Contoh: 250.000,75"
+                        inputmode="decimal"
                         oninput="formatRupiah(this)"
-                        value="<?= isset($data_update) ? number_format($data_update['biaya_service'], 0, ',', '.') : ''; ?>">
+                        value="<?= isset($data_update) ? app_uang_tampil($data_update['biaya_service']) : ''; ?>">
                 </div>
 
                 <div class="form-actions">
@@ -275,6 +295,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
 
     <!-- Bundel Bootstrap dipakai modal Import Excel. Tanpa ini tombolnya
          tidak membuka apa-apa, sementara CSS-nya sudah dimuat di atas. -->
+    <script src="../../assets/js/uang.js?v=1"></script>
     <script src="../../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/Button/button.js?v=4"></script>
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>

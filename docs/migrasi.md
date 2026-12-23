@@ -140,6 +140,25 @@ baru selalu punya waktu meski kodenya lupa mengisinya.
 Skrip ini aman dijalankan ulang: setelah sekali jalan, tidak ada lagi baris yang
 memenuhi syaratnya.
 
+## Nilai uang desimal dan kolom Tempat
+
+`desimal_dan_tempat.sql` menaikkan kolom uang di Expenses dari bilangan bulat
+ke `DECIMAL(15,2)`, dan menambahkan kolom `tempat` pada `operasional` serta
+`service`. Isinya sudah tercakup di `migrasi_lengkap.sql`, jadi berkas ini
+hanya perlu dijalankan sendiri bila migrasi lengkapnya sudah pernah jalan
+lebih dulu:
+
+```bash
+mysql -u root -p inventory < database/desimal_dan_tempat.sql
+```
+
+Tidak ada data yang hilang: menaikkan bilangan bulat ke `DECIMAL(15,2)` hanya
+menambahkan `,00` di belakangnya. Aman dijalankan ulang, karena tipe kolomnya
+diperiksa dulu dan hanya diubah bila memang belum sesuai.
+
+Alasan memilih `DECIMAL` dan cara nilainya diperlakukan di aplikasi ada di
+`docs/basis-data.md`.
+
 ## Berkas migrasi lama
 
 Berkas-berkas berikut masih ada untuk keperluan riwayat. Isinya sudah tercakup

@@ -1,6 +1,7 @@
 <?php
 // Memuat konfigurasi aplikasi dan data dashboard dari pengolah backend yang ada.
 require_once '../../settings.php';
+require_once __DIR__ . '/../../config/uang.php';
 ?>
 <?php
 include '../../config/logic/logic_dashboard.php';
@@ -224,7 +225,7 @@ $exp_utilitas    = $exp_utilitas ?? 0;
                     if ($nilai === null || $nilai === '') {
                         $nilaiMarkup = '<span class="activity-user-empty">&mdash;</span>';
                     } elseif (($row['nilai_tipe'] ?? '') === 'rupiah') {
-                        $nilaiMarkup = 'Rp ' . number_format((float) $nilai, 0, ',', '.');
+                        $nilaiMarkup = 'Rp ' . app_uang_tampil($nilai);
                     } else {
                         $nilaiSatuan = trim((string) ($row['nilai_satuan'] ?? ''));
                         $nilaiMarkup = number_format((float) $nilai, 0, ',', '.')

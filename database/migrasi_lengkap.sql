@@ -259,6 +259,53 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
+-- 11. Nilai uang desimal dan kolom Tempat
+-- ---------------------------------------------------------------------
+-- Rinciannya, termasuk alasan memakai DECIMAL dan bukan FLOAT, ada di
+-- database/desimal_dan_tempat.sql. Dipanggil juga dari sini supaya satu
+-- berkas migrasi sudah cukup untuk menaikkan basis data lama.
+--
+-- Prosedur bantani_ubah_tipe dibuat di sini karena berkas ini hanya punya
+-- bantani_tambah_kolom dan bantani_tambah_indeks.
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS bantani_ubah_tipe $$
+CREATE PROCEDURE bantani_ubah_tipe(
+    IN nama_tabel VARCHAR(64),
+    IN nama_kolom VARCHAR(64),
+    IN tipe_tujuan VARCHAR(64),
+    IN definisi   TEXT
+)
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME   = nama_tabel
+           AND COLUMN_NAME  = nama_kolom
+           AND LOWER(COLUMN_TYPE) <> LOWER(tipe_tujuan)
+    ) THEN
+        SET @perintah = CONCAT('ALTER TABLE `', nama_tabel, '` MODIFY `', nama_kolom, '` ', definisi);
+        PREPARE p FROM @perintah; EXECUTE p; DEALLOCATE PREPARE p;
+    END IF;
+END $$
+
+DELIMITER ;
+
+CALL bantani_ubah_tipe('operasional', 'harga',         'decimal(15,2)', 'DECIMAL(15,2) NOT NULL DEFAULT 0.00');
+CALL bantani_ubah_tipe('operasional', 'jumlah',        'decimal(15,2)', 'DECIMAL(15,2) NOT NULL DEFAULT 0.00');
+CALL bantani_ubah_tipe('cicilan',     'pokok_cicilan', 'decimal(15,2)', 'DECIMAL(15,2) NOT NULL DEFAULT 0.00');
+CALL bantani_ubah_tipe('cicilan',     'bunga_cicilan', 'decimal(15,2)', 'DECIMAL(15,2) NOT NULL DEFAULT 0.00');
+CALL bantani_ubah_tipe('cicilan',     'total_cicilan', 'decimal(15,2)', 'DECIMAL(15,2) NOT NULL DEFAULT 0.00');
+CALL bantani_ubah_tipe('utilitas',    'biaya',         'decimal(15,2)', 'DECIMAL(15,2) NOT NULL DEFAULT 0.00');
+CALL bantani_ubah_tipe('service',     'biaya_service', 'decimal(15,2)', 'DECIMAL(15,2) NULL DEFAULT NULL');
+
+CALL bantani_tambah_kolom('operasional', 'tempat', 'VARCHAR(10) NULL DEFAULT NULL AFTER `satuan`');
+CALL bantani_tambah_kolom('service',     'tempat', 'VARCHAR(10) NULL DEFAULT NULL AFTER `nama_barang`');
+
+DROP PROCEDURE IF EXISTS bantani_ubah_tipe;
+
+-- ---------------------------------------------------------------------
 -- Selesai
 -- ---------------------------------------------------------------------
 

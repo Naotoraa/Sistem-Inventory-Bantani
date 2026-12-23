@@ -139,9 +139,9 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
 
                                 <td><?= htmlspecialchars($row['nama_barang']) ?></td>
                                 <td><?= htmlspecialchars($row['tanggal_cicilan']) ?></td>
-                                <td>Rp <?= number_format($row['pokok_cicilan'], 0, ',', '.') ?></td>
-                                <td>Rp <?= number_format($row['bunga_cicilan'], 0, ',', '.') ?></td>
-                                <td>Rp <?= number_format($row['total_cicilan'], 0, ',', '.') ?></td>
+                                <td>Rp <?= app_uang_tampil($row['pokok_cicilan']) ?></td>
+                                <td>Rp <?= app_uang_tampil($row['bunga_cicilan']) ?></td>
+                                <td>Rp <?= app_uang_tampil($row['total_cicilan']) ?></td>
                                 <td><?= htmlspecialchars($row['keterangan']) ?></td>
                                 <td style="text-align: center;">
                                     <?php if (app_user_can($conn, 'expenses', 'delete')): ?>
@@ -236,9 +236,9 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                     <label>Pokok Cicilan (Rp)</label>
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <i class="fas fa-coins"></i>
-                        <input type="text" name="pokok_cicilan" id="pokok" required placeholder="Contoh: 2.220.000"
+                        <input type="text" name="pokok_cicilan" inputmode="decimal" id="pokok" required placeholder="Contoh: 2.220.000,50"
                             oninput="formatRupiah(this); hitungTotal()"
-                            value="<?= isset($data_update) ? number_format($data_update['pokok_cicilan'], 0, ',', '.') : '' ?>"
+                            value="<?= isset($data_update) ? app_uang_tampil($data_update['pokok_cicilan']) : '' ?>"
                             style="flex: 1;">
                     </div>
                 </div>
@@ -247,9 +247,9 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                     <label>Bunga Cicilan (Rp)</label>
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <i class="fas fa-hand-holding-usd"></i>
-                        <input type="text" name="bunga_cicilan" id="bunga" required placeholder="Contoh: 22.500"
+                        <input type="text" name="bunga_cicilan" inputmode="decimal" id="bunga" required placeholder="Contoh: 22.500,25"
                             oninput="formatRupiah(this); hitungTotal()"
-                            value="<?= isset($data_update) ? number_format($data_update['bunga_cicilan'], 0, ',', '.') : '' ?>"
+                            value="<?= isset($data_update) ? app_uang_tampil($data_update['bunga_cicilan']) : '' ?>"
                             style="flex: 1;">
                     </div>
                 </div>
@@ -259,7 +259,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <i class="fas fa-calculator"></i>
                         <input type="text" name="total_cicilan" id="total" readonly
-                            value="<?= isset($data_update) ? number_format($data_update['total_cicilan'], 0, ',', '.') : '' ?>"
+                            value="<?= isset($data_update) ? app_uang_tampil($data_update['total_cicilan']) : '' ?>"
                             style="flex: 1;">
                     </div>
                 </div>
@@ -289,26 +289,13 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
         </div>
     </footer>
 
-    <script>
-        function formatRupiah(input) {
-            let angka = input.value.replace(/\D/g, '');
-            input.value = angka.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-        }
-
-        function getNumberFromRupiah(rp) {
-            return parseInt(rp.replace(/\./g, '')) || 0;
-        }
-
-        function hitungTotal() {
-            const pokok = getNumberFromRupiah(document.getElementById('pokok').value);
-            const bunga = getNumberFromRupiah(document.getElementById('bunga').value);
-            const total = pokok + bunga;
-            document.getElementById('total').value = total.toLocaleString('id-ID');
-        }
-    </script>
+    <!-- formatRupiah, getNumberFromRupiah dan hitungTotal dulu ditulis
+         ulang di sini. Ketiganya kini ada di assets/js/uang.js, supaya
+         aturan desimalnya sama dengan halaman Expenses yang lain. -->
 
     <!-- Bundel Bootstrap dipakai modal Import Excel. Tanpa ini tombolnya
          tidak membuka apa-apa, sementara CSS-nya sudah dimuat di atas. -->
+    <script src="../../assets/js/uang.js?v=1"></script>
     <script src="../../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/Button/button.js?v=4"></script>
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>

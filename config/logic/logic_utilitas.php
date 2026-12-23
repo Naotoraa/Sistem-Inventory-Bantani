@@ -7,6 +7,7 @@ if (!isset($_SESSION['username'])) {
 }
 
 require '../../config/conn.php';
+require_once __DIR__ . '/../uang.php';
 require_once __DIR__ . '/../access_control.php';
 app_require_permission($conn, 'expenses', 'view');
 
@@ -21,7 +22,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Ambil data dari form
     $pembayaran = $_POST['pembayaran'] ?? '';
     $tanggal    = $_POST['tanggal'] ?? '';
-    $biaya      = str_replace('.', '', $_POST['biaya'] ?? '0');
+    // Biaya diterima dalam format Indonesia, misalnya 450.000,25. Nilainya
+    // tetap berupa string sampai masuk basis data, karena DECIMAL menerima
+    // teks apa adanya sementara float bisa menggeser angka terakhirnya.
+    $biaya      = app_uang_parse($_POST['biaya'] ?? '');
+    if ($biaya === null) {
+        header('Location: ' . app_filter_url("../../pages/Expenses/utilitas.php", ['status' => $status]));
+        exit();
+    }
     $keterangan = $_POST['keterangan'] ?? '';
 
     if ($action === 'insert') {
@@ -37,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 VALUES (?, ?, ?, ?, ?, ?, NOW())
             ");
             $created_by = $_SESSION['username'] ?? null;
-            $stmt->bind_param("sssiss", $id_utilitas, $pembayaran, $tanggal, $biaya, $keterangan, $created_by);
+            $stmt->bind_param("ssssss", $id_utilitas, $pembayaran, $tanggal, $biaya, $keterangan, $created_by);
 
             if ($stmt->execute()) {
                 $status = 'inserted';
@@ -59,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 SET pembayaran=?, tanggal=?, biaya=?, keterangan=? 
                 WHERE id_utilitas=? AND deleted_at IS NULL
             ");
-            $stmt->bind_param("ssiss", $pembayaran, $tanggal, $biaya, $keterangan, $id_utilitas);
+            $stmt->bind_param("sssss", $pembayaran, $tanggal, $biaya, $keterangan, $id_utilitas);
 
             if ($stmt->execute()) {
                 $status = 'updated';

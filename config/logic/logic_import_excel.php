@@ -1,5 +1,10 @@
 <?php
 
+// Berkas ini dipanggil dari beberapa tempat, jadi pembantunya diminta
+// sendiri di sini dan tidak mengandalkan pemanggilnya sudah memuatnya.
+require_once __DIR__ . '/../uang.php';
+require_once __DIR__ . '/../tempat.php';
+
 /**
  * Mengubah berbagai format tanggal umum (YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY) menjadi YYYY-MM-DD.
  */
@@ -30,6 +35,27 @@ function app_import_normalize_date(string $raw): ?string
 /**
  * Membersihkan format angka/rupiah (misal "Rp 150.000" atau "150000") menjadi integer.
  */
+/**
+ * Membaca nilai uang dari sel Excel atau CSV menjadi string desimal.
+ *
+ * Isi sel bisa bermacam bentuk: "450000", "450.000", "450.000,75",
+ * "Rp 450.000", atau angka yang sudah diformat Excel sendiri. Semuanya
+ * diserahkan ke app_uang_parse, yang sudah menangani titik ribuan maupun
+ * koma desimal.
+ *
+ * Mengembalikan null bila selnya kosong atau bukan angka, supaya barisnya
+ * bisa ditolak alih-alih diam-diam tersimpan sebagai nol.
+ */
+function app_import_normalize_uang(string $raw, ?string $default = null): ?string
+{
+    $val = trim($raw);
+    if ($val === '') {
+        return $default;
+    }
+
+    return app_uang_parse($val);
+}
+
 function app_import_normalize_int(string $raw, ?int $default = null): ?int
 {
     $val = trim($raw);
@@ -495,8 +521,9 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $nama = $getVal($row, 'nama');
             $qty = app_import_normalize_int($getVal($row, 'qty'));
             $satuan = $getVal($row, 'satuan');
-            $harga = app_import_normalize_int($getVal($row, 'harga'));
-            $jumlah = app_import_normalize_int($getVal($row, 'jumlah'));
+            $tempat = app_tempat_sah($getVal($row, 'tempat'));
+            $harga = app_import_normalize_uang($getVal($row, 'harga'));
+            $jumlah = app_import_normalize_uang($getVal($row, 'jumlah'));
             $keterangan = $getVal($row, 'keterangan');
 
             $tampil = [$sku, $nama, $getVal($row, 'qty'), $getVal($row, 'harga')];
@@ -510,9 +537,11 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                 app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: {$terlalu}");
                 continue;
             }
-            if ($jumlah === null) {
-                $jumlah = $qty * $harga;
-            }
+            // Jumlah Total selalu dihitung ulang dari qty dan harga, juga
+            // ketika kolomnya terisi di berkas. Angka di berkas sering tidak
+            // cocok dengan hasil perkaliannya, dan yang benar adalah
+            // perkaliannya. Hitungannya memakai satuan sen supaya tepat.
+            $jumlah = app_uang_kali($harga, $qty);
 
             $check = $conn->prepare("SELECT sku FROM operasional WHERE sku = ? LIMIT 1");
             $check->bind_param('s', $sku);
@@ -536,8 +565,8 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
-                    $upd = $conn->prepare("UPDATE operasional SET tanggal=?, nama=?, qty=?, satuan=?, harga=?, jumlah=?, keterangan=?, deleted_at=NULL, deleted_by=NULL WHERE sku=?");
-                    $upd->bind_param('ssisiiss', $tanggal, $nama, $qty, $satuan, $harga, $jumlah, $keterangan, $sku);
+                    $upd = $conn->prepare("UPDATE operasional SET tanggal=?, nama=?, qty=?, satuan=?, tempat=?, harga=?, jumlah=?, keterangan=?, deleted_at=NULL, deleted_by=NULL WHERE sku=?");
+                    $upd->bind_param('ssissssss', $tanggal, $nama, $qty, $satuan, $tempat, $harga, $jumlah, $keterangan, $sku);
                     if ($upd->execute()) {
                         $summary['updated']++;
                     } else {
@@ -549,8 +578,8 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                     $summary['skipped']++;
                 }
             } else {
-                $ins = $conn->prepare("INSERT INTO operasional (sku, tanggal, nama, qty, satuan, harga, jumlah, keterangan, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
-                $ins->bind_param('sssisiiss', $sku, $tanggal, $nama, $qty, $satuan, $harga, $jumlah, $keterangan, $importedBy);
+                $ins = $conn->prepare("INSERT INTO operasional (sku, tanggal, nama, qty, satuan, tempat, harga, jumlah, keterangan, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+                $ins->bind_param('sssissssss', $sku, $tanggal, $nama, $qty, $satuan, $tempat, $harga, $jumlah, $keterangan, $importedBy);
                 if ($ins->execute()) {
                     $summary['inserted']++;
                 } else {
@@ -566,7 +595,8 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $idService = $getVal($row, 'id_service');
             $tanggal = app_import_normalize_date($getVal($row, 'tanggal_service'));
             $namaBarang = $getVal($row, 'nama_barang');
-            $biaya = app_import_normalize_int($getVal($row, 'biaya_service'));
+            $tempat = app_tempat_sah($getVal($row, 'tempat'));
+            $biaya = app_import_normalize_uang($getVal($row, 'biaya_service'));
             $keterangan = $getVal($row, 'keterangan');
 
             $tampil = [$idService, $namaBarang, $getVal($row, 'tanggal_service'), $getVal($row, 'biaya_service')];
@@ -600,8 +630,8 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
 
             if ($exists) {
                 if ($duplicateMode === 'update') {
-                    $upd = $conn->prepare("UPDATE service SET tanggal_service=?, nama_barang=?, keterangan=?, biaya_service=?, deleted_at=NULL, deleted_by=NULL WHERE id_service=?");
-                    $upd->bind_param('sssis', $tanggal, $namaBarang, $keterangan, $biaya, $idService);
+                    $upd = $conn->prepare("UPDATE service SET tanggal_service=?, nama_barang=?, tempat=?, keterangan=?, biaya_service=?, deleted_at=NULL, deleted_by=NULL WHERE id_service=?");
+                    $upd->bind_param('ssssss', $tanggal, $namaBarang, $tempat, $keterangan, $biaya, $idService);
                     if ($upd->execute()) {
                         $summary['updated']++;
                     } else {
@@ -613,8 +643,8 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                     $summary['skipped']++;
                 }
             } else {
-                $ins = $conn->prepare("INSERT INTO service (id_service, tanggal_service, nama_barang, keterangan, biaya_service, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
-                $ins->bind_param('ssssis', $idService, $tanggal, $namaBarang, $keterangan, $biaya, $importedBy);
+                $ins = $conn->prepare("INSERT INTO service (id_service, tanggal_service, nama_barang, tempat, keterangan, biaya_service, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())");
+                $ins->bind_param('sssssss', $idService, $tanggal, $namaBarang, $tempat, $keterangan, $biaya, $importedBy);
                 if ($ins->execute()) {
                     $summary['inserted']++;
                 } else {
@@ -630,9 +660,9 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $noCicilan = $getVal($row, 'no_cicilan');
             $namaBarang = $getVal($row, 'nama_barang');
             $tanggal = app_import_normalize_date($getVal($row, 'tanggal_cicilan'));
-            $pokok = app_import_normalize_int($getVal($row, 'pokok_cicilan'));
-            $bunga = app_import_normalize_int($getVal($row, 'bunga_cicilan'), 0);
-            $total = app_import_normalize_int($getVal($row, 'total_cicilan'));
+            $pokok = app_import_normalize_uang($getVal($row, 'pokok_cicilan'));
+            $bunga = app_import_normalize_uang($getVal($row, 'bunga_cicilan'), '0.00');
+            $total = app_import_normalize_uang($getVal($row, 'total_cicilan'));
             $keterangan = $getVal($row, 'keterangan');
 
             $tampil = [$noCicilan, $namaBarang, $getVal($row, 'tanggal_cicilan'), $getVal($row, 'pokok_cicilan')];
@@ -646,9 +676,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
                 app_import_tolak_baris($summary, $rowNumber, $tampil, "Baris {$rowNumber}: {$terlalu}");
                 continue;
             }
-            if ($total === null) {
-                $total = $pokok + $bunga;
-            }
+            $total = app_uang_jumlah($pokok, $bunga);
 
             $check = $conn->prepare("SELECT id_cicilan FROM cicilan WHERE no_cicilan = ? LIMIT 1");
             $check->bind_param('s', $noCicilan);
@@ -699,7 +727,7 @@ function app_import_execute(mysqli $conn, string $moduleKey, array $schema, arra
             $idUtilitas = $getVal($row, 'id_utilitas');
             $pembayaran = $getVal($row, 'pembayaran');
             $tanggal = app_import_normalize_date($getVal($row, 'tanggal'));
-            $biaya = app_import_normalize_int($getVal($row, 'biaya'));
+            $biaya = app_import_normalize_uang($getVal($row, 'biaya'));
             $keterangan = $getVal($row, 'keterangan');
 
             $tampil = [$idUtilitas, $pembayaran, $getVal($row, 'tanggal'), $getVal($row, 'biaya')];

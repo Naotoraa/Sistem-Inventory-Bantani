@@ -110,12 +110,13 @@ function app_excel_import_schemas(): array
                 'nama' => ['label' => 'Nama Pengeluaran', 'required' => true, 'type' => 'string', 'desc' => 'Nama item/kebutuhan operasional'],
                 'qty' => ['label' => 'Qty', 'required' => true, 'type' => 'int', 'desc' => 'Jumlah (>= 0)'],
                 'satuan' => ['label' => 'Satuan', 'required' => false, 'type' => 'string', 'desc' => 'Contoh: Pcs, Rim, Liter'],
-                'harga' => ['label' => 'Harga Satuan', 'required' => true, 'type' => 'int', 'desc' => 'Angka bulat tanpa Rp (contoh: 50000)'],
-                'jumlah' => ['label' => 'Jumlah Total', 'required' => false, 'type' => 'int', 'desc' => 'Opsional, otomatis qty * harga jika kosong'],
+                'tempat' => ['label' => 'Tempat', 'required' => false, 'type' => 'string', 'desc' => 'Gudang atau Kantor (boleh kosong)'],
+                'harga' => ['label' => 'Harga Satuan', 'required' => true, 'type' => 'decimal', 'desc' => 'Tanpa Rp, koma untuk desimal (contoh: 50.000,75)'],
+                'jumlah' => ['label' => 'Jumlah Total', 'required' => false, 'type' => 'decimal', 'desc' => 'Diabaikan, selalu dihitung ulang dari qty x harga'],
                 'keterangan' => ['label' => 'Keterangan', 'required' => false, 'type' => 'string', 'desc' => 'Catatan tambahan (opsional)'],
             ],
             'examples' => [
-                ['OPR-001', '2026-12-09', 'Kertas A4 80gsm', 5, 'Rim', 55000, 275000, 'Kebutuhan admin'],
+                ['OPR-001', '2026-12-09', 'Kertas A4 80gsm', 5, 'Rim', 'Kantor', '55.000,50', '277.502,50', 'Kebutuhan admin'],
             ],
         ],
         'service' => [
@@ -129,11 +130,12 @@ function app_excel_import_schemas(): array
                 'id_service' => ['label' => 'ID Service', 'required' => true, 'type' => 'string', 'desc' => 'Kode unik service (maks 30 karakter)'],
                 'tanggal_service' => ['label' => 'Tanggal Service', 'required' => true, 'type' => 'date', 'desc' => 'Format YYYY-MM-DD (contoh: 2026-12-09)'],
                 'nama_barang' => ['label' => 'Nama Barang', 'required' => true, 'type' => 'string', 'desc' => 'Nama barang/perangkat yang diservis'],
-                'biaya_service' => ['label' => 'Biaya Service', 'required' => true, 'type' => 'int', 'desc' => 'Angka bulat tanpa Rp (contoh: 150000)'],
+                'tempat' => ['label' => 'Tempat', 'required' => false, 'type' => 'string', 'desc' => 'Gudang atau Kantor (boleh kosong)'],
+                'biaya_service' => ['label' => 'Biaya Service', 'required' => true, 'type' => 'decimal', 'desc' => 'Tanpa Rp, koma untuk desimal (contoh: 150.000,25)'],
                 'keterangan' => ['label' => 'Keterangan', 'required' => false, 'type' => 'string', 'desc' => 'Detail perbaikan (opsional)'],
             ],
             'examples' => [
-                ['SRV-001', '2026-12-09', 'Printer Epson L3110', 150000, 'Ganti roller penarik kertas'],
+                ['SRV-001', '2026-12-09', 'Printer Epson L3110', 'Gudang', '150.000,25', 'Ganti roller penarik kertas'],
             ],
         ],
         'cicilan' => [
@@ -147,13 +149,13 @@ function app_excel_import_schemas(): array
                 'no_cicilan' => ['label' => 'No Cicilan', 'required' => true, 'type' => 'string', 'desc' => 'Nomor unik cicilan (maks 20 karakter)'],
                 'nama_barang' => ['label' => 'Nama Barang', 'required' => true, 'type' => 'string', 'desc' => 'Nama barang/aset yang dicicil'],
                 'tanggal_cicilan' => ['label' => 'Tanggal Cicilan', 'required' => true, 'type' => 'date', 'desc' => 'Format YYYY-MM-DD (contoh: 2026-12-09)'],
-                'pokok_cicilan' => ['label' => 'Pokok Cicilan', 'required' => true, 'type' => 'int', 'desc' => 'Angka bulat tanpa Rp (contoh: 1000000)'],
-                'bunga_cicilan' => ['label' => 'Bunga Cicilan', 'required' => false, 'type' => 'int', 'desc' => 'Angka bulat (default 0 jika kosong)'],
-                'total_cicilan' => ['label' => 'Total Cicilan', 'required' => false, 'type' => 'int', 'desc' => 'Opsional, otomatis pokok + bunga jika kosong'],
+                'pokok_cicilan' => ['label' => 'Pokok Cicilan', 'required' => true, 'type' => 'decimal', 'desc' => 'Tanpa Rp, koma untuk desimal (contoh: 1.000.000,50)'],
+                'bunga_cicilan' => ['label' => 'Bunga Cicilan', 'required' => false, 'type' => 'decimal', 'desc' => 'Koma untuk desimal (default 0 jika kosong)'],
+                'total_cicilan' => ['label' => 'Total Cicilan', 'required' => false, 'type' => 'decimal', 'desc' => 'Diabaikan, selalu dihitung ulang dari pokok + bunga'],
                 'keterangan' => ['label' => 'Keterangan', 'required' => false, 'type' => 'string', 'desc' => 'Catatan cicilan (opsional)'],
             ],
             'examples' => [
-                ['CCL-001', 'Mobil Operasional', '2026-12-09', 2500000, 150000, 2650000, 'Angsuran ke-1'],
+                ['CCL-001', 'Mobil Operasional', '2026-12-09', '2.500.000,50', '150.000,25', '2.650.000,75', 'Angsuran ke-1'],
             ],
         ],
         'utilitas' => [
@@ -167,11 +169,11 @@ function app_excel_import_schemas(): array
                 'id_utilitas' => ['label' => 'ID Utilitas', 'required' => true, 'type' => 'string', 'desc' => 'Kode unik utilitas (maks 30 karakter)'],
                 'pembayaran' => ['label' => 'Pembayaran', 'required' => true, 'type' => 'string', 'desc' => 'Contoh: Listrik PLN, Internet Biznet, Air PDAM'],
                 'tanggal' => ['label' => 'Tanggal', 'required' => true, 'type' => 'date', 'desc' => 'Format YYYY-MM-DD (contoh: 2026-12-09)'],
-                'biaya' => ['label' => 'Biaya', 'required' => true, 'type' => 'int', 'desc' => 'Angka bulat tanpa Rp (contoh: 450000)'],
+                'biaya' => ['label' => 'Biaya', 'required' => true, 'type' => 'decimal', 'desc' => 'Tanpa Rp, koma untuk desimal (contoh: 450.000,75)'],
                 'keterangan' => ['label' => 'Keterangan', 'required' => false, 'type' => 'string', 'desc' => 'Catatan pembayaran (opsional)'],
             ],
             'examples' => [
-                ['UTL-001', 'Listrik PLN Gudang', '2026-12-09', 450000, 'Tagihan bulan Desember'],
+                ['UTL-001', 'Listrik PLN Gudang', '2026-12-09', '450.000,75', 'Tagihan bulan Desember'],
             ],
         ],
     ];

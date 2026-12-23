@@ -7,6 +7,8 @@ if (!isset($_SESSION['username'])) {
 }
 
 require '../../config/conn.php';
+require_once __DIR__ . '/../uang.php';
+require_once __DIR__ . '/../tempat.php';
 require_once __DIR__ . '/../access_control.php';
 app_require_permission($conn, 'expenses', 'view');
 
@@ -28,7 +30,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tanggal_service = $_POST['tanggal_service'] ?? '';
     $nama_barang     = $_POST['nama_barang'] ?? '';
     $keterangan      = $_POST['keterangan'] ?? '';
-    $biaya_service   = intval(str_replace('.', '', $_POST['biaya_service'] ?? '0'));
+    $tempat          = app_tempat_sah($_POST['tempat'] ?? null);
+
+    // Biaya diterima dalam format Indonesia, misalnya 250.000,75. Nilainya
+    // tetap berupa string sampai masuk basis data: DECIMAL menerima teks
+    // apa adanya, sementara float bisa menggeser angka terakhirnya.
+    $biaya_service   = app_uang_parse($_POST['biaya_service'] ?? '');
+    if ($biaya_service === null) {
+        header('Location: ' . app_filter_url("../../pages/Expenses/services.php", ['status' => $status]));
+        exit();
+    }
 
     // Validasi ID service wajib
     if (empty($id_service)) {
@@ -45,8 +56,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($stmt_check->num_rows === 0) {
             $created_by = $_SESSION['username'] ?? null;
-            $stmt = $conn->prepare("INSERT INTO service (id_service, tanggal_service, nama_barang, keterangan, biaya_service, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
-            $stmt->bind_param("ssssis", $id_service, $tanggal_service, $nama_barang, $keterangan, $biaya_service, $created_by);
+            $stmt = $conn->prepare("INSERT INTO service (id_service, tanggal_service, nama_barang, tempat, keterangan, biaya_service, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())");
+            $stmt->bind_param("sssssss", $id_service, $tanggal_service, $nama_barang, $tempat, $keterangan, $biaya_service, $created_by);
             if ($stmt->execute()) {
                 $status = 'inserted';
             }
@@ -61,8 +72,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_check->store_result();
 
         if ($stmt_check->num_rows > 0) {
-            $stmt = $conn->prepare("UPDATE service SET tanggal_service=?, nama_barang=?, keterangan=?, biaya_service=? WHERE id_service=? AND deleted_at IS NULL");
-            $stmt->bind_param("sssds", $tanggal_service, $nama_barang, $keterangan, $biaya_service, $id_service);
+            $stmt = $conn->prepare("UPDATE service SET tanggal_service=?, nama_barang=?, tempat=?, keterangan=?, biaya_service=? WHERE id_service=? AND deleted_at IS NULL");
+            $stmt->bind_param("ssssss", $tanggal_service, $nama_barang, $tempat, $keterangan, $biaya_service, $id_service);
             if ($stmt->execute()) {
                 $status = 'updated';
             }

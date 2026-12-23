@@ -6,6 +6,7 @@ if (!isset($_SESSION['username'])) {
     exit();
 }
 require '../../config/conn.php';
+require_once __DIR__ . '/../uang.php';
 require_once __DIR__ . '/../access_control.php';
 app_require_permission($conn, 'expenses', 'view');
 
@@ -22,9 +23,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $no_cicilan      = $_POST['no_cicilan'] ?? '';
     $nama_barang     = $_POST['nama_barang'] ?? '';
     $tanggal_cicilan = $_POST['tanggal_cicilan'] ?? '';
-    $pokok_cicilan   = str_replace('.', '', $_POST['pokok_cicilan'] ?? '0');
-    $bunga_cicilan   = str_replace('.', '', $_POST['bunga_cicilan'] ?? '0');
-    $total_cicilan   = str_replace('.', '', $_POST['total_cicilan'] ?? '0');
+    // Pokok dan bunga diterima dalam format Indonesia, misalnya 2.220.000,50.
+    $pokok_cicilan   = app_uang_parse($_POST['pokok_cicilan'] ?? '');
+    $bunga_cicilan   = app_uang_parse($_POST['bunga_cicilan'] ?? '');
+    if ($pokok_cicilan === null || $bunga_cicilan === null) {
+        header('Location: ' . app_filter_url("../../pages/Expenses/cicilan.php", ['status' => $status]));
+        exit();
+    }
+
+    // Total dihitung ulang di sini, tidak diambil dari kiriman formulir.
+    // Isian totalnya readonly dan diisi JavaScript, jadi nilainya bisa
+    // tertinggal atau diubah dari luar. Penjumlahannya memakai satuan sen
+    // supaya hasilnya tepat sampai angka terakhir.
+    $total_cicilan   = app_uang_jumlah($pokok_cicilan, $bunga_cicilan);
     $keterangan      = $_POST['keterangan'] ?? '';
 
     if ($action === 'insert') {
@@ -40,7 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
             ");
             $created_by = $_SESSION['username'] ?? null;
-            $stmt->bind_param("sssiiiss", $no_cicilan, $nama_barang, $tanggal_cicilan, $pokok_cicilan, $bunga_cicilan, $total_cicilan, $keterangan, $created_by);
+            // Nilai uang diikat sebagai string, bukan double: DECIMAL menerima teks
+            // apa adanya, sementara double bisa menggeser angka terakhir.
+            $stmt->bind_param("ssssssss", $no_cicilan, $nama_barang, $tanggal_cicilan, $pokok_cicilan, $bunga_cicilan, $total_cicilan, $keterangan, $created_by);
 
             if ($stmt->execute()) {
                 $status = 'inserted';
@@ -61,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 SET no_cicilan=?, nama_barang=?, tanggal_cicilan=?, pokok_cicilan=?, bunga_cicilan=?, total_cicilan=?, keterangan=? 
                 WHERE id_cicilan=? AND deleted_at IS NULL
             ");
-            $stmt->bind_param("sssiiisi", $no_cicilan, $nama_barang, $tanggal_cicilan, $pokok_cicilan, $bunga_cicilan, $total_cicilan, $keterangan, $id_cicilan);
+            $stmt->bind_param("sssssssi", $no_cicilan, $nama_barang, $tanggal_cicilan, $pokok_cicilan, $bunga_cicilan, $total_cicilan, $keterangan, $id_cicilan);
 
             if ($stmt->execute()) {
                 $status = 'updated';

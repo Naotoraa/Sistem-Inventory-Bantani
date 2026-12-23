@@ -78,6 +78,59 @@ setiap tabel punya indeks pada kolom ini.
 Sama seperti `created_by`: berisi username, ditampilkan di halaman Trash
 sebagai kolom **"Dihapus oleh"**.
 
+## Nilai uang di modul Expenses
+
+Semua kolom uang di `operasional`, `service`, `cicilan` dan `utilitas`
+bertipe `DECIMAL(15,2)`:
+
+| Tabel | Kolom |
+| --- | --- |
+| `operasional` | `harga`, `jumlah` |
+| `service` | `biaya_service` |
+| `cicilan` | `pokok_cicilan`, `bunga_cicilan`, `total_cicilan` |
+| `utilitas` | `biaya` |
+
+`DECIMAL` dipilih, bukan `FLOAT` atau `DOUBLE`, karena bilangan pecahan biner
+tidak bisa menyimpan 0,1 secara tepat. Di JavaScript, `0.1 * 3` menghasilkan
+`0.30000000000000004`. Untuk uang, selisih sekecil itu pun tidak bisa
+diterima.
+
+Di sisi aplikasi, nilainya diperlakukan sebagai **string**, tidak pernah
+sebagai angka pecahan. Semua penjumlahan dan perkalian dilakukan dalam
+satuan sen memakai bilangan bulat, lalu dikembalikan ke bentuk desimal.
+Pembantunya ada di `config/uang.php` untuk PHP dan `assets/js/uang.js` untuk
+peramban, dan keduanya sengaja berperilaku sama persis.
+
+Ketika mengikat nilai uang ke kueri, tipenya selalu `s` (string), bukan `d`
+(double). `DECIMAL` menerima teks apa adanya, sementara `double` bisa
+menggeser angka terakhirnya.
+
+Dua kolom hasil hitungan, `operasional.jumlah` dan `cicilan.total_cicilan`,
+**selalu dihitung ulang di server** dan tidak pernah diambil dari kiriman
+formulir maupun dari berkas impor. Isian keduanya `readonly` dan diisi
+JavaScript, jadi nilainya bisa tertinggal atau diubah dari luar halaman.
+
+## Kolom `tempat`
+
+`operasional` dan `service` punya kolom `tempat` bertipe `VARCHAR(10)`,
+berisi `Gudang` atau `Kantor`.
+
+Boleh kosong, karena baris yang dibuat sebelum kolom ini ada memang tidak
+punya keterangan tempat dan menebaknya hanya akan mengarang data. Di tabel,
+baris seperti itu tampil bergaris. Form input mewajibkan pilihannya untuk
+data baru.
+
+Daftar pilihannya ada di `config/tempat.php`, dipakai bersama oleh form
+input, pemeriksaan di logika simpan, dan templat impor Excel, supaya
+ketiganya tidak pernah berbeda isi. Disimpan sebagai `VARCHAR` dan bukan
+`ENUM` supaya menambah pilihan cukup mengubah satu berkas PHP tanpa perlu
+`ALTER TABLE`.
+
+Nilai yang datang dari impor dicocokkan tanpa membedakan huruf besar-kecil,
+jadi `gudang` dan `KANTOR` di berkas Excel tetap diterima dan disimpan dalam
+ejaan bakunya. Kiriman di luar daftar pilihan disimpan kosong, bukan
+diteruskan apa adanya.
+
 ## Trash dan pembersihan 30 hari
 
 Menghapus data di aplikasi tidak langsung menghapusnya dari basis data.

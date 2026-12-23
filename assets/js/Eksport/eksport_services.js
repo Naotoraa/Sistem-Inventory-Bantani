@@ -21,19 +21,23 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const baris = [];
-    let totalBiaya = 0;
+    let totalSen = 0;
     dataRows.forEach((tr) => {
       const sel = tr.querySelectorAll("td");
-      if (sel.length >= 6) {
-        const biaya = parseInt(sel[5].textContent.replace(/[^0-9]/g, ""), 10) || 0;
-        totalBiaya += biaya;
+      if (sel.length >= 7) {
+        // Dibaca lewat uangKeSen supaya koma desimalnya ikut terhitung.
+        // parseInt setelah membuang non-angka membaca "150.000,25" sebagai
+        // 15000025, yaitu seratus kali lipat dari yang benar.
+        const biayaSen = uangKeSen(sel[6].textContent);
+        totalSen += biayaSen;
         baris.push([
           sel[0].textContent.trim(),
           sel[1].textContent.trim(),
           sel[2].textContent.trim(),
           sel[3].textContent.trim(),
           sel[4].textContent.trim(),
-          "Rp. " + biaya.toLocaleString("id-ID"),
+          sel[5].textContent.trim(),
+          "Rp. " + senKeTampil(biayaSen),
         ]);
       }
     });
@@ -49,12 +53,13 @@ document.addEventListener("DOMContentLoaded", function () {
         { label: "No", lebar: 34 },
         { label: "ID Service", lebar: 96 },
         { label: "Nama Barang", rata: "left" },
+        { label: "Tempat", lebar: 60 },
         { label: "Keterangan", lebar: 160, rata: "left" },
         { label: "Tanggal", lebar: 90 },
         { label: "Biaya", lebar: 108 },
       ],
       baris: baris,
-      total: { span: 5, nilai: "Rp. " + totalBiaya.toLocaleString("id-ID") },
+      total: { span: 6, nilai: "Rp. " + senKeTampil(totalSen) },
     });
   });
 });

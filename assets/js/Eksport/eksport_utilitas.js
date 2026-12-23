@@ -21,11 +21,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const baris = [];
-    let totalBiaya = 0;
+    let totalSen = 0;
     dataRows.forEach((tr) => {
       const sel = tr.querySelectorAll("td");
       if (sel.length >= 6) {
-        totalBiaya += parseInt(sel[4].innerText.replace(/[^0-9]/g, ""), 10) || 0;
+        // Dibaca lewat uangKeSen supaya koma desimalnya ikut terhitung.
+        totalSen += uangKeSen(sel[4].innerText);
         baris.push([
           sel[0].innerText.trim(),
           sel[1].innerText.trim(),
@@ -53,7 +54,7 @@ document.addEventListener("DOMContentLoaded", function () {
         { label: "Keterangan", lebar: 150, rata: "left" },
       ],
       baris: baris,
-      total: { span: 4, nilai: "Rp. " + totalBiaya.toLocaleString("id-ID") },
+      total: { span: 4, nilai: "Rp. " + senKeTampil(totalSen) },
     });
   });
 });

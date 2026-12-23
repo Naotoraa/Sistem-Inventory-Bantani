@@ -7,6 +7,8 @@ if (!isset($_SESSION['username'])) {
 }
 
 require '../../config/conn.php';
+require_once __DIR__ . '/../uang.php';
+require_once __DIR__ . '/../tempat.php';
 require_once __DIR__ . '/../access_control.php';
 app_require_permission($conn, 'expenses', 'view');
 
@@ -24,11 +26,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $tanggal = $_POST['tanggal'] ?? '';
     $nama = $_POST['nama'] ?? '';
-    $qty = $_POST['qty'] ?? 0;
+    $qty = (int) ($_POST['qty'] ?? 0);
     $satuan = $_POST['satuan'] ?? '';
-    $harga = str_replace('.', '', $_POST['harga'] ?? '');
-    $jumlah = str_replace('.', '', $_POST['jumlah'] ?? '');
     $keterangan = $_POST['keterangan'] ?? '';
+
+    // Tempat hanya boleh salah satu dari dua pilihan di form. Nilai lain
+    // ditolak dan disimpan kosong, bukan diteruskan apa adanya.
+    $tempat = app_tempat_sah($_POST['tempat'] ?? null);
+
+    // Harga diterima dalam format Indonesia, misalnya 20.000,50.
+    $harga = app_uang_parse($_POST['harga'] ?? '');
+    if ($harga === null) {
+        header('Location: ' . app_filter_url("../../pages/Expenses/operasional.php", ['status' => $status]));
+        exit();
+    }
+
+    // Jumlah Total dihitung ulang di sini, tidak diambil dari kiriman
+    // formulir. Isian itu readonly dan diisi JavaScript, jadi nilainya bisa
+    // tertinggal atau diubah dari luar. Perkaliannya memakai satuan sen
+    // supaya hasilnya tepat sampai angka terakhir.
+    $jumlah = app_uang_kali($harga, $qty);
 
     if ($action === 'insert') {
         $stmt_check = $conn->prepare("SELECT sku FROM operasional WHERE sku = ?");
@@ -38,8 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($stmt_check->num_rows === 0) {
             $created_by = $_SESSION['username'] ?? null;
-            $stmt = $conn->prepare("INSERT INTO operasional (sku, tanggal, nama, qty, satuan, harga, jumlah, keterangan, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
-            $stmt->bind_param("sssississ", $sku, $tanggal, $nama, $qty, $satuan, $harga, $jumlah, $keterangan, $created_by);
+            $stmt = $conn->prepare("INSERT INTO operasional (sku, tanggal, nama, qty, satuan, tempat, harga, jumlah, keterangan, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+            // harga dan jumlah diikat sebagai string, bukan double: DECIMAL menerima
+              // teks apa adanya, sementara double bisa menggeser angka terakhir.
+              $stmt->bind_param("sssissssss", $sku, $tanggal, $nama, $qty, $satuan, $tempat, $harga, $jumlah, $keterangan, $created_by);
             if ($stmt->execute()) {
                 $status = 'inserted';
             }
@@ -53,8 +72,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt_check->store_result();
 
         if ($stmt_check->num_rows > 0) {
-            $stmt = $conn->prepare("UPDATE operasional SET tanggal=?, nama=?, qty=?, satuan=?, harga=?, jumlah=?, keterangan=? WHERE sku=? AND deleted_at IS NULL");
-            $stmt->bind_param("ssississ", $tanggal, $nama, $qty, $satuan, $harga, $jumlah, $keterangan, $sku);
+            $stmt = $conn->prepare("UPDATE operasional SET tanggal=?, nama=?, qty=?, satuan=?, tempat=?, harga=?, jumlah=?, keterangan=? WHERE sku=? AND deleted_at IS NULL");
+            $stmt->bind_param("ssissssss", $tanggal, $nama, $qty, $satuan, $tempat, $harga, $jumlah, $keterangan, $sku);
             if ($stmt->execute()) {
                 $status = 'updated';
             }

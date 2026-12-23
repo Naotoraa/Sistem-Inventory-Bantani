@@ -52,18 +52,5 @@ if (generateButton && nameInput && dateInput && serviceIdInput && !generateButto
   generateButton.addEventListener("click", () => generateServiceId(true, true));
   generateServiceId(false);
 }
-function formatRupiah(input) {
-  let angka = input.value.replace(/[^,\d]/g, "").toString();
-  let split = angka.split(",");
-  let sisa = split[0].length % 3;
-  let rupiah = split[0].substr(0, sisa);
-  let ribuan = split[0].substr(sisa).match(/\d{3}/g);
-
-  if (ribuan) {
-    let separator = sisa ? "." : "";
-    rupiah += separator + ribuan.join(".");
-  }
-
-  rupiah = split[1] !== undefined ? rupiah + "," + split[1] : rupiah;
-  input.value = rupiah;
-}
+// formatRupiah kini ada di assets/js/uang.js, dipakai bersama halaman
+// Expenses lain supaya aturan desimalnya satu dan sama.

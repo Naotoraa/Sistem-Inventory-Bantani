@@ -147,7 +147,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                         <td>' . $recordId . '</td>
                         <td>' . htmlspecialchars($row['pembayaran'], ENT_QUOTES, 'UTF-8') . '</td>
                         <td>' . htmlspecialchars($row['tanggal'], ENT_QUOTES, 'UTF-8') . '</td>
-                        <td>Rp ' . number_format((float) $row['biaya'], 0, ',', '.') . '</td>
+                        <td>Rp ' . app_uang_tampil($row['biaya']) . '</td>
                         <td>' . htmlspecialchars($row['keterangan'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
                         <td>' . $deleteAction . '<button type="button" class="edit-btn" data-link="' . $editUrl . '"><i class="fas fa-edit"></i></button></td>
                     </tr>';
@@ -240,11 +240,11 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <i class="fas fa-money-bill-wave"></i>
                         <!-- Input tampilan (ada titik ribuan) -->
-                        <input type="text" id="biaya_display" placeholder="Contoh: 500.000"
-                            value="<?= isset($data_update) ? number_format($data_update['biaya'], 0, ',', '.') : '' ?>"
+                        <input type="text" id="biaya_display" placeholder="Contoh: 500.000,75"
+                            value="<?= isset($data_update) ? app_uang_tampil($data_update['biaya']) : '' ?>"
                             style="flex:1;">
                         <!-- Input hidden (angka polos untuk ke PHP) -->
-                        <input type="hidden" name="biaya" id="biaya"
+                        <input type="hidden" name="biaya" inputmode="decimal" id="biaya"
                             value="<?= isset($data_update) ? $data_update['biaya'] : '' ?>">
                     </div>
                 </div>
@@ -280,6 +280,7 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
 
     <!-- Bundel Bootstrap dipakai modal Import Excel. Tanpa ini tombolnya
          tidak membuka apa-apa, sementara CSS-nya sudah dimuat di atas. -->
+    <script src="../../assets/js/uang.js?v=1"></script>
     <script src="../../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/Button/button.js?v=4"></script>
     <script src="../../assets/js/Button/button_cancel.js?v=2"></script>
