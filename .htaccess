@@ -1,0 +1,43 @@
+# =====================================================================
+# Pembatasan akses web
+# =====================================================================
+# Di hosting ini, folder hasil checkout Git sekaligus menjadi document
+# root. Artinya setiap berkas di repositori otomatis bisa dibuka lewat
+# web, termasuk yang sama sekali bukan untuk pengunjung: dump SQL, skrip
+# migrasi, dokumentasi internal, dan berkas konfigurasi deploy.
+#
+# Perintah penghapusan di .cpanel.yml tidak bisa diandalkan untuk ini,
+# karena pengamannya justru membatalkan seluruh tugas deploy begitu
+# folder repositori dan folder tujuan terdeteksi sama. Jadi pembatasannya
+# dilakukan di sini, di lapisan web server.
+#
+# Polanya memakai (^|/) dan bukan ^/ saja, supaya tetap berlaku baik
+# ketika aplikasi dipasang di akar domain maupun di subfolder seperti
+# /Gudang di komputer pengembang.
+
+# --- Dump dan skrip basis data ---------------------------------------
+# db/inventory.sql memuat hash kata sandi, dan berkas di database/ memuat
+# seluruh struktur tabel.
+RedirectMatch 404 (^|/)(db|database)/
+
+# --- Dokumentasi dan berkas pengembang --------------------------------
+RedirectMatch 404 (^|/)(docs|tests)/
+RedirectMatch 404 \.(md|yml|yaml|sql|lock|dist|example)$
+RedirectMatch 404 (^|/)composer\.(json|lock)$
+
+# --- Berkas tersembunyi dan metadata versi ----------------------------
+RedirectMatch 404 (^|/)\.(git|cpanel|env)
+RedirectMatch 404 (^|/)\.github/
+
+# --- Konfigurasi surel ------------------------------------------------
+# Berkas ini memuat kata sandi aplikasi Gmail. Sudah tidak ikut masuk
+# repositori, tapi ditutup di sini juga sebagai lapis kedua.
+#
+# Folder config/ selebihnya sengaja TIDAK ditutup: halaman Manage Stok
+# memanggil config/update_modal.php lewat AJAX, jadi folder itu memang
+# perlu bisa diakses.
+RedirectMatch 404 (^|/)config/mail_config\.php$
+
+# --- Daftar isi folder ------------------------------------------------
+# Supaya folder tanpa index tidak menampilkan isinya.
+Options -Indexes
