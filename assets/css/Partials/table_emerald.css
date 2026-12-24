@@ -397,3 +397,28 @@ body.dark-mode table tbody td {
   border-left-color: var(--tbl-divider);
   border-right-color: var(--tbl-divider);
 }
+
+/* ---------------------------------------------------------------
+   Kolom Aksi
+   --------------------------------------------------------------- */
+
+/* Dua tombol di kolom Aksi harus tetap berdampingan. Tiap tombol lebarnya
+   sekitar 47px (padding 9px 16px), jadi berdua butuh ~100px. Pada tabel
+   yang kolomnya banyak, sel Aksi bisa menyempit sampai di bawah itu dan
+   tombol kedua terdorong ke baris bawah sehingga ikonnya terlihat
+   bertumpuk. nowrap membuat lebar minimum sel ikut memperhitungkan kedua
+   tombol, jadi tabel memberinya ruang yang cukup. */
+body table td:has(> button.edit-btn),
+body table td:has(> button.delete-btn),
+body table td:has(> a.edit-btn),
+body table td:has(> a.delete-btn) {
+  white-space: nowrap;
+}
+
+/* Jarak antartombol. Di HTML keduanya menempel tanpa spasi. */
+body table td > button.delete-btn + button.edit-btn,
+body table td > button.edit-btn + button.delete-btn,
+body table td > a.delete-btn + a.edit-btn,
+body table td > a.edit-btn + a.delete-btn {
+  margin-left: 6px;
+}

@@ -100,7 +100,7 @@ $fotoUrl = is_file($fotoPath)
 <!-- Skrip ini menghubungkan tombol menu dan profil dengan kendali papan ketik. -->
 <link rel="stylesheet" href="../../assets/css/Opsional/filter_toolbar.css?v=15">
 <link rel="stylesheet" href="../../assets/css/Partials/page_header.css?v=4">
-    <link rel="stylesheet" href="../../assets/css/Partials/table_emerald.css?v=13">
+    <link rel="stylesheet" href="../../assets/css/Partials/table_emerald.css?v=14">
     <link rel="stylesheet" href="../../assets/css/Partials/detail_modal.css?v=3">
     <link rel="stylesheet" href="../../assets/css/Partials/form_emerald.css?v=3">
     <link rel="stylesheet" href="../../assets/css/Partials/form_split.css?v=26">

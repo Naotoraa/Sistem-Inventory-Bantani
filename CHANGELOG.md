@@ -59,6 +59,14 @@ yang berkaitan dengan pengamanan.
 
 ### Diperbaiki
 
+- Dua tombol di kolom Aksi tidak lagi bertumpuk ke bawah. Setelah kolom
+  Tempat ditambahkan, tabel jadi lebih lebar dan sel Aksi menyempit sampai
+  48px, padahal kedua tombolnya butuh sekitar 100px, sehingga tombol kedua
+  terdorong ke baris berikutnya. Sel yang berisi tombol Aksi kini
+  `white-space: nowrap`, jadi lebar minimumnya ikut memperhitungkan
+  keduanya. Berlaku untuk semua tabel, termasuk Barang Masuk, Barang
+  Keluar, Barang Migrasi dan Barang Error.
+
 - Total pada laporan PDF Expenses salah seratus kali lipat untuk nilai
   berdesimal. Angkanya dibaca dengan `parseInt` setelah membuang semua
   non-angka, sehingga "20.000,50" terbaca sebagai 2000050.
