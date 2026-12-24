@@ -194,8 +194,16 @@ function app_uang_tampil($nilai): string
     $negatif = $sen < 0;
     $sen = abs($sen);
 
-    $teks = number_format(intdiv($sen, 100), 0, ',', '.')
-        . ',' . str_pad((string) ($sen % 100), APP_UANG_DESIMAL, '0', STR_PAD_LEFT);
+    $teks = number_format(intdiv($sen, 100), 0, ',', '.');
+
+    // Desimal hanya ditampilkan kalau memang ada isinya. Nilai bulat seperti
+    // 55.000 ditulis apa adanya, bukan 55.000,00, supaya tabel tidak ramai.
+    // Hasilnya tetap bisa dibaca ulang oleh app_uang_parse: titik yang diikuti
+    // tepat tiga angka selalu dibaca sebagai pemisah ribuan.
+    $pecahan = $sen % 100;
+    if ($pecahan !== 0) {
+        $teks .= ',' . str_pad((string) $pecahan, APP_UANG_DESIMAL, '0', STR_PAD_LEFT);
+    }
 
     return ($negatif ? '-' : '') . $teks;
 }

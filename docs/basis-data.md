@@ -101,6 +101,19 @@ satuan sen memakai bilangan bulat, lalu dikembalikan ke bentuk desimal.
 Pembantunya ada di `config/uang.php` untuk PHP dan `assets/js/uang.js` untuk
 peramban, dan keduanya sengaja berperilaku sama persis.
 
+### Cara menuliskannya di layar
+
+`app_uang_tampil()` dan kembarannya `senKeTampil()` menulis desimal **hanya
+kalau memang ada isinya**. Nilai bulat tampil sebagai `55.000`, bukan
+`55.000,00`; yang berdesimal tetap lengkap, seperti `20.000,50`.
+
+Ini aman untuk perjalanan bolak-balik. Teks yang tampil dipakai ulang di dua
+tempat: sebagai isi kolom form saat mengedit, dan sebagai bahan hitungan
+laporan PDF, yang membaca angka dari teks sel tabel. Keduanya membacanya
+lewat `app_uang_parse()` atau `uangKeSen()`, dan di sana titik yang diikuti
+tepat tiga angka selalu dibaca sebagai pemisah ribuan — jadi `55.000`
+kembali menjadi 55000, bukan 55,000.
+
 Ketika mengikat nilai uang ke kueri, tipenya selalu `s` (string), bukan `d`
 (double). `DECIMAL` menerima teks apa adanya, sementara `double` bisa
 menggeser angka terakhirnya.

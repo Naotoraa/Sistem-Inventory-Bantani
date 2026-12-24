@@ -31,6 +31,12 @@ yang berkaitan dengan pengamanan.
 
 ### Diubah
 
+- Nilai uang yang bulat kini ditampilkan tanpa angka di belakang koma:
+  `55.000`, bukan `55.000,00`. Desimal hanya muncul kalau memang ada isinya,
+  seperti `20.000,50`. Berlaku di tabel, isian form, dashboard, dan laporan
+  PDF sekaligus, karena ketiganya memakai `app_uang_tampil()` di PHP dan
+  `senKeTampil()` di JavaScript. Nilai yang tersimpan tidak berubah: yang
+  berubah hanya cara menuliskannya.
 - Perhitungan uang tidak lagi memakai bilangan pecahan. Semua penjumlahan dan
   perkalian dilakukan dalam satuan sen memakai bilangan bulat, karena pecahan
   biner tidak bisa menyimpan 0,1 secara tepat: `0.1 * 3` menghasilkan

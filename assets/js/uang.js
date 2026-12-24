@@ -65,7 +65,14 @@ function senKeTampil(sen) {
   const bulat = Math.floor(sen / 100)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  const pecahan = String(sen % 100).padStart(UANG_DESIMAL, "0");
+  // Kembaran dari app_uang_tampil() di config/uang.php: desimal hanya muncul
+  // kalau memang ada isinya, jadi nilai bulat tampil sebagai 55.000 saja.
+  const sisa = sen % 100;
+  if (sisa === 0) {
+    return (negatif ? "-" : "") + bulat;
+  }
+
+  const pecahan = String(sisa).padStart(UANG_DESIMAL, "0");
 
   return (negatif ? "-" : "") + bulat + "," + pecahan;
 }
