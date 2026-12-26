@@ -273,8 +273,10 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
 
                 <div class="form-group-card">
                     <label for="tempat">Tempat</label>
-                    <div class="input-wrapper unit-input-wrapper">
-                        <select id="tempat" name="tempat" required>
+                    <div class="input-wrapper unit-input-wrapper"
+                        style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <select id="tempat" name="tempat" required style="flex: 1;">
                             <option value="">Pilih tempat</option>
                             <?php
                             // Baris lama belum punya tempat, jadi nilainya bisa

@@ -234,8 +234,9 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
 
                 <div class="form-group-card">
                     <label for="tempat">Tempat</label>
-                    <i class="fas fa-map-marker-alt"></i>
-                    <select id="tempat" name="tempat" required>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <select id="tempat" name="tempat" required style="flex: 1;">
                         <option value="">Pilih tempat</option>
                         <?php
                         // Baris lama belum punya tempat, jadi nilainya bisa kosong
@@ -246,23 +247,30 @@ $tglSampai = app_search_text($_GET['tgl_sampai'] ?? '', 10);
                             echo "<option value=\"$pilihanTempat\" $dipilih>$pilihanTempat</option>";
                         }
                         ?>
-                    </select>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="form-group-card">
                     <label for="keterangan">Keterangan</label>
-                    <i class="fas fa-file-alt"></i>
-                    <textarea name="keterangan" id="keterangan" rows="3" required
-                        placeholder="Contoh: Ganti oli, bersihkan AC, instal ulang, dll"><?= isset($data_update) ? $data_update['keterangan'] : ''; ?></textarea>
+                    <div class="description-input-row">
+                        <i class="fas fa-file-alt"></i>
+                        <textarea name="keterangan" id="keterangan" rows="3" required
+                            placeholder="Contoh: Ganti oli, bersihkan AC, instal ulang, dll"><?= isset($data_update) ? $data_update['keterangan'] : ''; ?></textarea>
+                    </div>
                 </div>
 
                 <div class="form-group-card">
                     <label for="biaya_service">Biaya Service (Rp)</label>
-                    <i class="fas fa-money-bill-wave"></i>
-                    <input type="text" name="biaya_service" id="biaya_service" required placeholder="Contoh: 250.000,75"
-                        inputmode="decimal"
-                        oninput="formatRupiah(this)"
-                        value="<?= isset($data_update) ? app_uang_tampil($data_update['biaya_service']) : ''; ?>">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <input type="text" name="biaya_service" id="biaya_service" required
+                            placeholder="Contoh: 250.000,75"
+                            inputmode="decimal"
+                            oninput="formatRupiah(this)"
+                            style="flex: 1;"
+                            value="<?= isset($data_update) ? app_uang_tampil($data_update['biaya_service']) : ''; ?>">
+                    </div>
                 </div>
 
                 <div class="form-actions">
