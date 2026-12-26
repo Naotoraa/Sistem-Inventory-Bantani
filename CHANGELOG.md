@@ -59,6 +59,17 @@ yang berkaitan dengan pengamanan.
 
 ### Diperbaiki
 
+- Ikon pada form Biaya Services tidak lagi melenceng dari kotaknya. Ikon di
+  medan Tempat, Keterangan dan Biaya Service masih memakai pola lama, yaitu
+  ikon diposisikan absolut pada jarak tetap 75px dari atas kartu. Jarak
+  sebenarnya ke tengah kotak isian sekitar 58px, jadi ikonnya jatuh di bawah
+  kotak. Ketiganya kini memakai pembungkus flex yang sama dengan medan lain,
+  sehingga posisinya mengikuti tinggi kotak, bukan angka tetap.
+
+- Medan Tempat pada form Biaya Operasional kini punya ikon penanda lokasi,
+  menyamai form Biaya Services. Sebelumnya medan itu sama sekali tidak
+  punya ikon karena menyalin pola medan Satuan.
+
 - Dua tombol di kolom Aksi tidak lagi bertumpuk ke bawah. Setelah kolom
   Tempat ditambahkan, tabel jadi lebih lebar dan sel Aksi menyempit sampai
   48px, padahal kedua tombolnya butuh sekitar 100px, sehingga tombol kedua
